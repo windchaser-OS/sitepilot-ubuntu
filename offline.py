@@ -76,7 +76,12 @@ def build():
     app = "\n".join(read(name) for name in ("inspection.js","room.js","monitor.js","maintenance.js","app.js")).replace("fetch(", "previewRequest(")
     app = app.replace("let token = session.get('sitepilot') || '';", "let token = '';")
     app = app.replace("session.set('sitepilot', token);", "").replace("session.remove('sitepilot');", "")
-    app = app.replace("if (token) request();", "request();")
+    app = app.replace("if (token) request();", """request().then(async()=>{
+  if (location.hash==='#traffic') {
+    await opsCenter.open();
+    $('tabTraffic').click();
+  }
+});""")
     app = app.replace("$('logout').onclick = logout;", "$('logout').onclick = () => location.reload();")
     app = app.replace("link.href = (s.HTTP ? 'http://' : 'https://') + d;",
                       "link.href = '#';link.onclick = e => {e.preventDefault();checkSite(s,d)};")

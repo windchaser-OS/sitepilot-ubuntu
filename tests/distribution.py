@@ -25,6 +25,8 @@ for mode in ("static","proxy"):
     assert [r["sites"] for r in rows]==[1,1,10,50,100,200]
     assert sum(r["passed"] for r in rows)==700
     assert all(r["passed"]==max(100,r["domains"]) for r in rows)
+    assert all(r["loggedRequests"]==sum(x["passed"] for x in rows[:i+1]) and
+               r["loggedSent"]==r["loggedRequests"]*8192 for i,r in enumerate(rows))
     assert [r["estimatedMore"] for r in rows]==[99,99,90,50,0,0]
     assert rows[-1]["limiting"]=="limit"
 sizes=[json.loads(line) for line in (root/"docs"/"measurements"/"sizes.jsonl").read_text().splitlines()]
@@ -32,6 +34,8 @@ assert [r["siteMiB"] for r in sizes]==[1,10,50,99]
 assert all(r["retainedMiB"]==2*r["siteMiB"] and r["bodyBytes"]==1048576*r["pageMiB"] for r in sizes)
 assert sizes[-1]["sampleMiB"]==40 and sizes[-1]["limiting"]=="disk"
 assert [r["estimatedMore"] for r in sizes]==[99,98,97,60]
+assert all(r["loggedRequests"]==(i+1)*2 and
+           r["loggedSent"]==sum(x["bodyBytes"] for x in sizes[:i+1]) for i,r in enumerate(sizes))
 report=(root/"docs"/"benchmarks.md").read_text(encoding="utf-8")
 for arch in ("amd64","arm64"):
     assert entries[f"sitepilot_{version}_{arch}.deb"] in report
@@ -40,6 +44,8 @@ for link in re.findall(r"\]\(([^)]+)\)",report):
         assert (root/"docs"/link).exists(),link
 readme=(root/"README.md").read_text(encoding="utf-8")
 assert version in readme and version in report
+for expected in ["monitor-traffic.png","monitor-logs.png","sitepilot monitor","sitepilot logs","/var/lib/sitepilot/traffic.json"]:
+    assert expected in readme
 for link in re.findall(r"\]\(([^)]+)\)",readme):
     if "blob/packages/" in link:
         assert f"blob/packages/v{version}/" in link,link
@@ -58,6 +64,15 @@ with sync_playwright() as pw:
     assert page.locator("table").count()>=8
     assert page.locator("nav a").count()>=8
     assert not page.locator("article").inner_text().count("~~~")
+    with page.expect_popup() as demo:
+        page.locator('nav a[href="SitePilot-Preview.html#traffic"]').click(timeout=3000)
+    monitor=demo.value
+    monitor.locator("#trafficRows .trafficRow").first.wait_for(timeout=6000)
+    assert monitor.locator("#trafficRows .trafficRow").count()==3
+    assert "演示" in monitor.locator("#monitorStamp").inner_text()
+    monitor.locator("#tabLogs").click()
+    monitor.locator("#accessRows .logRow").first.wait_for(timeout=6000)
+    monitor.close()
     for sibling, ready in [("SitePilot-Preview.html","#roomCount"), ("SitePilot-Capacity.html","#monthly")]:
         with page.expect_popup() as opening:
             page.locator(f'nav a[href="{sibling}"]').click(timeout=3500)
