@@ -164,6 +164,22 @@ func handler(m *Manager, token string) http.Handler {
 				return
 			}
 			st, err = m.read()
+			if r.URL.Query().Has("capacity") && err == nil {
+				report := m.storage(r.Context(), st)
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(report)
+				return
+			}
+			if r.URL.Query().Has("pages") && err == nil {
+				detail, issue := m.pages(r.Context(), st, r.URL.Query().Get("pages"))
+				if issue != nil {
+					http.Error(w, lang.describe(issue), 400)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(detail)
+				return
+			}
 			if name := r.URL.Query().Get("verify"); name != "" && err == nil {
 				result, ok := m.verify(r.Context(), st, name, lang)
 				if !ok {

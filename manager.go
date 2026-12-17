@@ -17,10 +17,12 @@ import (
 const edge = "/usr/lib/sitepilot/caddy"
 
 type Manager struct {
-	mu    sync.Mutex
-	dir   string
-	load  func(string) error
-	ports []int
+	mu        sync.Mutex
+	storageMu sync.Mutex
+	measured  map[string]footprint
+	dir       string
+	load      func(string) error
+	ports     []int
 }
 
 type Change struct {

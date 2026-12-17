@@ -12,6 +12,7 @@ import (
 const base = "/var/lib/sitepilot"
 const socket = "unix//run/sitepilot-edge/admin.sock"
 const panelPort = 9180
+const maxSites = 200
 
 type Site struct {
 	ID       string
@@ -49,7 +50,7 @@ func domainOK(d string) bool {
 
 func (st State) validate() error {
 	seen := map[string]bool{}
-	if len(st.Sites) > 200 {
+	if len(st.Sites) > maxSites {
 		return problem("limitSites")
 	}
 	for _, s := range st.Sites {
