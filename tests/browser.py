@@ -13,7 +13,17 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(sys.argv[1])
     loc = page.locator
+    page.wait_for_function("document.querySelectorAll('#loginLanguage option').length === 10")
     page.screenshot(path="dist/login.png")
+    languages = ["en","es","fr","de","pt","ru","ja","ko","ar","zh"]
+    for lang in languages:
+        loc("#loginLanguage").select_option(lang)
+        expect(loc("html")).to_have_attribute("dir", "rtl" if lang == "ar" else "ltr")
+        loc("#key").fill("wrong")
+        loc("#login button").click()
+        expect(loc("#loginError")).to_have_text(page.evaluate("t('unauthorized')"))
+        expect(loc("#login button")).to_have_text(page.evaluate("t('signIn')"))
+    page.reload()
     loc("#auth summary").click()
     expect(loc("details")).to_contain_text("sudo sitepilot menu")
     loc("#auth summary").click()
@@ -103,6 +113,34 @@ with sync_playwright() as pw:
     loc("[data-tab=static]").click()
     expect(loc(".names")).to_have_count(1)
     loc("[data-tab=all]").click()
+    page.reload()
+    expect(loc("#total")).to_have_text("2")
+    loc("#address").fill("demo.test")
+    loc("#pageFile").set_input_files({"name":"demo.html","mimeType":"text/html","buffer":b"Demo"})
+    for lang in languages:
+        loc("#appLanguage").select_option(lang)
+        expect(loc("#address")).to_have_value("demo.test")
+        expect(loc("#filename")).to_have_text("demo.html")
+        expect(loc("#heading")).to_have_text(page.evaluate("t('allSites')"))
+        expect(loc("#deploy")).to_have_text(page.evaluate("t('deploy')"))
+        if lang not in ["zh","ja"]:
+            assert not page.evaluate(r"/[\u4e00-\u9fff]/.test(document.querySelector('#dashboard').innerText.replace(document.querySelector('#appLanguage').innerText,''))"), lang
+        for width in [1240, 991, 736, 375, 320]:
+            page.set_viewport_size({"width":width,"height":900})
+            overflow = page.evaluate("""() => Array.from(document.querySelectorAll(
+                '#dashboard, .workspace, #quick, .row, .quickFields, .buttons, .publishHead, .pagehead, #tools'
+            )).filter(n=>n.clientWidth && n.scrollWidth>n.clientWidth+2).map(n=>n.id||n.className)""")
+            assert not overflow, (lang, width, overflow)
+            if lang in ["de","ar","en"] and width in [1240,375]:
+                page.screenshot(path=f"dist/{lang}-{width}.png",full_page=True)
+        if lang == "ar":
+            loc("#terminal").click()
+            assert loc("#commands code").first.evaluate("e=>getComputedStyle(e).direction") == "ltr"
+            loc("#commands .close").click()
+            page.reload()
+            expect(loc("#appLanguage")).to_have_value("ar")
+            loc("#address").fill("demo.test")
+            loc("#pageFile").set_input_files({"name":"demo.html","mimeType":"text/html","buffer":b"Demo"})
     page.reload()
     expect(loc("#total")).to_have_text("2")
     for width in [1440, 1151, 991, 990, 820, 768, 736, 375, 320]:

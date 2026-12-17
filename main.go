@@ -107,7 +107,7 @@ func handler(m *Manager, token string) http.Handler {
 			if path == "/" {
 				path = "/index.html"
 			}
-			if path != "/index.html" && path != "/app.js" && path != "/style.css" && path != "/wallpaper.svg" {
+			if path != "/index.html" && path != "/app.js" && path != "/language.js" && path != "/style.css" && path != "/wallpaper.svg" {
 				http.NotFound(w, r)
 				return
 			}
