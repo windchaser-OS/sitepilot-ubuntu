@@ -192,7 +192,7 @@ func handler(m *Manager, token string) http.Handler {
 				return
 			}
 			if name := r.URL.Query().Get("verify"); name != "" && err == nil {
-				result, ok := m.verify(r.Context(), st, name, lang)
+				result, ok := m.verify(r.Context(), st, name, r.URL.Query().Get("page"), lang)
 				if !ok {
 					http.Error(w, lang.text("verifyEnabled"), 400)
 					return

@@ -314,5 +314,11 @@
   "backupCurrent": "Back up current",
   "backupPrevious": "Back up previous",
   "backingUp": "Archiving…",
-  "backupNote": "The ZIP contains only the selected static files. Store it securely. Checks run locally for every enabled domain. Verify public access separately."
+  "backupNote": "The ZIP contains only the selected static files. Store it securely. Checks run locally for every enabled domain. Verify public access separately.",
+  "invalidPage": "Select an existing HTML page from this site.",
+  "pageVerified": "Local check passed. {0} matches the upload.",
+  "updateMode": "Update scope",
+  "onePage": "Replace only {0} and keep other files",
+  "wholeSite": "Replace the whole site and remove other files",
+  "confirmPage": "Replace {1} with {0} and keep other pages and assets. Applies to {2}."
 }

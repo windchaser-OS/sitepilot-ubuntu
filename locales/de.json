@@ -314,5 +314,11 @@
   "backupCurrent": "Aktuelle sichern",
   "backupPrevious": "Vorige sichern",
   "backingUp": "Archivierung…",
-  "backupNote": "Das ZIP enthält nur die gewählten statischen Dateien. Sicher aufbewahren. Alle aktiven Domains werden lokal geprüft. Öffentlichen Zugriff separat testen."
+  "backupNote": "Das ZIP enthält nur die gewählten statischen Dateien. Sicher aufbewahren. Alle aktiven Domains werden lokal geprüft. Öffentlichen Zugriff separat testen.",
+  "invalidPage": "Eine vorhandene HTML-Seite dieser Website auswählen.",
+  "pageVerified": "Lokale Prüfung erfolgreich. {0} entspricht dem Upload.",
+  "updateMode": "Umfang des Updates",
+  "onePage": "Nur {0} ersetzen und andere Dateien behalten",
+  "wholeSite": "Ganze Website ersetzen und andere Dateien entfernen",
+  "confirmPage": "{1} durch {0} ersetzen und andere Seiten und Dateien behalten. Gilt für {2}."
 }

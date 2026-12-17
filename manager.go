@@ -28,6 +28,7 @@ type Manager struct {
 
 type Change struct {
 	Action, ID, Domains  string
+	Page                 string
 	Port, Revision       int
 	SPA, HTTP, AutoProxy bool
 }
@@ -104,6 +105,9 @@ func (m *Manager) change(c Change, u Upload) (updated State, issue error) {
 	}
 	if st.Revision != c.Revision {
 		return State{}, problem("stale")
+	}
+	if c.Page != "" && (c.Action != "edit" || c.Port != 0 || !isPage(u.Name)) {
+		return State{}, problem("invalidPage")
 	}
 	if c.Action == "reload" {
 		if c.ID != "" || u.Name != "" || !m.matchesSaved(st) {
@@ -202,7 +206,12 @@ func (m *Manager) change(c Change, u Upload) (updated State, issue error) {
 		event.Domain = s.Domains[0]
 	}
 	if staged != "" {
-		if err = publish(staged, u.Name, u.Data); err != nil {
+		if c.Page != "" {
+			err = m.replacePage(s.ID, s.Previous, staged, c.Page, u.Data)
+		} else {
+			err = publish(staged, u.Name, u.Data)
+		}
+		if err != nil {
 			os.RemoveAll(staged)
 			return State{}, err
 		}

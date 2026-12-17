@@ -314,5 +314,11 @@
   "backupCurrent": "Backup atual",
   "backupPrevious": "Backup anterior",
   "backingUp": "Compactando…",
-  "backupNote": "O ZIP só inclui os arquivos estáticos selecionados. Guarde-o em segurança. O teste local cobre todos os domínios ativos. Verifique o acesso público à parte."
+  "backupNote": "O ZIP só inclui os arquivos estáticos selecionados. Guarde-o em segurança. O teste local cobre todos os domínios ativos. Verifique o acesso público à parte.",
+  "invalidPage": "Escolha uma página HTML existente neste site.",
+  "pageVerified": "Verificação local aprovada. {0} corresponde ao arquivo.",
+  "updateMode": "Escopo da atualização",
+  "onePage": "Substituir apenas {0} e manter os outros arquivos",
+  "wholeSite": "Substituir o site inteiro e remover os demais arquivos",
+  "confirmPage": "Substituir {1} por {0} e manter outras páginas e recursos. Aplica-se a {2}."
 }

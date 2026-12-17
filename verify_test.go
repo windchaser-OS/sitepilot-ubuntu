@@ -36,3 +36,14 @@ func TestCheckRestrictedToManagedSites(t *testing.T) {
 		}
 	}
 }
+
+func TestVerificationOnlyReadsPublishedPages(t *testing.T) {
+	m := testManager(t)
+	_, e := m.change(Change{Action: "create", Domains: "page.test", HTTP: true}, Upload{"a.zip", pack("index.html", "main.css", "sub/index.html")})
+	if e != nil {
+		t.Fatal(e)
+	}
+	for _, page := range []string{"../index.html", "main.css", "absent.htm", "/index.html"} {
+		queryReport(t, m, "verify=page.test&page="+page, nil)
+	}
+}

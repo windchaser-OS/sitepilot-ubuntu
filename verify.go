@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -22,7 +23,7 @@ type Check struct {
 
 // Requests never connect to a user-provided address. The domain is used
 // for the Host header and TLS validation; only local ports 80/443 are tried.
-func localHomepage(ctx context.Context, domain string, plain bool, path string, lang locale) Check {
+func localHomepage(ctx context.Context, domain string, plain bool, path, page string, lang locale) Check {
 	scheme, target := "https", "127.0.0.1:443"
 	if plain {
 		scheme, target = "http", "127.0.0.1:80"
@@ -39,7 +40,11 @@ func localHomepage(ctx context.Context, domain string, plain bool, path string, 
 	if path == "" {
 		method = http.MethodHead
 	}
-	req, err := http.NewRequestWithContext(ctx, method, scheme+"://"+domain+"/", nil)
+	location := &url.URL{Scheme: scheme, Host: domain, Path: "/" + page}
+	if strings.HasSuffix(location.Path, "/index.html") {
+		location.Path = strings.TrimSuffix(location.Path, "index.html")
+	}
+	req, err := http.NewRequestWithContext(ctx, method, location.String(), nil)
 	if err != nil {
 		return Check{Message: lang.text("badURL")}
 	}
@@ -60,7 +65,11 @@ func localHomepage(ctx context.Context, domain string, plain bool, path string, 
 	if res.StatusCode != 200 {
 		return Check{Message: lang.text("homeBad", res.Status)}
 	}
-	return compareIndex(path, res.Body, lang)
+	result := compareIndex(path, res.Body, lang)
+	if page != "" && page != "index.html" && result.Match {
+		result.Message = lang.text("pageVerified", page)
+	}
+	return result
 }
 
 func compareIndex(path string, body io.Reader, lang locale) Check {
@@ -80,7 +89,7 @@ func compareIndex(path string, body io.Reader, lang locale) Check {
 	return Check{Message: lang.text("homeDifferent")}
 }
 
-func (m *Manager) verify(ctx context.Context, st State, name string, lang locale) (Check, bool) {
+func (m *Manager) verify(ctx context.Context, st State, name, page string, lang locale) (Check, bool) {
 	for _, s := range st.Sites {
 		if !s.Enabled || !slices.Contains(s.Domains, name) {
 			continue
@@ -88,10 +97,23 @@ func (m *Manager) verify(ctx context.Context, st State, name string, lang locale
 		ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 		defer cancel()
 		path := ""
-		if s.Port == 0 {
+		if page != "" {
+			if s.Port != 0 {
+				return Check{}, false
+			}
+			dir, err := m.versionDir(s.ID, s.Current)
+			if err != nil {
+				return Check{}, false
+			}
+			files := make(map[string]int64)
+			if _, err = measure(ctx, dir, 4096, files); err != nil || !validTarget(page, files) {
+				return Check{}, false
+			}
+			path = filepath.Join(dir, filepath.FromSlash(page))
+		} else if s.Port == 0 {
 			path = filepath.Join(m.dir, "www", s.ID, s.Current, "index.html")
 		}
-		result := localHomepage(ctx, name, s.HTTP, path, lang)
+		result := localHomepage(ctx, name, s.HTTP, path, page, lang)
 		if strings.HasSuffix(name, ".test") {
 			result.DNS = lang.text("dnsTest")
 		} else {
