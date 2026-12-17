@@ -1,4 +1,5 @@
 {
+  "monitorMenu": "サーバー監視とサイト通信量",
   "pauseMonitor": "更新を停止",
   "resumeMonitor": "更新を再開",
   "paused": "停止中",
@@ -253,7 +254,7 @@
   "tunnel": "SSH トンネル",
   "exit": "終了",
   "chooseNumber": "番号を入力",
-  "range": "0～18 から選んでください。",
+  "range": "0～20 から選んでください。",
   "updateOne": "1 ページだけ更新",
   "exportSite": "現在のディレクトリにサイトの ZIP を保存",
   "htmlPath": "Ubuntu 上の新しい HTML ファイルのパスを入力。空欄で戻る",

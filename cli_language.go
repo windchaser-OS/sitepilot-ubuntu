@@ -88,6 +88,8 @@ var menuOptions = []option{
 	{"page", "updateOne", "DOMAIN PAGE FILE.html"},
 	{"backup", "exportSite", "DOMAIN current|previous"},
 	{"reload", "reloadRoutes", ""},
+	{"monitor", "monitorMenu", "[hour|day|week]"},
+	{"logs", "accessLogs", "[DOMAIN]"},
 }
 
 func (c *console) printMenu() {

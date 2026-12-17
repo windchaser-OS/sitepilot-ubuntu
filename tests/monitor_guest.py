@@ -121,6 +121,17 @@ pt=r["Samples"][-1]
 assert 0<=pt["CPU"]<=100 and 0<pt["UsedRAM"]<=pt["RAM"] and 0<pt["UsedDisk"]<=pt["Disk"]
 assert pt["Interfaces"]>=1 and min(pt["RX"],pt["TX"])>=0,pt
 print("PASS resource sample",pt,flush=True)
+def cli(*args):
+    result=subprocess.check_output(["sitepilot",*args],text=True,timeout=20)
+    assert probe_marker not in result
+    return result
+stats=cli("monitor","week")
+assert "CPU" in stats and "number.test" in stats and "71 B" in stats
+only=cli("logs","www.number.test")
+assert "404" in only and "/missing" in only and "www.number.test" in only
+assert "api.number.test" not in only and "other.test" not in only
+assert "502" in cli("--lang","en","logs")
+print("PASS CLI totals, masked logs and filtering by alias",flush=True)
 logs=Path("/var/lib/sitepilot/access/access.log")
 assert logs.stat().st_mode&0o777==0o600
 assert probe_marker not in logs.read_text()

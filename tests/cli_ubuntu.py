@@ -146,6 +146,11 @@ with tempfile.TemporaryDirectory() as d:
         os.chdir(previous)
     assert "校验并重载配置 · 通过" in tty("18\ny\n0\n")
     assert before==pid() and visit("/docs/")==b"new article"
+    assert "CPU" in tty("19\n0\n")
+    assert "cli.test" in run("monitor","week")
+    assert "UTC" in tty("20\ncli.test\n0\n")
+    assert "UTC" in tty("20\n\n0\n")
+    print("PASS menu 19 resource metrics, menu 20 site and all logs",flush=True)
     print("PASS menu single-page change, content verification, current/previous private ZIP, reload",flush=True)
     run("remove", "cli.test", answer="cli.test\n")
     assert "cli.test" not in run("list")

@@ -179,6 +179,11 @@ func (c *console) menu() error {
 			continue
 		}
 		args := []string{menuOptions[n].command}
+		if n == 20 {
+			if host := c.ask(tr("hostPrompt") + " (↵ " + tr("allSites") + ")"); host != "" {
+				args = append(args, host)
+			}
+		}
 		if strings.HasPrefix(menuOptions[n].params, "DOMAIN") {
 			host := c.ask(tr("hostPrompt"))
 			if host == "" {
@@ -200,6 +205,19 @@ func (c *console) menu() error {
 }
 func (c *console) command(args []string) error {
 	action := args[0]
+	if action == "monitor" {
+		period := "day"
+		if len(args) == 2 {
+			period = args[1]
+		}
+		if len(args) > 2 || (period != "hour" && period != "day" && period != "week") {
+			return errors.New(helpText())
+		}
+		return c.monitor(period)
+	}
+	if action == "logs" && len(args) == 1 {
+		return c.accessLogs("", -1)
+	}
 	if action == "capacity" {
 		if len(args) != 1 {
 			return errors.New(helpText())
@@ -298,6 +316,12 @@ func (c *console) command(args []string) error {
 		return nil
 	}
 	i := slices.IndexFunc(state.Sites, func(s Site) bool { return slices.Contains(s.Domains, name) })
+	if action == "logs" {
+		if i < 0 {
+			return errors.New(tr("missingSite"))
+		}
+		return c.accessLogs(state.Sites[i].ID, state.Revision)
+	}
 	change := Change{Domains: name, Revision: state.Revision, HTTP: u.Scheme == "http" || (!explicit && strings.HasSuffix(name, ".test"))}
 	var s Site
 	if i >= 0 {

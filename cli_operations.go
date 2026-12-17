@@ -20,7 +20,7 @@ func validSiteArgs(action string, count int) bool {
 		return count == 3
 	case "backup", "verify", "proxy":
 		return count == 2 || count == 3
-	case "enable", "disable", "rollback", "remove":
+	case "enable", "disable", "rollback", "remove", "logs":
 		return count == 2
 	}
 	return false

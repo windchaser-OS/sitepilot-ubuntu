@@ -1,4 +1,5 @@
 {
+  "monitorMenu": "Serverwerte und Website-Traffic",
   "pauseMonitor": "Pausieren",
   "resumeMonitor": "Fortsetzen",
   "paused": "Pausiert",
@@ -253,7 +254,7 @@
   "tunnel": "SSH-Tunnel",
   "exit": "Beenden",
   "chooseNumber": "Nummer eingeben",
-  "range": "0 bis 18 wählen.",
+  "range": "0 bis 20 wählen.",
   "updateOne": "Einzelne Seite aktualisieren",
   "exportSite": "Website als ZIP im aktuellen Verzeichnis sichern",
   "htmlPath": "Pfad zur neuen HTML-Datei auf Ubuntu, leer lassen für zurück",
