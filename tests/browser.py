@@ -1,9 +1,11 @@
 """Run via SITEPILOT_BROWSER=1 go test -run TestBrowser -timeout 2m."""
 import os
+from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw:
+    Path("dist").mkdir(exist_ok=True)
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH") or None)
     page = browser.new_page(viewport={"width": 1240, "height": 820})
     page.set_default_timeout(4000)
@@ -11,6 +13,7 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(sys.argv[1])
     loc = page.locator
+    page.screenshot(path="dist/login.png")
     loc("#key").fill("wrong")
     loc("#login button").click()
     expect(loc("#loginError")).to_contain_text("令牌无效")
@@ -57,8 +60,11 @@ with sync_playwright() as pw:
     loc("#verify").fill("studio.example.com")
     loc("#proceed").click()
     loc("#demo").click()
+    page.set_viewport_size({"width": 1080, "height": 960})
+    loc("#editor").screenshot(path="dist/editor.png")
     loc("#save").click()
     expect(loc("#checkCmd")).to_contain_text("hello.test")
+    loc("#check").screenshot(path="dist/check.png")
     loc("#check .primary").click()
     loc("#logout").click()
     expect(loc("#auth")).to_be_visible()
