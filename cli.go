@@ -102,7 +102,13 @@ func (c *console) call(query string, change *Change, file string, out any) error
 		}
 		content = form.FormDataContentType()
 	}
-	req, err := http.NewRequest(method, c.endpoint+query, &data)
+	return c.send(method, query, content, &data, func(res *http.Response) error {
+		return json.NewDecoder(res.Body).Decode(out)
+	})
+}
+
+func (c *console) send(method, query, content string, data io.Reader, receive func(*http.Response) error) error {
+	req, err := http.NewRequest(method, c.endpoint+query, data)
 	if err != nil {
 		return err
 	}
@@ -121,7 +127,7 @@ func (c *console) call(query string, change *Change, file string, out any) error
 		b, _ := io.ReadAll(io.LimitReader(res.Body, 2048))
 		return fmt.Errorf("%s %d · %s", tr("failed"), res.StatusCode, strings.TrimSpace(string(b)))
 	}
-	return json.NewDecoder(res.Body).Decode(out)
+	return receive(res)
 }
 func (c *console) ask(prompt string) string {
 	fmt.Fprint(c.out, prompt+"  ")
@@ -173,7 +179,7 @@ func (c *console) menu() error {
 			continue
 		}
 		args := []string{menuOptions[n].command}
-		if n != 1 && n != 4 && n != 15 {
+		if strings.HasPrefix(menuOptions[n].params, "DOMAIN") {
 			host := c.ask(tr("hostPrompt"))
 			if host == "" {
 				continue
@@ -229,7 +235,10 @@ func (c *console) command(args []string) error {
 		}
 		return nil
 	}
-	if len(args) < 2 || len(args) > 3 || (action == "publish" && len(args) != 3) || (action != "publish" && action != "proxy" && len(args) != 2) {
+	if action == "reload" && len(args) == 1 {
+		return c.reloadRoutes(state.Revision)
+	}
+	if !validSiteArgs(action, len(args)) {
 		return errors.New(helpText())
 	}
 	raw := strings.ToLower(args[1])
@@ -247,16 +256,36 @@ func (c *console) command(args []string) error {
 	}
 	if action == "verify" {
 		var v Check
-		if err = c.call("?verify="+url.QueryEscape(name), nil, "", &v); err != nil {
+		page := ""
+		if len(args) == 3 {
+			page = args[2]
+		}
+		if err = c.call("?verify="+url.QueryEscape(name)+"&page="+url.QueryEscape(page), nil, "", &v); err != nil {
 			return err
 		}
-		fmt.Fprintln(c.out, v.Message)
+		fmt.Fprintln(c.out, strings.Map(func(r rune) rune {
+			if !strconv.IsPrint(r) {
+				return '�'
+			}
+			return r
+		}, v.Message))
 		fmt.Fprintln(c.out, v.DNS)
 		for _, site := range state.Sites {
 			if !slices.Contains(site.Domains, name) {
 				continue
 			}
-			if site.HTTP {
+			if page != "" {
+				path := "/" + page
+				if strings.HasSuffix(path, "/index.html") {
+					path = strings.TrimSuffix(path, "index.html")
+				}
+				path = (&url.URL{Path: path}).EscapedPath()
+				if site.HTTP {
+					fmt.Fprintf(c.out, "curl -H 'Host: %s' 'http://127.0.0.1%s'\n", name, path)
+				} else {
+					fmt.Fprintf(c.out, "curl -i 'https://%s%s'\n", name, path)
+				}
+			} else if site.HTTP {
 				fmt.Fprintf(c.out, "curl -H \"Host: %s\" http://127.0.0.1/\n", name)
 			} else {
 				fmt.Fprintln(c.out, "curl -i https://"+name+"/")
@@ -285,6 +314,15 @@ func (c *console) command(args []string) error {
 	}
 	file := ""
 	switch action {
+	case "backup":
+		return c.backup(s, args[2:])
+	case "page":
+		change.Action = "edit"
+		change.Page, file, err = c.selectPage(s, args[2:])
+		if err != nil {
+			return err
+		}
+		fmt.Fprintln(c.out, tr("confirmPage", strconv.Quote(filepath.Base(file)), strconv.Quote(change.Page), change.Domains))
 	case "publish", "proxy":
 		change.Action = "create"
 		if i >= 0 {
@@ -297,6 +335,9 @@ func (c *console) command(args []string) error {
 			file = args[2]
 			if file == "" {
 				return errors.New(tr("chooseFile"))
+			}
+			if i >= 0 {
+				fmt.Fprintln(c.out, tr("confirmReplace", strconv.Quote(filepath.Base(file)), change.Domains))
 			}
 		} else {
 			var ports []int
@@ -346,6 +387,13 @@ func (c *console) command(args []string) error {
 		return err
 	}
 	fmt.Fprintln(c.out, tr("applied", name, result.Revision))
+	if action == "page" && s.Enabled {
+		// A failed local check does not roll back an accepted publication.
+		if issue := c.command([]string{"verify", name, change.Page}); issue != nil {
+			fmt.Fprintln(c.out, issue)
+		}
+		return nil
+	}
 	if action == "publish" || action == "proxy" || action == "enable" {
 		fmt.Fprintln(c.out, tr("verify")+"  sudo sitepilot verify "+name)
 	}

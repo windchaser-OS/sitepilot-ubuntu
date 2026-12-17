@@ -8,6 +8,7 @@ import re
 import select
 import subprocess
 import tempfile
+import zipfile
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or os.getuid() != 0:
     raise SystemExit("Disposable VM and root required")
@@ -56,10 +57,10 @@ def pid():
     return subprocess.check_output(["systemctl", "show", "sitepilot-edge", "-p", "MainPID", "--value"])
 
 
-def visit():
+def visit(path="/"):
     conn = http.client.HTTPConnection("127.0.0.1", 80, timeout=5)
     try:
-        conn.request("GET", "/", headers={"Host": "cli.test"})
+        conn.request("GET", path, headers={"Host": "cli.test"})
         return conn.getresponse().read()
     finally:
         conn.close()
@@ -117,6 +118,35 @@ with tempfile.TemporaryDirectory() as d:
     assert "已停用  http://cli.test" in run("list")
     run("enable", "cli.test", answer="y\n")
     assert "本机验证通过" in run("verify", "cli.test")
+    # A full publish, a partial edit, and an archive exported into a private folder.
+    folder = Path(d)
+    with zipfile.ZipFile(folder/"site.zip","w") as archive:
+        archive.writestr("index.html", "homepage")
+        archive.writestr("docs/index.html", "a longer article")
+        archive.writestr("style.css", "body{}")
+    assert "替换整个网站" in run("publish", "cli.test", str(folder/"site.zip"),answer="y\n")
+    assert visit("/docs/")==b"a longer article"
+    page.write_text("new article")
+    assert "本机验证通过" in tty(f"16\ncli.test\n1\n{page}\ny\n0\n")
+    assert visit()==b"homepage" and visit("/docs/")==b"new article"
+    assert visit("/style.css")==b"body{}"
+    assert "docs/index.html 与上传内容一致" in run("verify","cli.test","docs/index.html")
+    previous=Path.cwd()
+    os.chdir(folder)
+    try:
+        assert "cli.test-previous-" in tty("17\ncli.test\n2\n0\n")
+        run("backup","cli.test","current")
+        for version,article in [("current",b"new article"),("previous",b"a longer article")]:
+            archive,=folder.glob(f"cli.test-{version}-*.zip")
+            assert archive.stat().st_mode & 0o777==0o600
+            with zipfile.ZipFile(archive) as z:
+                assert z.testzip() is None and z.read("docs/index.html")==article
+                assert z.read("style.css")==b"body{}"
+    finally:
+        os.chdir(previous)
+    assert "校验并重载配置 · 通过" in tty("18\ny\n0\n")
+    assert before==pid() and visit("/docs/")==b"new article"
+    print("PASS menu single-page change, content verification, current/previous private ZIP, reload",flush=True)
     run("remove", "cli.test", answer="cli.test\n")
     assert "cli.test" not in run("list")
 print("PASS CLI publish, update, rollback, disable, enable, verify and remove")

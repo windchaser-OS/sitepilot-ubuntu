@@ -74,7 +74,7 @@ var menuOptions = []option{
 	{"publish", "upload", "DOMAIN FILE"},
 	{"proxy", "proxy", "DOMAIN [PORT]"},
 	{"apps", "apps", ""},
-	{"verify", "verifyTitle", "DOMAIN"},
+	{"verify", "verifyTitle", "DOMAIN [PAGE]"},
 	{"enable", "resumeSite", "DOMAIN"},
 	{"disable", "pauseSite", "DOMAIN"},
 	{"rollback", "revertSite", "DOMAIN"},
@@ -85,6 +85,9 @@ var menuOptions = []option{
 	{"tunnel", "tunnel", ""},
 	{"", "chooseLanguage", ""},
 	{"capacity", "roomMenu", ""},
+	{"page", "updateOne", "DOMAIN PAGE FILE.html"},
+	{"backup", "exportSite", "DOMAIN current|previous"},
+	{"reload", "reloadRoutes", ""},
 }
 
 func (c *console) printMenu() {
