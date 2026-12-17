@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "$1" = purge ]; then
-    rm -f /etc/sitepilot/token
+    rm -f /etc/sitepilot/token /etc/sitepilot/.removed
     rmdir /etc/sitepilot 2>/dev/null || true
 fi
 if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi

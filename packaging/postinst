@@ -20,9 +20,10 @@ runuser -u sitepilot -- /usr/bin/sitepilot init
 if [ -d /run/systemd/system ]; then
     echo '[3/4] 配置 systemd 网站入口和本机管理面板…'
     systemctl daemon-reload
-    if [ -z "${2:-}" ]; then
+    if [ -z "${2:-}" ] || [ -e /etc/sitepilot/.removed ]; then
         systemctl enable sitepilot-edge.service sitepilot.service
         deb-systemd-invoke start sitepilot-edge.service sitepilot.service
+        rm -f /etc/sitepilot/.removed
     else
         deb-systemd-invoke restart sitepilot-edge.service sitepilot.service
     fi
