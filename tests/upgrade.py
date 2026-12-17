@@ -1,16 +1,17 @@
-"""Opt-in installed 1.2.0 -> 1.3.0 test. Run only on a dedicated VM."""
+"""Opt-in 1.3.0 -> 1.4.0 test. Run only on a dedicated VM."""
 import http.client
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or os.getuid() != 0:
     raise SystemExit("Disposable VM and root required")
 package = Path(sys.argv[1]).resolve(strict=True)
-assert subprocess.check_output(["dpkg-query", "-W", "-f=${Version}", "sitepilot"]) == b"1.2.0"
-assert subprocess.check_output(["dpkg-deb", "-f", str(package), "Version"]).strip() == b"1.3.0"
+assert subprocess.check_output(["dpkg-query", "-W", "-f=${Version}", "sitepilot"]) == b"1.3.0"
+assert subprocess.check_output(["dpkg-deb", "-f", str(package), "Version"]).strip() == b"1.4.0"
 key = Path("/etc/sitepilot/token").read_bytes()
 headers = {"Authorization": "Bearer " + key.decode().strip()}
 conn = http.client.HTTPConnection("127.0.0.1", 9180, timeout=60)
@@ -32,7 +33,9 @@ config = Path("/var/lib/sitepilot/Caddyfile").read_bytes()
 subprocess.run(["apt-get", "install", "-y", str(package)], check=True, stdout=subprocess.DEVNULL)
 subprocess.run(["sitepilot", "doctor"], check=True)
 assert Path("/etc/sitepilot/token").read_bytes() == key
-assert Path("/var/lib/sitepilot/Caddyfile").read_bytes() == config
+generated=Path("/var/lib/sitepilot/Caddyfile").read_bytes()
+assert config.splitlines()[0]==generated.splitlines()[0]
+assert b"log_append <site_id" not in config and b"log_append <site_id" in generated
 conn = http.client.HTTPConnection("127.0.0.1",9180,timeout=30)
 conn.request("GET","/api?capacity=1",headers=headers)
 room=json.loads(conn.getresponse().read())
@@ -46,5 +49,15 @@ for host in ["upgrade.test", "www.upgrade.test"]:
     assert conn.getresponse().read() == b"upgrade retained"
     conn.close()
 subprocess.run(["sitepilot", "verify", "www.upgrade.test"], check=True)
+for _ in range(30):
+    conn=http.client.HTTPConnection("127.0.0.1",9180,timeout=10)
+    conn.request("GET","/api?monitor=1&logs=1&period=week",headers=headers)
+    stats=json.loads(conn.getresponse().read())
+    conn.close()
+    if stats["Totals"]["Requests"]>=2:
+        break
+    time.sleep(.3)
+assert stats["Totals"]["Requests"] == stats["Totals"]["Views"] == 2,stats["Totals"]
+assert {r["Host"] for r in stats["Logs"]}=={"upgrade.test","www.upgrade.test"}
 subprocess.run(["sitepilot", "remove", "upgrade.test"], input=b"upgrade.test\n", check=True)
-print("PASS 1.2.0 -> 1.3.0 retains routes, aliases, files and token and measures an existing release")
+print("PASS 1.3.0 -> 1.4.0 retains routes, aliases, files, metadata and token, adds traffic logs")

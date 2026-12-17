@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 printf '\n[1/5] 检查 Ubuntu 环境和安装包\n'
 arch=$(dpkg --print-architecture)
-pkg="sitepilot_1.3.0_${arch}.deb"
+pkg="sitepilot_1.4.0_${arch}.deb"
 if [ ! -f "./$pkg" ] && [ -f "./dist/$pkg" ]; then cd dist; fi
 if [ ! -f "./$pkg" ]; then
     echo "缺少 $pkg。请从 GitHub 安装包分支下载对应架构的安装包，放在脚本旁或 dist 目录中。"

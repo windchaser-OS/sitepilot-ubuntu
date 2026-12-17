@@ -73,6 +73,7 @@ func TestTrafficResumeAndRotation(t *testing.T) {
 		t.Fatal(err)
 	}
 	add([]byte("bad line\n" + strings.Repeat("x", 100000) + "\n"))
+	add([]byte("{\"logger\":\"http.log.access\",\"status\":308}\n{\"logger\":\"http.log.access\",\"msg\":\"NOP\",\"status\":0}\n"))
 	add(line(a.ID, a.Domains[0], 0))
 	l.poll(now, sites)
 	l.poll(now, sites)

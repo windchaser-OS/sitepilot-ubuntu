@@ -146,6 +146,9 @@ func (l *trafficLedger) consume(root *os.Root, name string, now time.Time, allow
 			l.dirty = true
 		}
 		h, valid := parseHit(line)
+		if !valid && outsideSite(line) {
+			continue
+		}
 		if !valid || h.At/1000 > now.Unix()+60 {
 			if newRecord {
 				l.book.Skipped++

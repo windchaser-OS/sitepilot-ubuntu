@@ -146,3 +146,8 @@ assert call(443, ctx=ctx) == (200, b"tls")
 change("delete", tls, Domains="pilot.internal")
 change("delete", a, Domains="pilot.test")
 print("PASS TLS, HTTPS redirect, persisted config, removal", flush=True)
+records=[json.loads(line) for line in pathlib.Path("/var/lib/sitepilot/access/access.log").read_bytes().splitlines()]
+assert any(r.get("host")=="pilot.internal" and r.get("status")==200 for r in records)
+assert any(r.get("host")=="pilot.test" and r.get("path")=="/absent" and r.get("status")==200 for r in records)
+assert not any("request" in r or "resp_headers" in r for r in records)
+print("PASS HTTPS and SPA routes keep original access paths and omit raw headers")

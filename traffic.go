@@ -60,6 +60,17 @@ func visiblePath(s string) string {
 	return b.String()
 }
 
+// Automatic HTTP upgrades and unmatched hostnames can be logged before
+// any managed handler runs. They are neither site hits nor parse failures.
+func outsideSite(line []byte) bool {
+	var row struct {
+		Logger string
+		ID     string `json:"site_id"`
+		Status *int
+	}
+	return json.Unmarshal(line, &row) == nil && row.ID == "" && row.Logger == "http.log.access" && row.Status != nil && (*row.Status == 0 || *row.Status == 308)
+}
+
 // Decode only the named fields we use. Never pass a raw Caddy record through
 // the API or keep cookies, queries, user identifiers or raw addresses.
 func parseHit(line []byte) (accessHit, bool) {
