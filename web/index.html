@@ -26,7 +26,21 @@
 </form>
 </section>
 <section id="dashboard" hidden>
-<div class="pagehead"><div><h1>网站管理</h1><span id="edge"></span></div><button id="add" class="primary">＋ 新建网站</button></div>
+<div class="pagehead"><div><h1>网站管理</h1><span id="edge"></span></div><button id="add">高级建站</button></div>
+<form class="card" id="quick">
+<h2>发布网页</h2>
+<div class="quickFields">
+<label for="address"><b>1</b> 网站地址
+<input id="address" required maxlength="320" autocomplete="off" spellcheck="false" placeholder="example.com 或 https://example.com/" aria-describedby="addressHint"></label>
+<label for="pageFile"><b>2</b> 网页文件
+<input type="file" id="pageFile" required accept=".html,.htm,.zip" aria-describedby="fileHint"></label>
+<button class="primary" id="deploy">一键发布</button>
+</div>
+<div class="quickNotes"><small id="addressHint">默认使用 HTTPS。请先把域名的 A 记录指向服务器公网 IPv4。</small>
+<small id="fileHint">单个 HTML 或含 index.html 的 ZIP，最大 32 MiB。</small></div>
+<div id="quickError" class="error" role="alert"></div>
+<div id="quickStatus" role="status"></div>
+</form>
 <div id="stats">
 <div><span>网站总数</span><strong id="total">0</strong></div>
 <div><span>已启用</span><strong id="active">0</strong></div>
@@ -38,7 +52,7 @@
 <div class="search"><input id="query" type="search" placeholder="搜索域名或端口" aria-label="搜索域名或端口"><button id="refresh" title="刷新列表">刷新</button></div></div>
 <div class="row headings"><span>域名</span><span>服务</span><span>协议</span><span>状态</span><span>操作</span></div>
 <div id="rows"></div>
-<div id="empty" hidden><h2>发布第一个网站</h2><p>没有域名也可以先试用。示例会预填 hello.test 和一份网页，确认后才发布。</p><button id="demo">试用示例网站</button> <button id="first" class="primary">新建网站</button></div>
+<div id="empty" hidden><h2>还没有网站</h2><p>可以在上方直接发布。没有域名？用示例在本机体验。</p><button id="demo">试用示例网站</button> <button id="first">绑定多个域名</button></div>
 <div id="noMatch" hidden>没有匹配的网站，请更换关键词或筛选条件。</div>
 </section>
 <p id="summary"></p>
@@ -51,7 +65,7 @@
 <label>2 · 网站类型<select id="kind"><option value="static">静态网站</option><option value="proxy">反向代理</option></select></label>
 <div id="staticFields">
 <label id="uploadLabel">网页文件</label><input id="upload" type="file" accept=".html,.htm,.zip" aria-labelledby="uploadLabel">
-<small>上传单个 HTML 或根目录含 index.html 的 ZIP，最大 32 MiB。只包含可公开的文件。</small>
+<small>上传 HTML 或含 index.html 的 ZIP，允许一层外部文件夹，最大 32 MiB。只包含可公开的文件。</small>
 <label class="check"><input type="checkbox" id="spa">启用单页应用路由回退</label>
 <small>普通 HTML 保持不选。Vue、React 等应用需要刷新子页面时返回首页，可勾选此项。</small>
 </div>
@@ -67,7 +81,9 @@
 </form></dialog>
 <dialog id="check">
 <div class="bar"><h2>验证网站访问</h2><button class="close" aria-label="关闭">×</button></div>
+<p id="siteAddress"></p><div id="autoCheck" role="status"></div><p id="dns"></p>
 <p id="nextStep"></p><code id="checkCmd"></code><p id="expected"></p>
+<button id="retry" type="button">重新检测</button>
 <div class="actions"><button class="primary close">返回列表</button></div>
 </dialog>
 <dialog id="confirm"><form id="confirmForm">

@@ -104,3 +104,30 @@ dialog::backdrop{background:#0e263975;backdrop-filter:blur(3px)}
  h1{font-size:24px}
  .primary{padding:11px 14px}
 }
+
+#quick{padding:22px 26px;margin-bottom:22px;border-top:3px solid #0a987e}
+#quick h2{font-size:19px}
+.quickFields,.quickNotes{display:grid;grid-template-columns:1fr 1fr 120px;gap:20px;align-items:end}
+.quickFields label{min-width:0;margin:14px 0 0}
+.quickFields b{display:inline-grid;place-items:center;background:#e0f5ee;color:#086651;border-radius:50%;width:21px;height:21px;margin-right:4px;font-size:12px}
+.quickFields input,#deploy{height:48px}
+.quickFields input[type=file]{padding:7px 10px}
+.quickNotes small{overflow-wrap:anywhere}
+.quickNotes{align-items:start}
+#quickStatus:not(:empty),#quickError:not(:empty){margin-top:12px;font-size:14px}
+#siteAddress{font-weight:650;color:#193848}
+#autoCheck{background:#edf3fa;padding:12px 14px;border-radius:8px}
+#autoCheck.passed{background:#e3f6ee;color:#056956}
+#autoCheck.waiting{background:#fff3df;color:#885308}
+#dns{font-size:14px}
+@media(max-width:850px){
+ #quick{padding:18px}
+ .quickFields,.quickNotes{display:contents}
+ #quick{display:grid;grid-template-columns:minmax(0,1fr)}
+ #quick h2{grid-row:1}
+ .quickFields label:first-child{grid-row:2}
+ #addressHint{grid-row:3}
+ .quickFields label:nth-child(2){grid-row:4}
+ #fileHint{grid-row:5}
+ #deploy{grid-row:6;margin-top:16px}
+}

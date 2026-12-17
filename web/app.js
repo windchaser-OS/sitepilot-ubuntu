@@ -16,6 +16,8 @@ function notify(text) {
   timer = setTimeout(() => $('notice').hidden = true, 3600);
 }
 function logout() {
+  $('quick').reset();
+  $('quickError').textContent = $('quickStatus').textContent = '';
   token = '';
   sessionStorage.removeItem('sitepilot');
   $('key').value = '';
@@ -25,12 +27,16 @@ function logout() {
   document.querySelectorAll('dialog').forEach(d => d.close());
   $('key').focus();
 }
-async function request(change, file) {
+async function request(change, file, quickName) {
   if (busy) return;
   busy = true;
   const dialog = document.querySelector('dialog[open]');
   const error = dialog === $('editor') ? $('editError') :
-    dialog === $('confirm') ? $('confirmError') : $('auth').hidden ? null : $('loginError');
+    dialog === $('confirm') ? $('confirmError') : quickName ? $('quickError') : $('auth').hidden ? null : $('loginError');
+  if (quickName) {
+    $('address').disabled = $('pageFile').disabled = true;
+    $('quickStatus').textContent = '正在上传网页、校验并加载服务器配置…';
+  }
   if (error) error.textContent = '';
   if (change) notify('正在检查并应用配置，请稍候…');
   document.querySelectorAll('button').forEach(b => b.disabled = true);
@@ -58,11 +64,15 @@ async function request(change, file) {
     $('auth').hidden = true;
     $('dashboard').hidden = $('tools').hidden = false;
     if (change) {
-      dialog.close();
+      dialog?.close();
       $('query').value = '';
       tab = 'all';
       $('notice').hidden = true;
-      if (change.Action === 'create') checkSite(state.Sites.at(-1));
+      if (quickName) {
+        $('quick').reset();
+        quickHint();
+        checkSite(state.Sites.find(s => s.Domains.includes(quickName)), quickName);
+      } else if (change.Action === 'create') checkSite(state.Sites.at(-1));
       else notify(change.Action === 'delete' ? '已移除路由，原文件保留在服务器上' : '网站配置已保存');
     }
     render();
@@ -72,17 +82,47 @@ async function request(change, file) {
     if (error) error.textContent = text;
     else notify(text);
   } finally {
+    $('address').disabled = $('pageFile').disabled = false;
+    $('quickStatus').textContent = '';
     busy = false;
     document.querySelectorAll('button').forEach(b => b.disabled = false);
   }
 }
-function checkSite(site) {
-  const name = site.Domains[0];
+let probe;
+async function verify(name) {
+  probe?.abort();
+  const controller = new AbortController();
+  probe = controller;
+  $('autoCheck').className = '';
+  $('autoCheck').textContent = '正在访问本机网站入口，比对首页并检查解析…';
+  $('dns').textContent = '';
+  try {
+    const response = await fetch('/api?verify=' + encodeURIComponent(name), {
+      headers:{Authorization:'Bearer ' + token}, signal:controller.signal
+    });
+    if (!response.ok) throw Error(await response.text());
+    const result = await response.json();
+    if (probe !== controller) return;
+    $('autoCheck').textContent = result.Message;
+    $('autoCheck').className = result.Match ? 'passed' : 'waiting';
+    $('dns').textContent = result.DNS;
+  } catch (error) {
+    if (!controller.signal.aborted) $('autoCheck').textContent = '检测未完成，请重试或刷新面板。';
+  }
+}
+$('check').onclose = () => probe?.abort();
+function checkSite(site, name = site.Domains[0]) {
+  $('siteAddress').textContent = (site.HTTP ? 'http://' : 'https://') + name;
+  $('autoCheck').hidden = $('dns').hidden = $('retry').hidden = !!site.Port;
+  if (!site.Port) {
+    $('retry').onclick = () => verify(name);
+    verify(name);
+  }
   $('nextStep').textContent = site.HTTP ? '配置已保存。在 Ubuntu 终端执行下面的命令，直接检查本机分流。' :
     '配置已保存。解析生效、证书签发后，在外网终端执行下面的命令。';
   $('checkCmd').textContent = site.HTTP ? 'curl -H "Host: ' + name + '" http://127.0.0.1/' :
     'curl -i https://' + name + '/';
-  $('expected').textContent = name === 'hello.test' && site.HTTP ? '示例应返回 SitePilot OK。浏览器直接打开 .test 域名需要另行设置 hosts。' :
+  $('expected').textContent = name.endsWith('.test') && site.HTTP ? '应显示上传的网页源码。内置示例含 SitePilot OK。浏览器直接打开 .test 域名需要另行设置 hosts。' :
     site.Port ? '检查后端返回内容。出现 502 时请先确认本机服务可用。' :
     '应显示刚上传的网页源码。若访问失败，请在使用指南中查看排查方法。';
   $('check').showModal();
@@ -191,7 +231,68 @@ $('editForm').onsubmit = e => {
 };
 $('confirmForm').onsubmit = e => {
   e.preventDefault();
+  if (pending.quick) {
+    request(pending.change,pending.file,pending.quick);
+    return;
+  }
   request({...pending,Domains:$('verify').value.trim()});
+};
+
+function addressInfo() {
+  const raw = $('address').value.trim();
+  const match = /^(?:(https?):\/\/)?([^\s:/?#@\\,，%]+)\/?$/i.exec(raw);
+  if (!match) throw Error('请输入一个域名或网站根地址，例如 https://example.com/，不要带端口、子路径或参数。');
+  let name;
+  try { name = new URL('https://' + match[2]).hostname.replace(/\.$/,''); } catch {}
+  if (!name || !name.includes('.') || name.length > 253 || !/[a-z]/.test(name.split('.').at(-1)) ||
+      !name.split('.').every(p => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(p))) {
+    throw Error('请填写完整域名，例如 www.example.com。');
+  }
+  const protocol = match[1]?.toLowerCase();
+  const site = state.Sites.find(s => s.Domains.includes(name));
+  if (site?.Port) throw Error('此域名正在代理后端服务，不能直接覆盖。请选择其他域名。');
+  if (site && !site.Enabled) throw Error('网站已停用。请先启用，或通过编辑更新文件并保持停用。');
+  const http = protocol ? protocol === 'http' : site?.HTTP ?? name.endsWith('.test');
+  if (site && http !== site.HTTP) throw Error('网址协议与现有网站不同，请仅填写域名。要更改协议，请使用编辑。');
+  if (name.endsWith('.test') && !http) throw Error('本机测试请填写不带 https:// 的 .test 域名。');
+  return {name,http,site};
+}
+function quickHint() {
+  $('quickError').textContent = '';
+  const hint = $('addressHint');
+  hint.textContent = '默认使用 HTTPS。请先把域名的 A 记录指向服务器公网 IPv4。';
+  $('deploy').textContent = '一键发布';
+  if (!$('address').value.trim()) return;
+  try {
+    const {name,http,site} = addressInfo();
+    hint.textContent = (http ? 'http://' : 'https://') + name + ' · ' +
+      (http ? 'HTTP 不加密。' : '自动申请证书，请先完成 DNS 解析。');
+    if (site) $('deploy').textContent = '更新网页';
+  } catch (err) { hint.textContent = err.message; }
+}
+$('address').oninput = quickHint;
+$('quick').onsubmit = e => {
+  e.preventDefault();
+  try {
+    const {name,http,site} = addressInfo();
+    const file = $('pageFile').files[0];
+    if (!file || !file.size || file.size > 32*1024*1024 || !/\.(html?|zip)$/i.test(file.name))
+      throw Error('请选择非空的 HTML 或 ZIP 文件，最大 32 MiB。');
+    if (!site) {
+      request({Action:'create',Domains:name,HTTP:http},file,name);
+      return;
+    }
+    pending = {quick:name,file,change:{Action:'edit',ID:site.ID,Domains:site.Domains.join(' '),SPA:site.SPA,HTTP:http}};
+    $('confirmTitle').textContent = '更新已有网站？';
+    $('details').textContent = '将用 ' + file.name + ' 替换整个网站。以下域名都会同步更新：' +
+      site.Domains.join('、') + '。保留当前版供回退。';
+    $('verifyLabel').hidden = true;
+    $('verify').required = false;
+    $('confirmError').textContent = '';
+    $('proceed').className = 'primary';
+    $('proceed').textContent = '确认更新';
+    $('confirm').showModal();
+  } catch (err) { $('quickError').textContent = err.message; }
 };
 $('login').onsubmit = e => {
   e.preventDefault();
