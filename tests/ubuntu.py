@@ -102,6 +102,10 @@ assert visit("pilot.test", "/absent") == (200, b"bravo")
 change("rollback", a)
 assert visit("pilot.test") == (200, b"alpha")
 print("PASS static, aliases, validation, SPA and rollback", flush=True)
+with http.server.HTTPServer(("127.0.0.1", 443), Backend):
+    change("create", Domains="pilot.internal", HTTP=False, files={"index.html": "blocked"}, error="未能加载配置")
+    assert visit("pilot.test") == (200, b"alpha")
+print("PASS failed reload preserves old site and revision", flush=True)
 with http.server.HTTPServer(("127.0.0.1", 3001), Backend) as backend:
     threading.Thread(target=backend.serve_forever, daemon=True).start()
     proxy = change("create", Domains="api.pilot.test", Port=3001)
