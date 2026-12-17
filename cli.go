@@ -147,6 +147,12 @@ func (c *console) menu() error {
 			continue
 		}
 		if n == 11 {
+			current, err := os.ReadFile("/etc/sitepilot/token")
+			if err != nil {
+				fmt.Fprintln(c.out, tr("sudoHint"))
+				continue
+			}
+			c.token = strings.TrimSpace(string(current))
 			c.showKey()
 			continue
 		}
@@ -240,6 +246,17 @@ func (c *console) command(args []string) error {
 		}
 		fmt.Fprintln(c.out, v.Message)
 		fmt.Fprintln(c.out, v.DNS)
+		for _, site := range state.Sites {
+			if !slices.Contains(site.Domains, name) {
+				continue
+			}
+			if site.HTTP {
+				fmt.Fprintf(c.out, "curl -H \"Host: %s\" http://127.0.0.1/\n", name)
+			} else {
+				fmt.Fprintln(c.out, "curl -i https://"+name+"/")
+			}
+			break
+		}
 		if !v.Match {
 			return errors.New(tr("checkFailed"))
 		}

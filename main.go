@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/subtle"
 	"embed"
 	"encoding/json"
@@ -11,9 +12,11 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -75,12 +78,31 @@ func main() {
 			log.Fatal(err)
 		}
 		server := &http.Server{Addr: addr, Handler: handler(m, token), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 4 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
-		log.Fatal(server.ListenAndServe())
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := serveUntilStopped(ctx, server); err != nil {
+			log.Fatal(err)
+		}
 	default:
 		if err := runCLI(args); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
+	}
+}
+
+// Finish an in-flight Caddy validation and configuration commit before a token
+// reset or package upgrade stops the API service.
+func serveUntilStopped(ctx context.Context, server *http.Server) error {
+	done := make(chan error, 1)
+	go func() { done <- server.ListenAndServe() }()
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+		drain, cancel := context.WithTimeout(context.Background(), 75*time.Second)
+		defer cancel()
+		return server.Shutdown(drain)
 	}
 }
 

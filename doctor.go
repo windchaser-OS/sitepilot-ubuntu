@@ -11,11 +11,11 @@ func doctor() bool {
 	ok := true
 	check := func(name string, pass bool, guide string) {
 		if pass {
-			fmt.Println(tr("pass"), name)
+			fmt.Println("["+tr("pass")+"]", name)
 			return
 		}
 		ok = false
-		fmt.Println(tr("inspect"), name, " · ", guide)
+		fmt.Println("["+tr("inspect")+"]", name, " · ", guide)
 	}
 	check(tr("systemd"), exec.Command("systemctl", "show", "--property=Version", "--value").Run() == nil, tr("needSystemd"))
 	for _, s := range []string{"sitepilot-edge", "sitepilot"} {
