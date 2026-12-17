@@ -566,4 +566,4 @@ python tests/distribution.py
 
 **破棄可能な仮想マシンでのみ実行してください。** `tests/ubuntu.py` はサイトの変更とサービスの再起動を行います。`tests/cli_ubuntu.py` と `tests/rotate_live.py` はトークンを再発行します。`tests/upgrade.py` はアップグレードを実施し、`tests/capacity.py` は大量のサイトを作ります。`tests/monitor_guest.py` と `tests/rotation_guest.py` は制御した通信を発生させ、管理画面を再起動します。`tests/tunnel.py` は公開や検証を行う場合があります。`SITEPILOT_DISPOSABLE=yes` は空の使い捨て環境だけで設定してください。本番環境では絶対に実行しないでください。
 
-[手動設定の例](../../examples/README.md)では Caddy による振り分けを説明しています。SitePilot サーバーで同じポートに 2 つ目の Caddy を起動しないでください。
+[手動設定の例](../../examples/i18n/README.ja.md)では Caddy による振り分けを説明しています。SitePilot サーバーで同じポートに 2 つ目の Caddy を起動しないでください。

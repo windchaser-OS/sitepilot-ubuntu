@@ -566,4 +566,4 @@ python tests/distribution.py
 
 **Utilisez uniquement des machines virtuelles jetables.** `tests/ubuntu.py` modifie les sites et redémarre des services. `tests/cli_ubuntu.py` et `tests/rotate_live.py` renouvellent le jeton. `tests/upgrade.py` installe des mises à niveau. `tests/capacity.py` crée de nombreux sites. `tests/monitor_guest.py` et `tests/rotation_guest.py` produisent un trafic contrôlé et redémarrent le panneau. `tests/tunnel.py` peut publier des sites et effectuer des tests. Définissez `SITEPILOT_DISPOSABLE=yes` uniquement dans un environnement vide et jetable. N’exécutez jamais ces tests en production.
 
-L’[exemple de configuration manuelle](../../examples/README.md) illustre le routage de Caddy. Évitez de lancer un second Caddy sur les mêmes ports sur un serveur SitePilot.
+L’[exemple de configuration manuelle](../../examples/i18n/README.fr.md) illustre le routage de Caddy. Évitez de lancer un second Caddy sur les mêmes ports sur un serveur SitePilot.

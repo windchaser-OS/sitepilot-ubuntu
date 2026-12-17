@@ -1,5 +1,11 @@
 # 一台服务器托管多个域名
 
+**简体中文** · [English](i18n/README.en.md) · [Español](i18n/README.es.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [Português](i18n/README.pt.md) · [Русский](i18n/README.ru.md) · [日本語](i18n/README.ja.md) · [한국어](i18n/README.ko.md) · [العربية](i18n/README.ar.md)
+
+← [返回 SitePilot 主说明](../README.md) · [Caddyfile](Caddyfile) · [sites/](sites/)
+
+> 本例在新服务器上手动配置 Caddy。已安装 SitePilot 时请通过管理面板或 CLI 添加网站，避免另一套 Caddy 争用 80/443。
+
 适用于自己维护的多个站点。假设使用 Ubuntu / Debian、systemd、固定公网 IPv4，Caddy 直接接收公网请求。若已有宝塔、1Panel、Nginx 或 Apache 占用 80/443，优先在现有入口按域名添加站点，避免两个程序争用端口。以下安装流程针对新服务器。
 
 ## 1. 规划和解析
@@ -17,7 +23,7 @@
 
 ## 2. 准备文件
 
-按 [Caddy 官方安装指南](https://caddyserver.com/docs/install#debian-ubuntu-raspbian) 安装带 systemd 服务的 Caddy 2。把本包解压到服务器的工作目录，在该目录执行命令。先检查端口占用。
+按 [Caddy 官方安装指南](https://caddyserver.com/docs/install#debian-ubuntu-raspbian) 安装带 systemd 服务的 Caddy 2。在服务器上解压本例，或进入源码仓库的 `examples` 目录。在同时包含 `Caddyfile` 和 `sites` 的目录执行命令。先检查端口占用。
 
 ~~~bash
 sudo ss -lntp | grep -E ':(80|443|3001)\b'

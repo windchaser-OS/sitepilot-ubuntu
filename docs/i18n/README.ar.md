@@ -636,6 +636,6 @@ python tests/distribution.py
 
 **استخدم أجهزة افتراضية قابلة للتخلص منها فقط.** يغير <span dir="ltr">`tests/ubuntu.py`</span> المواقع ويعيد تشغيل الخدمات. يبدّل <span dir="ltr">`tests/cli_ubuntu.py`</span> و<span dir="ltr">`tests/rotate_live.py`</span> الرموز. يثبّت <span dir="ltr">`tests/upgrade.py`</span> الترقيات. ينشئ <span dir="ltr">`tests/capacity.py`</span> مواقع كثيرة. يولّد <span dir="ltr">`tests/monitor_guest.py`</span> و<span dir="ltr">`tests/rotation_guest.py`</span> حركة مضبوطة ويعيدان تشغيل اللوحة. يستطيع <span dir="ltr">`tests/tunnel.py`</span> نشر مواقع وإجراء فحوص. لا تضبط <span dir="ltr">`SITEPILOT_DISPOSABLE=yes`</span> إلا في بيئة فارغة ومؤقتة. لا تشغّل هذه الاختبارات أبدًا في بيئة إنتاج.
 
-يوضح [مثال الضبط اليدوي](../../examples/README.md) آلية التوجيه في Caddy. تجنب تشغيل نسخة ثانية من Caddy على المنافذ نفسها في خادم يديره SitePilot.
+يوضح [مثال الضبط اليدوي](../../examples/i18n/README.ar.md) آلية التوجيه في Caddy. تجنب تشغيل نسخة ثانية من Caddy على المنافذ نفسها في خادم يديره SitePilot.
 
 </div>

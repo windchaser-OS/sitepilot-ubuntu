@@ -566,4 +566,4 @@ python tests/distribution.py
 
 **Aislamiento.** `tests/ubuntu.py` modifica sitios y reinicia servicios. `tests/cli_ubuntu.py` y `tests/rotate_live.py` renuevan tokens. `tests/upgrade.py` actualiza paquetes. `tests/capacity.py` crea muchos sitios. `tests/monitor_guest.py` y `tests/rotation_guest.py` generan tráfico controlado y reinician la gestión. `tests/tunnel.py` puede publicar y comprobar sitios reales. Usa `SITEPILOT_DISPOSABLE=yes` solo en máquinas vacías y desechables. Nunca ejecutes estas pruebas en producción.
 
-El [ejemplo manual](../../examples/README.md) ilustra el funcionamiento de Caddy. Evita iniciar otro Caddy en los mismos puertos que SitePilot.
+El [ejemplo manual](../../examples/i18n/README.es.md) ilustra el funcionamiento de Caddy. Evita iniciar otro Caddy en los mismos puertos que SitePilot.

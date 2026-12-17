@@ -566,4 +566,4 @@ python tests/distribution.py
 
 **Use disposable VMs only.** `tests/ubuntu.py` changes sites and restarts services. `tests/cli_ubuntu.py` and `tests/rotate_live.py` rotate tokens. `tests/upgrade.py` installs upgrades. `tests/capacity.py` creates many sites. `tests/monitor_guest.py` and `tests/rotation_guest.py` generate controlled traffic and restart the panel. `tests/tunnel.py` can publish sites and run checks. Set `SITEPILOT_DISPOSABLE=yes` only in an empty throwaway environment. Never run these tests in production.
 
-The [manual configuration example](../../examples/README.md) illustrates Caddy routing. Avoid running a second Caddy on the same ports on a SitePilot server.
+The [manual configuration example](../../examples/i18n/README.en.md) illustrates Caddy routing. Avoid running a second Caddy on the same ports on a SitePilot server.
