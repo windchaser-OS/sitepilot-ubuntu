@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory() as d:
     run("publish", "cli.test", str(page))
     assert visit() == b"v1"
     assert "Local check passed" in run("--lang","en","verify","cli.test")
+    assert "2 B" in run("capacity") and "cli.test" in tty("15\n0\n")
     before = pid()
     reset = tty("12\nRESET\n1\n0\n")
     key = run("token").strip()

@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 printf '\n[1/5] 检查 Ubuntu 环境和安装包\n'
 arch=$(dpkg --print-architecture)
-pkg="sitepilot_1.2.0_${arch}.deb"
+pkg="sitepilot_1.3.0_${arch}.deb"
 if [ ! -f "./$pkg" ] && [ -f "./dist/$pkg" ]; then cd dist; fi
 if [ ! -f "./$pkg" ]; then
     echo "缺少 $pkg。请从 GitHub 安装包分支下载对应架构的安装包，放在脚本旁或 dist 目录中。"
@@ -27,5 +27,5 @@ sudo apt install "./$pkg"
 printf '\n[4/5] 等待网站入口和面板启动，检查服务状态。\n'
 sitepilot doctor
 printf '\n[5/5] 运行 sudo sitepilot menu，初次进入会显示随机令牌，请存入密码管理器。\n'
-echo '菜单 11 查看令牌，12 重置令牌，13 查看 SSH 隧道命令。'
+echo '菜单 11 查看令牌，12 重置令牌，13 查看 SSH 隧道命令，14 选择语言，15 查看容量。'
 echo '在自己电脑上建立隧道后，浏览器打开 http://127.0.0.1:19180/ 。'

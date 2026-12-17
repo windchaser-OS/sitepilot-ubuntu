@@ -12,7 +12,7 @@ if not 1024 <= port <= 65535:
     raise SystemExit("Use the high loopback port forwarded to the VM")
 identity, hosts = (str(Path(f).resolve(strict=True)) for f in sys.argv[2:])
 options = ["-o","BatchMode=yes","-o","StrictHostKeyChecking=yes","-o","ConnectTimeout=10",
-           "-o","UserKnownHostsFile="+hosts, "-i", identity,"-p",str(port), "vmtest@127.0.0.1"]
+           "-o","UserKnownHostsFile="+hosts, "-i", identity,"-p",str(port), os.getenv("SITEPILOT_TEST_USER","vmtest")+"@127.0.0.1"]
 
 
 def read_key():
