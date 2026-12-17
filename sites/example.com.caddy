@@ -1,0 +1,11 @@
+example.com {
+	root * /srv/www/example.com/public
+	encode zstd gzip
+	file_server
+	log
+}
+
+www.example.com {
+	redir https://example.com{uri} 308
+	log
+}

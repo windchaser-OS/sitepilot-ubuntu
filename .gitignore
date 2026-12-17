@@ -1,0 +1,9 @@
+*.zip
+*.deb
+*.tar.*
+*.exe
+dist/
+__pycache__/
+.env
+*.key
+*.pem

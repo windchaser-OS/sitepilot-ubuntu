@@ -1,0 +1,6 @@
+example.org {
+	root * /srv/www/example.org/public
+	encode zstd gzip
+	file_server
+	log
+}
