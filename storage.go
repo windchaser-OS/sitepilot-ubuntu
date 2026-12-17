@@ -22,6 +22,11 @@ type capacityReport struct {
 	Sizes                 map[string]releaseSizes
 	Incomplete            bool
 	Remaining             *int
+	Host                  hostResources
+	Sample                footprint
+	Static                int
+	Budget                headroom
+	Reason                string
 }
 
 func isPage(name string) bool {
@@ -93,6 +98,7 @@ func (m *Manager) storage(ctx context.Context, st State) capacityReport {
 	m.storageMu.Lock()
 	defer m.storageMu.Unlock()
 	report := capacityReport{Revision: st.Revision, Used: len(st.Sites), Limit: maxSites, Sizes: make(map[string]releaseSizes)}
+	report.Host = inspectHost(m.dir)
 	live := make(map[string]footprint)
 	read := func(id, version string) footprint {
 		if version == "" {
@@ -103,7 +109,7 @@ func (m *Manager) storage(ctx context.Context, st State) capacityReport {
 		if !ok {
 			dir, err := m.versionDir(id, version)
 			if err == nil {
-				size, err = measure(ctx, dir, 4096, nil)
+				size, err = measure(ctx, dir, report.Host.Block, nil)
 			}
 			if err != nil {
 				report.Incomplete = true
@@ -122,6 +128,7 @@ func (m *Manager) storage(ctx context.Context, st State) capacityReport {
 	if ctx.Err() == nil {
 		m.measured = live
 	}
+	report.plan()
 	return report
 }
 
