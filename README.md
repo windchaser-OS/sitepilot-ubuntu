@@ -1,5 +1,7 @@
 # SitePilot · Ubuntu 多域名网站管理器
 
+**简体中文** · [English](docs/i18n/README.en.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [Deutsch](docs/i18n/README.de.md) · [Português](docs/i18n/README.pt.md) · [Русский](docs/i18n/README.ru.md) · [日本語](docs/i18n/README.ja.md) · [한국어](docs/i18n/README.ko.md) · [العربية](docs/i18n/README.ar.md)
+
 **一台 Ubuntu 服务器，一个公网 IPv4，分别托管多个网站。** 在浏览器中输入域名，上传 HTML / ZIP 或选择本机应用，SitePilot 会生成、校验并加载 Caddy 配置。管理面板只监听本机，远程用 SSH 隧道访问。也可以全程使用数字菜单。
 
 **1.4.0 试用版** · [直接体验离线面板](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [下载配置估算器](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [安装包和离线手册](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [逐步提交记录](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
