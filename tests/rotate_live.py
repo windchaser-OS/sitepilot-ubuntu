@@ -34,14 +34,22 @@ with subprocess.Popen(["ssh", "-NT", "-o", "ExitOnForwardFailure=yes",
             loc("#login button").click()
             expect(loc("#edge")).to_have_text("网站入口已连接")
             old_total = loc("#total").inner_text()
+            loc("#maintenance").click()
+            loc("#tabLogs").click()
+            expect(loc("#monitorStamp")).to_contain_text("实时更新",timeout=20000)
+            expect(loc("#logCount")).to_contain_text("匹配",timeout=20000)
+            if int(old_total):
+                expect(loc("#accessRows .logRow").first).to_be_visible()
             proc = subprocess.run(["ssh", "-tt", *options, "sudo sitepilot reset-token"],
                                   input="RESET\n", capture_output=True, text=True,
                                   encoding="utf-8", timeout=90, check=True)
             new = read_key()
             assert new != old and new in proc.stdout and old not in proc.stdout
-            loc("#refresh").click()
-            expect(loc("#auth")).to_be_visible()
-            expect(loc("#loginError")).to_contain_text("令牌无效")
+            # The running monitor should invalidate itself on its next request.
+            expect(loc("#auth")).to_be_visible(timeout=20000)
+            expect(loc("#loginError")).to_contain_text("令牌已失效")
+            expect(loc("#accessRows")).to_be_empty()
+            expect(loc("#logSite")).to_be_empty()
             assert not page.evaluate("sessionStorage.getItem('sitepilot')")
             loc("#key").fill(new)
             loc("#login button").click()
@@ -51,4 +59,4 @@ with subprocess.Popen(["ssh", "-NT", "-o", "ExitOnForwardFailure=yes",
             browser.close()
     finally:
         tunnel.terminate()
-print("PASS live SSH CLI rotation, browser session revocation and new login")
+print("PASS live SSH CLI rotation, automatic monitor revocation, cleared logs and new login")
