@@ -1,8 +1,10 @@
-"""Measure isolated 8 KiB HTTP sites in a throwaway, initially empty Ubuntu VM."""
+"""Measure routing, memory and content sizes in a throwaway, initially empty Ubuntu VM."""
 import concurrent.futures
 import http.client
 import http.server
+import io
 import json
+import zipfile
 import os
 from pathlib import Path
 import subprocess
@@ -12,8 +14,8 @@ import time
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or os.getuid() != 0:
     raise SystemExit("Disposable VM and root required")
-if len(sys.argv) != 2 or sys.argv[1] not in ("static", "proxy"):
-    raise SystemExit("Choose static or proxy, each on a separate empty VM")
+if len(sys.argv) != 2 or sys.argv[1] not in ("static", "proxy", "sizes"):
+    raise SystemExit("Choose static, proxy or sizes, each on a separate empty VM")
 kind = sys.argv[1]
 proxy = kind == "proxy"
 secret = subprocess.check_output(["sitepilot", "token"], text=True).strip()
@@ -43,7 +45,7 @@ class App(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def api(fields=None, upload=None, status=200):
+def api(fields=None, upload=None, status=200, filename="index.html"):
     body = None
     headers = {"Authorization": "Bearer " + secret}
     if fields is not None:
@@ -51,7 +53,7 @@ def api(fields=None, upload=None, status=200):
         body = b'--Bench123\r\nContent-Disposition: form-data; name="change"\r\n\r\n'
         body += json.dumps(fields).encode()
         if upload:
-            body += b'\r\n--Bench123\r\nContent-Disposition: form-data; name="file"; filename="index.html"\r\n\r\n'
+            body += b'\r\n--Bench123\r\nContent-Disposition: form-data; name="file"; filename="' + filename.encode() + b'"\r\n\r\n'
             body += upload
         body += b"\r\n--Bench123--\r\n"
     conn = http.client.HTTPConnection("127.0.0.1", 9180, timeout=120)
@@ -94,8 +96,47 @@ def measure(sites):
                           configBytes=Path("/var/lib/sitepilot/Caddyfile").stat().st_size)), flush=True)
 
 
+def size_trials(state):
+    mib = 1048576
+    for index, (transfer, size) in enumerate(((0.25, 1), (1, 10), (5, 50), (20, 99)), 1):
+        domain = f"size{index}.test"
+        asset = b"x" * (int(transfer * mib) - 1024)
+        for version in range(1, 4):
+            html = f"<h1>v{version}</h1>".encode().ljust(1024, b" ")
+            package = io.BytesIO()
+            with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as out:
+                out.writestr("index.html", html)
+                out.writestr("asset.bin", asset)
+                out.writestr("other.bin", b"y" * int((size - transfer) * mib))
+            data = dict(Action="create" if version == 1 else "edit", Domains=domain, HTTP=True,
+                        ID="" if version == 1 else state["Sites"][-1]["ID"], Revision=state["Revision"])
+            state = api(data, package.getvalue(), filename="site.zip")
+            site = state["Sites"][-1]
+            root = Path("/var/lib/sitepilot/www") / site["ID"]
+            stored = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
+            assert stored == size * mib * min(version, 2), stored
+            assert len(list(root.iterdir())) == min(version, 2)
+        conn = http.client.HTTPConnection("127.0.0.1", 80, timeout=60)
+        traffic = 0
+        try:
+            for target, expected in (("/", html), ("/asset.bin", asset)):
+                conn.request("GET", target, headers={"Host": domain, "Accept-Encoding": "identity"})
+                res = conn.getresponse()
+                payload = res.read()
+                assert res.status == 200 and payload == expected
+                traffic += len(payload)
+        finally:
+            conn.close()
+        assert traffic == transfer * mib
+        print(json.dumps(dict(pageMiB=transfer, siteMiB=size, uploads=3, retainedMiB=stored/mib,
+                              bodyBytes=traffic, zipBytes=len(package.getvalue()))), flush=True)
+
+
 state = api()
 assert not state["Sites"] and state["Edge"], "Use a fresh empty disposable VM"
+if kind == "sizes":
+    size_trials(state)
+    sys.exit(0)
 if proxy:
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 3001), App)
     threading.Thread(target=server.serve_forever, daemon=True).start()
