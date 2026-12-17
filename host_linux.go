@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -8,6 +9,13 @@ import (
 	"syscall"
 	"time"
 )
+
+func fileIdentity(info os.FileInfo) string {
+	if stat, ok := info.Sys().(*syscall.Stat_t); ok {
+		return fmt.Sprintf("%x-%x-", stat.Dev, stat.Ino)
+	}
+	return ""
+}
 
 // Ask the filesystem containing the actual www directory, not necessarily /.
 // Bavail excludes blocks reserved for root; SitePilot is unprivileged.

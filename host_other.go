@@ -2,7 +2,12 @@
 
 package main
 
-import "time"
+import (
+	"os"
+	"time"
+)
+
+func fileIdentity(os.FileInfo) string { return "" }
 
 // Development hosts cannot supply a Linux server estimate.
 func inspectHost(dir string) hostResources { return defaultHost() }
