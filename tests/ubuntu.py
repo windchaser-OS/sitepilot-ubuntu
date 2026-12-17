@@ -93,6 +93,16 @@ assert read()["Edge"]
 assert not any("pilot." in h for site in read()["Sites"] for h in site["Domains"])
 a = change("create", Domains="pilot.test www.pilot.test", files={"index.html": "alpha", "assets/x": "asset"})
 assert visit("www.pilot.test") == (200, b"alpha")
+second = change("create", Domains="second.test", files={"site/index.html": "second", "site/assets/a.css": "style"})
+assert visit("second.test") == (200, b"second")
+assert visit("second.test", "/assets/a.css") == (200, b"style")
+for domain in ("pilot.test", "www.pilot.test", "second.test"):
+    status, payload = call(9180, "/api?verify=" + domain, auth)
+    assert status == 200 and json.loads(payload)["Match"], payload
+assert call(9180, "/api?verify=second.test")[0] == 401
+assert call(9180, "/api?verify=unbound.test", auth)[0] == 400
+change("delete", second, Domains="second.test")
+print("PASS isolated sites, folder ZIP, homepage fingerprints and verification permissions", flush=True)
 assert visit("pilot.test", "/assets/x") == (200, b"asset")
 assert visit("pilot.test", "/absent")[0] == 404
 change("create", Domains="pilot.test", Port=3001, error="已绑定")
