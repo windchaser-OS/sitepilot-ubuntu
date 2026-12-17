@@ -77,7 +77,8 @@ const liveMonitor=(()=>{
     const stale=now && (!report.Samples.length || now-report.Samples.at(-1).At>12);
     const label=paused?'paused':(error||stale)?'failed':!now?'checkingOps':report.Demo?'roomDemo':'live';
     dest.className=label==='live'?'running':label==='failed'?'issue':'';
-    dest.textContent=t(label)+(now?' · '+clock.format(now*1000):'');
+    const origin=report?.Demo && label!=='roomDemo'?t('roomDemo')+' · ':'';
+    dest.textContent=origin+t(label)+(now?' · '+clock.format(now*1000):'');
     $('pauseMonitor').textContent=t(paused?'resumeMonitor':'pauseMonitor');
     const warning=[error];
     if (stale || report?.Fault || report?.Partial || (report?.Updated && now-report.Updated>12)) warning.push(t('partialStats'));
@@ -96,7 +97,7 @@ const liveMonitor=(()=>{
     $('periodHint').textContent=utc(from)+' – '+utc(report.Now)+' UTC';
   }
   function renderTraffic() {
-    if (!report?.Ready || pane!=='Traffic') return;
+    if (!report?.Ready || pane!=='Traffic' || report.period!==$('trafficPeriod').value) return;
     const totals=$('trafficTotals');
     totals.replaceChildren();
     for (const [key,label] of Object.entries(byType)) {
@@ -188,7 +189,7 @@ const liveMonitor=(()=>{
       const result=await response.json();
       if (ctrl.signal.aborted) return;
       if (result.Revision!==state.Revision) throw Error(t('stale'));
-      report=result;
+      report={...result,period:q.get('period')};
       resources(report.Samples);
       stamp();
       if (report.Ready) {
@@ -223,6 +224,8 @@ const liveMonitor=(()=>{
     $('logSearch').value=$('logCode').value='';
     selectTab('Logs');
     $('logSite').focus({preventScroll:true});
+    if ($('logSite').getBoundingClientRect().top<$('ops').getBoundingClientRect().top)
+      $('opsTabs').scrollIntoView({block:'start'});
   }
   function open() {
     numbers=new Intl.NumberFormat(lang,{maximumFractionDigits:1});

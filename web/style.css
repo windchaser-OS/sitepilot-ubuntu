@@ -670,6 +670,7 @@ code { display:block;background:var(--detail);border:1px solid var(--line);font:
 #opsTabs { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:10px;background:var(--line);margin-inline-end:auto;max-width:100% }
 #opsTabs button { padding:5px 16px;box-shadow:none;background:transparent;color:var(--muted);border-radius:7px;font-size:13px;font-weight:550 }
 #opsTabs button[aria-pressed=true] { background:var(--field);color:var(--text);box-shadow:var(--shadow) }
+[data-theme=dark] #opsTabs button[aria-pressed=true] { background:#595961;color:#fff }
 #trafficPeriod,#sortTraffic { width:auto;height:33px }
 #periodHint { margin-block:6px 10px;font-size:11px;direction:ltr }
 [dir=rtl] #periodHint { text-align:right }

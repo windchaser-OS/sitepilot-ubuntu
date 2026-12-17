@@ -18,6 +18,11 @@ def panel_checks(page,real=False):
     expect(loc("#monitorStamp")).not_to_have_text(stamp,timeout=14000)
     loc("#pauseMonitor").click()
     expect(loc("#pauseMonitor")).to_have_text("继续刷新")
+    stopped=loc("#monitorStamp").inner_text()
+    if not real:
+        assert "演示" in stopped
+    page.wait_for_timeout(3350)
+    assert loc("#monitorStamp").inner_text()==stopped
     loc("#monitorInfo summary").click()
     loc("#upLimit").fill("100")
     loc("#downLimit").fill("200")
@@ -28,6 +33,9 @@ def panel_checks(page,real=False):
     expect(loc("#trafficRows")).to_contain_text("home.test")
     loc("#trafficPeriod").select_option("week")
     expect(loc("#periodHint")).to_contain_text("UTC")
+    if real:
+        expect(loc("#trafficRows .trafficRow").filter(has_text="home.test").locator("span").nth(2)).to_have_text("1")
+        expect(loc("#trafficTotals div").nth(1)).to_contain_text("11")
     loc("#sortTraffic").select_option("Views")
     loc("#trafficRows .trafficRow").filter(has_text="home.test").locator(".openLogs").click()
     expect(loc("#logFilter")).to_be_visible()
@@ -43,10 +51,15 @@ def panel_checks(page,real=False):
     loc("#logReset").click()
     expect(loc("#accessRows .logRow").first).to_be_visible()
     expect(loc("#logSite")).to_have_value("")
+    if real:
+        expect(loc("#accessRows .logRow")).to_have_count(11)
+        expect(loc("#accessRows")).to_contain_text("api.test")
+        expect(loc("#accessRows")).not_to_contain_text("redacted")
     loc("#pauseMonitor").click()
     expect(loc("#pauseMonitor")).to_have_text("暂停刷新")
     if real=="amd64":
         page.set_viewport_size({"width":1370,"height":1100})
+        loc("#ops").evaluate("e=>e.scrollTop=0")
         loc("#ops").screenshot(path="dist/monitor-logs.png")
         loc("#tabTraffic").click()
         loc("#ops").screenshot(path="dist/monitor-traffic.png")

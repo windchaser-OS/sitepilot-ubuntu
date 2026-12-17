@@ -1,5 +1,6 @@
 """Browser smoke test for the installed package in a disposable Ubuntu VM."""
 import io
+import http.client
 import os
 import sys
 import zipfile
@@ -7,6 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from size_panel import check_sizes
 from ops_panel import try_update
+from monitor_panel import panel_checks
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes":
     raise SystemExit("Use only with a disposable VM forwarded to 127.0.0.1:19180")
@@ -84,6 +86,19 @@ with sync_playwright() as pw:
     page.screenshot(path=str(out / "dark.png"), full_page=True)
     page.emulate_media(color_scheme="light")
     expect(loc("html")).to_have_attribute("data-theme", "light")
+    if len(sys.argv)==2:
+        # Real requests pass through the second SSH forward into Caddy.
+        for domain,path in [("home.test","/")]*4+[("blog.test","/"),("blog.test","/site.css")]*2+[
+            ("api.test","/"),("home.test","/missing?private=redacted"),("home.test","/")]:
+            conn=http.client.HTTPConnection("127.0.0.1",19080,timeout=15)
+            conn.request("GET",path,headers={"Host":domain,"Accept-Encoding":"identity"})
+            r=conn.getresponse()
+            data=r.read()
+            assert r.status==(404 if path.startswith("/missing") else 200),(domain,path,r.status)
+            if domain=="home.test" and path=="/":
+                assert data==b"<h1>Home A2</h1>"
+            conn.close()
+        panel_checks(page,sys.argv[1])
     page.set_viewport_size({"width": 390, "height": 844})
     page.screenshot(path=str(out / "mobile.png"), full_page=True)
     loc("#logout").click()

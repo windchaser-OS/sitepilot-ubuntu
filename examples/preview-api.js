@@ -58,7 +58,7 @@ function previewMonitor(q) {
       UsedDisk:Host.Disk-Host.Free,RX:630000+480000*Math.sin(v*.81),TX:2800000+1760000*Math.cos(v*.55)+800000*Math.sin(v*1.61)};
   });
   const base={home:[1640,7480,18,4096000,1731264100],blog:[731,2300,4,2097152,493210098],app:[0,2819,5,9456000,98304000]};
-  const scale=period==='hour'?.11:period==='week'?6.4:1;
+  const scale=period==='hour'?0.11:period==='week'?6.4:1;
   const Totals={Views:0,Requests:0,Errors:0,Received:0,Sent:0};
   const Sites=previewState.Sites.map(s=>{
     const row={ID:s.ID,Name:s.Domains[0]};

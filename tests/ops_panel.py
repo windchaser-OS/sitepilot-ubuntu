@@ -87,6 +87,7 @@ def try_update(page, live=False):
     if live:
         expect(loc("#opsSites .siteResult")).to_contain_text("2 / 2")
     if live=="amd64":
+        expect(loc("#metricCPU")).to_contain_text("%",timeout=12000)
         loc("#ops").screenshot(path="dist/operations.png")
     for width in (1280,736,375,320):
         page.set_viewport_size({"width":width,"height":890})
