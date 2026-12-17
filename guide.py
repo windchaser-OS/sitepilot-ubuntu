@@ -19,6 +19,7 @@ doc = markdown.Markdown(extensions=["fenced_code", "tables", "toc", "sane_lists"
 })
 source = (root / "README.md").read_text(encoding="utf-8")
 measurements = (root / "docs" / "benchmarks.md").read_text(encoding="utf-8")
+measurements = re.sub(r'(!\[[^\]]*\]\()([^/)]+\.png\))', r'\1docs/\2', measurements)
 # Include the benchmark report in the local document, even when disconnected.
 source = source.replace("](docs/benchmarks.md)", "](#measurements)")
 source += "\n\n<div id=\"measurements\"></div>\n\n"
@@ -65,6 +66,10 @@ nav li{margin:6px 0;font-size:13px}article{padding:27px 4%;overflow-wrap:anywher
 a{color:#0066cc;text-decoration-thickness:1px;text-underline-offset:4px}
 nav a{display:block;text-decoration:none;line-height:1.5;padding:7px 9px;border-radius:8px}
 nav a:hover{background:#e7f0ff}
+.local{padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid #e4e9ef}
+.local a{background:#eaf2ff;font-size:14px;font-weight:600;margin:0 0 6px;text-align:center}
+.local a:first-child{background:#096ad9;color:white}.local a:first-child:hover{background:#075fc2}
+.local small{display:block;font-size:12px;line-height:1.55;color:#596272}
 h1,h2,h3{line-height:1.48}h1{margin-top:0;font-size:28px}
 h2{border-top:1px solid #e3e6ee;padding-top:23px;margin-top:38px;font-size:23px;letter-spacing:-.3px}
 h3{margin-top:26px;font-size:18px}li{margin:8px 0}
@@ -80,7 +85,11 @@ th,td{border:1px solid #dce2eb;text-align:start;padding:10px}th{background:#edf3
 @media print{main{display:block;padding:0}nav,header{display:none}article{border:none;padding:0}pre{background:white;color:black;white-space:pre-wrap}img{max-height:450px}h2,h3{break-after:avoid}table{font-size:11px;min-width:0}th,td{padding:4px}td:first-child{min-width:0}tr{break-inside:avoid}}
 </style>
 </head><body id="top"><header>SitePilot<span>Ubuntu Server · 安装与使用手册　""" + VERSION + """</span></header>
-<main><nav><strong>目录</strong>""" + doc.toc + "</nav><article>" + content + "</article></main></body></html>"
+<main><nav><div class="local">
+<a href="SitePilot-Preview.html" target="_blank" rel="noopener">打开离线面板 ↗</a>
+<a href="SitePilot-Capacity.html" target="_blank" rel="noopener">打开配置估算器 ↗</a>
+<small>解压后请将三个 HTML 放在同一目录。缺少文件时，可从正文的 GitHub 链接下载。</small>
+</div><strong>目录</strong>""" + doc.toc + "</nav><article>" + content + "</article></main></body></html>"
 guide = dist / "SitePilot-Guide.html"
 guide.write_text(html, encoding="utf-8")
 files = [dist / f"sitepilot_{VERSION}_{arch}.deb" for arch in ("amd64","arm64")]
