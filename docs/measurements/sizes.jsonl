@@ -1,4 +1,4 @@
-{"pageMiB": 0.25, "siteMiB": 1, "uploads": 3, "retainedMiB": 2.0, "bodyBytes": 262144, "zipBytes": 4931}
-{"pageMiB": 1, "siteMiB": 10, "uploads": 3, "retainedMiB": 20.0, "bodyBytes": 1048576, "zipBytes": 46109}
-{"pageMiB": 5, "siteMiB": 50, "uploads": 3, "retainedMiB": 100.0, "bodyBytes": 5242880, "zipBytes": 229135}
-{"pageMiB": 20, "siteMiB": 99, "uploads": 3, "retainedMiB": 198.0, "bodyBytes": 20971520, "zipBytes": 453323}
+{"pageMiB": 0.25, "siteMiB": 1, "uploads": 3, "retainedMiB": 2.0, "bodyBytes": 262144, "zipBytes": 4931, "diskFreeMiB": 6317.71, "sampleMiB": 1.0, "estimatedMore": 99, "limiting": "memory"}
+{"pageMiB": 1, "siteMiB": 10, "uploads": 3, "retainedMiB": 20.0, "bodyBytes": 1048576, "zipBytes": 46109, "diskFreeMiB": 6297.69, "sampleMiB": 5.5, "estimatedMore": 98, "limiting": "memory"}
+{"pageMiB": 5, "siteMiB": 50, "uploads": 3, "retainedMiB": 100.0, "bodyBytes": 5242880, "zipBytes": 229135, "diskFreeMiB": 6197.66, "sampleMiB": 20.33333396911621, "estimatedMore": 97, "limiting": "memory"}
+{"pageMiB": 20, "siteMiB": 99, "uploads": 3, "retainedMiB": 198.0, "bodyBytes": 20971520, "zipBytes": 453323, "diskFreeMiB": 5999.57, "sampleMiB": 40.0, "estimatedMore": 60, "limiting": "disk"}

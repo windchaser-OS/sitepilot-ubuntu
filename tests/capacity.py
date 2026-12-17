@@ -45,7 +45,7 @@ class App(http.server.BaseHTTPRequestHandler):
         pass
 
 
-def api(fields=None, upload=None, status=200, filename="index.html"):
+def api(fields=None, upload=None, status=200, filename="index.html",query=""):
     body = None
     headers = {"Authorization": "Bearer " + secret}
     if fields is not None:
@@ -58,7 +58,7 @@ def api(fields=None, upload=None, status=200, filename="index.html"):
         body += b"\r\n--Bench123--\r\n"
     conn = http.client.HTTPConnection("127.0.0.1", 9180, timeout=120)
     try:
-        conn.request("POST" if fields else "GET", "/api", body, headers)
+        conn.request("POST" if fields else "GET", "/api"+query, body, headers)
         res = conn.getresponse()
         reply = res.read()
         assert res.status == status, (res.status, reply[:200])
@@ -79,6 +79,11 @@ def visit(work):
 
 
 def measure(sites):
+    capacity=api(query="?capacity=1")
+    assert capacity["Used"]==len(sites) and capacity["Static"]==(0 if proxy else len(sites))
+    assert not capacity["Incomplete"] and 0<=capacity["Remaining"]<=200-len(sites)
+    assert capacity["Sample"]["Bytes"]==(10*1048576 if proxy else 8192)
+    assert len(api(query="?operations=1")["Events"])==min(capacity["Revision"],50)
     domains = [(name, name if proxy else s["Domains"][0]) for s in sites for name in s["Domains"]]
     count = max(100, len(domains))
     requests = [domains[i % len(domains)] for i in range(count)]
@@ -91,6 +96,7 @@ def measure(sites):
     current = [int((u / "memory.current").read_text()) for u in units]
     peak = [int((u / "memory.peak").read_text()) for u in units]
     print(json.dumps(dict(kind=kind, sites=len(sites), domains=len(domains), passed=count,
+                          estimatedMore=capacity["Remaining"], limiting=capacity["Reason"],
                           seconds=round(elapsed, 3), panelMiB=mib(current[0]), edgeMiB=mib(current[1]),
                           totalMiB=mib(sum(current)), panelPeakMiB=mib(peak[0]), edgePeakMiB=mib(peak[1]),
                           configBytes=Path("/var/lib/sitepilot/Caddyfile").stat().st_size)), flush=True)
@@ -128,8 +134,15 @@ def size_trials(state):
         finally:
             conn.close()
         assert traffic == transfer * mib
+        capacity=api(query="?capacity=1")
+        measured=capacity["Sizes"][site["ID"]]
+        assert measured["Current"]["Bytes"]==measured["Previous"]["Bytes"]==size*mib
+        assert measured["Current"]["Pages"]==1 and measured["Current"]["Files"]==3
         print(json.dumps(dict(pageMiB=transfer, siteMiB=size, uploads=3, retainedMiB=stored/mib,
-                              bodyBytes=traffic, zipBytes=len(package.getvalue()))), flush=True)
+                              bodyBytes=traffic, zipBytes=len(package.getvalue()),
+                              diskFreeMiB=round(capacity["Host"]["Free"]/mib,2),
+                              sampleMiB=capacity["Sample"]["Bytes"]/mib, estimatedMore=capacity["Remaining"],
+                              limiting=capacity["Reason"])), flush=True)
 
 
 state = api()
