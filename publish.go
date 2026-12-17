@@ -44,6 +44,10 @@ func publish(dir, filename string, data []byte) error {
 		return errors.New("ZIP 格式错误或条目超过 3000 个")
 	}
 	var total uint64
+	// Peel a single enclosing folder only if every file shares it. Validate
+	// original paths first, so a malicious prefix can never be stripped away.
+	var folder string
+	first := true
 	for _, f := range z.File {
 		n := strings.TrimSuffix(f.Name, "/")
 		if !utf8.ValidString(n) || !fs.ValidPath(n) || strings.ContainsAny(n, "\\:\x00") || len(n) > 1024 || (!f.Mode().IsRegular() && !f.Mode().IsDir()) {
@@ -61,12 +65,25 @@ func publish(dir, filename string, data []byte) error {
 			return errors.New("解压总大小不得超过 100 MiB")
 		}
 		total += f.UncompressedSize64
-		if err := extract(f, filepath.Join(dir, n)); err != nil {
+		if first {
+			first = false
+			if top, _, ok := strings.Cut(n, "/"); ok {
+				folder = top + "/"
+			}
+		} else if !strings.HasPrefix(n, folder) {
+			folder = ""
+		}
+	}
+	for _, f := range z.File {
+		if f.FileInfo().IsDir() {
+			continue
+		}
+		if err := extract(f, filepath.Join(dir, strings.TrimPrefix(f.Name, folder))); err != nil {
 			return err
 		}
 	}
 	if info, e := os.Stat(filepath.Join(dir, "index.html")); e != nil || !info.Mode().IsRegular() || info.Size() == 0 {
-		return errors.New("ZIP 根目录需要有非空的 index.html，请直接压缩构建目录中的文件")
+		return errors.New("ZIP 中找不到非空的 index.html。请将首页放在压缩包顶层，或将整个网站放入同一个一级文件夹")
 	}
 	return nil
 }

@@ -31,7 +31,16 @@ func TestPublish(t *testing.T) {
 			t.Fatal(name)
 		}
 	}
-	if publish(t.TempDir(), "x.zip", pack("nested/index.html")) == nil {
-		t.Fatal("missing root index")
+	wrapped := t.TempDir()
+	if err := publish(wrapped, "x.zip", pack("dist/index.html", "dist/assets/style.css")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(wrapped, "assets", "style.css")); err != nil {
+		t.Fatal(err)
+	}
+	for _, list := range [][]string{{"a/index.html", "b/index.html"}, {"../index.html"}, {"dist/.env", "dist/index.html"}, {"a/b/index.html"}} {
+		if publish(t.TempDir(), "x.zip", pack(list...)) == nil {
+			t.Fatal(list)
+		}
 	}
 }
