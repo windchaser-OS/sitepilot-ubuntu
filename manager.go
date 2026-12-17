@@ -17,6 +17,8 @@ import (
 const edge = "/usr/lib/sitepilot/caddy"
 
 type Manager struct {
+	history   hostHistory
+	ledger    *trafficLedger
 	mu        sync.Mutex
 	storageMu sync.Mutex
 	exportMu  sync.Mutex

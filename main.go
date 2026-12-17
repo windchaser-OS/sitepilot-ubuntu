@@ -79,8 +79,11 @@ func main() {
 		}
 		server := &http.Server{Addr: addr, Handler: handler(m, token), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 4 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-		defer stop()
-		if err := serveUntilStopped(ctx, server); err != nil {
+		done := m.startMonitoring(ctx)
+		err = serveUntilStopped(ctx, server)
+		stop()
+		<-done
+		if err != nil {
 			log.Fatal(err)
 		}
 	default:
@@ -164,6 +167,16 @@ func handler(m *Manager, token string) http.Handler {
 				return
 			}
 			st, err = m.read()
+			if r.URL.Query().Has("monitor") && err == nil {
+				report, issue := m.monitor(time.Now(), st, r.URL.Query())
+				if issue != nil {
+					http.Error(w, lang.describe(issue), 400)
+					return
+				}
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(report)
+				return
+			}
 			if r.URL.Query().Has("operations") && err == nil {
 				w.Header().Set("Content-Type", "application/json")
 				json.NewEncoder(w).Encode(m.operations(st))

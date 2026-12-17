@@ -1,10 +1,12 @@
 package main
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"testing"
 )
 
@@ -14,6 +16,12 @@ func TestBrowser(t *testing.T) {
 		t.Skip("opt in with SITEPILOT_BROWSER=1")
 	}
 	m := testManager(t)
+	if err := os.Mkdir(filepath.Join(m.dir, "access"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := m.startMonitoring(ctx)
+	defer func() { cancel(); <-done }()
 	token := newID() + newID()
 	h := handler(m, token)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { h.ServeHTTP(w, r) }))
