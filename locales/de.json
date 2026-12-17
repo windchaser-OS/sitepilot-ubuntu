@@ -296,5 +296,8 @@
   "roomMenu": "Serverkapazität",
   "roomDemo": "Simulierter Server",
   "roomSample": "Beispielgröße",
-  "roomLow": "Empfohlene Kapazität erreicht. Ressourcen prüfen."
+  "roomLow": "Empfohlene Kapazität erreicht. Ressourcen prüfen.",
+  "configDrift": "Die Konfiguration weicht vom gespeicherten Stand ab. Manuelle Änderungen prüfen.",
+  "exportBusy": "Eine Sicherung läuft bereits. Später erneut versuchen.",
+  "exportFailed": "Sicherung fehlgeschlagen. Dateien und temporären Speicher prüfen."
 }

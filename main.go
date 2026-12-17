@@ -164,6 +164,17 @@ func handler(m *Manager, token string) http.Handler {
 				return
 			}
 			st, err = m.read()
+			if r.URL.Query().Has("operations") && err == nil {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(m.operations(st))
+				return
+			}
+			if r.URL.Query().Has("backup") && err == nil {
+				if err = m.export(w, r, st); err != nil {
+					http.Error(w, lang.describe(err), 400)
+				}
+				return
+			}
 			if r.URL.Query().Has("capacity") && err == nil {
 				report := m.storage(r.Context(), st)
 				w.Header().Set("Content-Type", "application/json")

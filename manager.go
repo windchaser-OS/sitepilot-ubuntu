@@ -19,6 +19,7 @@ const edge = "/usr/lib/sitepilot/caddy"
 type Manager struct {
 	mu        sync.Mutex
 	storageMu sync.Mutex
+	exportMu  sync.Mutex
 	measured  map[string]footprint
 	dir       string
 	load      func(string) error
@@ -94,7 +95,7 @@ func (m *Manager) save(st State) error {
 	return nil
 }
 
-func (m *Manager) change(c Change, u Upload) (State, error) {
+func (m *Manager) change(c Change, u Upload) (updated State, issue error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	st, err := m.read()
@@ -103,6 +104,14 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 	}
 	if st.Revision != c.Revision {
 		return State{}, problem("stale")
+	}
+	if c.Action == "reload" {
+		if c.ID != "" || u.Name != "" || !m.matchesSaved(st) {
+			return State{}, problem("configDrift")
+		}
+		err = m.load(m.config())
+		m.record(operation{Action: "reload", OK: err == nil, Revision: st.Revision})
+		return st, err
 	}
 	i := slices.IndexFunc(st.Sites, func(s Site) bool { return s.ID == c.ID })
 	if c.Action == "create" {
@@ -115,6 +124,29 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 		return State{}, problem("missingSite")
 	}
 	s := &st.Sites[i]
+	event := operation{Action: c.Action, Revision: st.Revision}
+	switch c.Action {
+	case "create", "edit", "toggle", "rollback", "delete":
+		if len(s.Domains) > 0 {
+			event.Domain = s.Domains[0]
+		}
+		if c.Action == "toggle" {
+			event.Action = "enable"
+			if s.Enabled {
+				event.Action = "disable"
+			}
+		}
+		defer func() {
+			event.OK = issue == nil
+			if issue == nil {
+				event.Revision = updated.Revision
+				if c.Action != "delete" {
+					event.Domain = updated.Sites[i].Domains[0]
+				}
+			}
+			m.record(event)
+		}()
+	}
 	s.Updated = time.Now().UTC().Format(time.RFC3339)
 	root := filepath.Join(m.dir, "www", s.ID)
 	var staged, old string
@@ -165,6 +197,9 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 	st.Revision++
 	if err = st.validate(); err != nil {
 		return State{}, err
+	}
+	if c.Action == "create" {
+		event.Domain = s.Domains[0]
 	}
 	if staged != "" {
 		if err = publish(staged, u.Name, u.Data); err != nil {

@@ -296,5 +296,8 @@
   "roomMenu": "Capacidade do servidor",
   "roomDemo": "Servidor simulado",
   "roomSample": "Tamanho de referência",
-  "roomLow": "Capacidade recomendada atingida. Verifique os recursos."
+  "roomLow": "Capacidade recomendada atingida. Verifique os recursos.",
+  "configDrift": "A configuração difere do registro do painel. Confira alterações manuais.",
+  "exportBusy": "Outro backup está em andamento. Tente mais tarde.",
+  "exportFailed": "Falha no backup. Confira os arquivos e o espaço temporário."
 }

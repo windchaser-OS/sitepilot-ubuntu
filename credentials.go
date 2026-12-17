@@ -27,12 +27,16 @@ func (c *console) showKey() {
 }
 
 func writeKey(path, value string) error {
-	temp, err := os.CreateTemp(filepath.Dir(path), ".token-")
+	return writePrivate(path, []byte(value+"\n"))
+}
+
+func writePrivate(path string, value []byte) error {
+	temp, err := os.CreateTemp(filepath.Dir(path), ".private-")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(temp.Name())
-	if _, err = temp.WriteString(value + "\n"); err == nil {
+	if _, err = temp.Write(value); err == nil {
 		err = temp.Sync()
 	}
 	closeErr := temp.Close()

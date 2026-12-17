@@ -296,5 +296,8 @@
   "roomMenu": "Server capacity",
   "roomDemo": "Simulated server",
   "roomSample": "Sample size",
-  "roomLow": "Recommended capacity reached. Check server resources."
+  "roomLow": "Recommended capacity reached. Check server resources.",
+  "configDrift": "The saved configuration differs from panel records. Check manual changes first.",
+  "exportBusy": "Another backup is in progress. Try again shortly.",
+  "exportFailed": "Backup failed. Check site files and temporary space."
 }
