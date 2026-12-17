@@ -1,1 +1,78 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>SitePilot</title><h1>站点管理</h1></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SitePilot · 站点管理</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="#5fe1c0" d="M2 12 20 2l18 10-18 10Z"/><path fill="none" stroke="#5fe1c0" stroke-width="4" stroke-linejoin="round" d="m3 20 17 10 17-10"/><path fill="none" stroke="#439787" stroke-width="3" d="m3 27 17 10 17-10"/></svg>SitePilot</div>
+<div id="tools" hidden><button id="help">使用指南</button><button id="logout">退出</button></div>
+</div></header>
+<main class="wrap">
+<section id="auth" class="card">
+<div class="eyebrow">SITEPILOT &nbsp; / &nbsp; 本机管理</div>
+<h1>登录站点管理器</h1>
+<p>在 Ubuntu 终端运行以下命令，获取本机的管理令牌。</p>
+<code>sudo sitepilot token</code>
+<form id="login">
+<label>管理令牌<input id="key" type="password" required autocomplete="current-password" placeholder="粘贴 48 位令牌" maxlength="48"></label>
+<p class="error" role="alert" id="loginError"></p>
+<button class="primary wide">进入管理器 →</button>
+</form>
+</section>
+<section id="dashboard" hidden>
+<div class="pagehead"><div><h1>网站管理</h1><span id="edge"></span></div><button id="add" class="primary">＋ 新建网站</button></div>
+<div id="stats">
+<div><span>网站总数</span><strong id="total">0</strong></div>
+<div><span>已启用</span><strong id="active">0</strong></div>
+<div><span>已绑定域名</span><strong id="domains">0</strong></div>
+<div><span>反向代理</span><strong id="proxies">0</strong></div>
+</div>
+<section class="card table">
+<div class="filter"><div id="tabs"><button data-tab="all" class="selected">全部</button><button data-tab="static">静态网站</button><button data-tab="proxy">反向代理</button></div>
+<div class="search"><input id="query" type="search" placeholder="搜索域名或端口" aria-label="搜索域名或端口"><button id="refresh" title="刷新列表">刷新</button></div></div>
+<div class="row headings"><span>域名</span><span>服务</span><span>协议</span><span>状态</span><span>操作</span></div>
+<div id="rows"></div>
+<div id="empty" hidden><h2>还没有网站</h2><p>添加你的第一个域名，上传网页或连接本机应用。</p><button id="first">新建网站</button></div>
+</section>
+<p id="summary"></p>
+</section>
+</main>
+<dialog id="editor"><form id="editForm">
+<div class="bar"><h2 id="title"></h2><button type="button" class="close" aria-label="关闭">×</button></div>
+<label>绑定域名<input id="names" required placeholder="example.com, www.example.com" maxlength="5200"></label>
+<small>用逗号或空格分隔。请先把所有域名解析到本机 IP。</small>
+<label>网站类型<select id="kind"><option value="static">静态网站</option><option value="proxy">反向代理</option></select></label>
+<div id="staticFields">
+<label id="uploadLabel">网页文件</label><input id="upload" type="file" accept=".html,.htm,.zip" aria-labelledby="uploadLabel">
+<small>上传单个 HTML 或根目录含 index.html 的 ZIP，最大 32 MiB。只包含可公开的文件。</small>
+<label class="check"><input type="checkbox" id="spa">启用单页应用路由回退</label>
+</div>
+<div id="proxyFields" hidden>
+<label>本机 HTTP 服务端口<select id="port"></select></label>
+<small>仅转发至 127.0.0.1。请确认该端口允许公开访问。在 /etc/sitepilot/ports 设置可选端口。</small>
+</div>
+<label>访问协议<select id="proto"><option value="https">HTTPS · 自动签发并续期证书</option><option value="http">仅 HTTP · 内网或测试</option></select></label>
+<div id="version"></div>
+<p class="error" id="editError" role="alert"></p>
+<div class="actions"><button type="button" class="close">取消</button><button class="primary" id="save">保存配置</button></div>
+</form></dialog>
+<dialog id="confirm"><form id="confirmForm">
+<h2 id="confirmTitle"></h2><p id="details"></p>
+<label id="verifyLabel">输入主域名确认<input id="verify" autocomplete="off"></label>
+<p id="confirmError" class="error" role="alert"></p>
+<div class="actions"><button type="button" class="close">取消</button><button id="proceed" class="primary">确定</button></div>
+</form></dialog>
+<dialog id="guide"><div class="bar"><h2>使用指南</h2><button class="close" aria-label="关闭">×</button></div>
+<h3>1. 解析域名</h3><p>给每个域名添加指向服务器公网 IPv4 的 A 记录。要使用自动 HTTPS，请确保 TCP 80、443 可达，且没有其他服务占用。</p>
+<h3>2. 发布网站</h3><p>上传 HTML 或 ZIP。站点每次上传保留上一个文件版本。多个域名可共用同一网站。代理模式需要后端程序已在本机运行。</p>
+<h3>3. 验证访问</h3><p>点击域名打开网站。“已启用”表示路由已启用，证书签发、域名解析和后端可用性需要另外确认。查看入口日志请运行</p>
+<code>sudo journalctl -u sitepilot-edge -n 50</code>
+<p>远程管理请使用 SSH 端口转发，勿将面板或管理令牌公开。</p>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>
