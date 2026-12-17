@@ -53,3 +53,25 @@ func TestCLI(t *testing.T) {
 		t.Fatal(st)
 	}
 }
+
+func TestCLICapacity(t *testing.T) {
+	m := testManager(t)
+	_, err := m.change(Change{Action: "create", Domains: "demo.test other.test"}, Upload{"sample.html", []byte("payload")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(handler(m, "secret"))
+	defer srv.Close()
+	var output bytes.Buffer
+	c := console{srv.URL + "/api", "secret", bufio.NewScanner(strings.NewReader("15\n0\n")), &output}
+	if err := c.command([]string{"capacity"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(output.String(), "7 B") || !strings.Contains(output.String(), "demo.test") || !strings.Contains(output.String(), "vCPU") {
+		t.Fatal(output.String())
+	}
+	output.Reset()
+	if err := c.menu(); err != nil || !strings.Contains(output.String(), "7 B") {
+		t.Fatal(err, output.String())
+	}
+}

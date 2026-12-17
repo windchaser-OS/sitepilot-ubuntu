@@ -215,7 +215,7 @@
   "tunnel": "SSH-Tunnel",
   "exit": "Beenden",
   "chooseNumber": "Nummer eingeben",
-  "range": "0 bis 14 wählen.",
+  "range": "0 bis 15 wählen.",
   "hostPrompt": "Domain oder Stamm-URL (leer für zurück)",
   "filePrompt": "Pfad zur HTML- oder ZIP-Datei auf Ubuntu (leer für zurück)",
   "sudoHint": "Auf dem Server sudo sitepilot menu ausführen. Hilfe mit sitepilot --help.",

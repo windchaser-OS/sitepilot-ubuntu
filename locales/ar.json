@@ -215,7 +215,7 @@
   "tunnel": "نفق SSH",
   "exit": "خروج",
   "chooseNumber": "أدخل رقمًا",
-  "range": "اختر من 0 إلى 14.",
+  "range": "اختر من 0 إلى 15.",
   "hostPrompt": "النطاق أو الرابط الجذري (اتركه فارغًا للرجوع)",
   "filePrompt": "مسار HTML أو ZIP على Ubuntu (اتركه فارغًا للرجوع)",
   "sudoHint": "شغّل sudo sitepilot menu على الخادم. للمساعدة استخدم sitepilot --help.",

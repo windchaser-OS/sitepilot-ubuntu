@@ -173,7 +173,7 @@ func (c *console) menu() error {
 			continue
 		}
 		args := []string{menuOptions[n].command}
-		if n != 1 && n != 4 {
+		if n != 1 && n != 4 && n != 15 {
 			host := c.ask(tr("hostPrompt"))
 			if host == "" {
 				continue
@@ -194,6 +194,12 @@ func (c *console) menu() error {
 }
 func (c *console) command(args []string) error {
 	action := args[0]
+	if action == "capacity" {
+		if len(args) != 1 {
+			return errors.New(helpText())
+		}
+		return c.capacity()
+	}
 	if action == "apps" {
 		var ports []int
 		if err := c.call("?applications=1", nil, "", &ports); err != nil {
@@ -343,5 +349,57 @@ func (c *console) command(args []string) error {
 	if action == "publish" || action == "proxy" || action == "enable" {
 		fmt.Fprintln(c.out, tr("verify")+"  sudo sitepilot verify "+name)
 	}
+	return nil
+}
+
+func byteSize(n int64) string {
+	for _, u := range []struct {
+		bytes int64
+		unit  string
+	}{{1 << 40, "TiB"}, {1 << 30, "GiB"}, {1 << 20, "MiB"}, {1024, "KiB"}} {
+		if n >= u.bytes {
+			return fmt.Sprintf("%.2f %s", float64(n)/float64(u.bytes), u.unit)
+		}
+	}
+	return fmt.Sprintf("%d B", n)
+}
+
+func (c *console) capacity() error {
+	var r capacityReport
+	if err := c.call("?capacity=1", nil, "", &r); err != nil {
+		return err
+	}
+	var current overview
+	if err := c.call("", nil, "", &current); err != nil {
+		return err
+	}
+	if current.Revision != r.Revision {
+		return errors.New(tr("stale"))
+	}
+	h := r.Host
+	fmt.Fprintf(c.out, "%s · %d/%d · %g vCPU\n", tr("roomMenu"), r.Used, r.Limit, h.CPUs)
+	if h.Disk > 0 {
+		fmt.Fprintln(c.out, tr("diskFree"), byteSize(h.Free), "/", byteSize(h.Disk))
+	}
+	if h.Memory > 0 {
+		fmt.Fprintln(c.out, tr("ramFree"), byteSize(h.Available), "/", byteSize(h.Memory))
+	}
+	if r.Remaining == nil {
+		fmt.Fprintln(c.out, tr("roomUnknown"))
+	} else {
+		basis := "roomAverage"
+		if r.Static == 0 {
+			basis = "roomExample"
+		}
+		fmt.Fprintln(c.out, tr(basis, byteSize(r.Sample.Bytes)))
+		key := map[string]string{"cpu": "cpuLimit", "memory": "ramLimit", "disk": "diskLimit", "limit": "slotLimit", "inodes": "inodeLimit"}[r.Reason]
+		fmt.Fprintln(c.out, tr("canAdd"), *r.Remaining, "·", tr("boundBy", tr(key)))
+	}
+	for _, s := range current.Sites {
+		if v, ok := r.Sizes[s.ID]; ok && v.Current.Bytes > 0 {
+			fmt.Fprintln(c.out, s.Domains[0], "·", byteSize(v.Current.Bytes), "·", tr("pageCount", v.Current.Pages))
+		}
+	}
+	fmt.Fprintln(c.out, tr("roomScope"))
 	return nil
 }

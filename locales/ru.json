@@ -215,7 +215,7 @@
   "tunnel": "SSH-туннель",
   "exit": "Выйти",
   "chooseNumber": "Введите номер",
-  "range": "Выберите от 0 до 14.",
+  "range": "Выберите от 0 до 15.",
   "hostPrompt": "Домен или URL (пусто для возврата)",
   "filePrompt": "Путь к HTML или ZIP в Ubuntu (пусто для возврата)",
   "sudoHint": "На сервере выполните sudo sitepilot menu. Справка через sitepilot --help.",

@@ -84,6 +84,7 @@ var menuOptions = []option{
 	{"reset-token", "newKey", ""},
 	{"tunnel", "tunnel", ""},
 	{"", "chooseLanguage", ""},
+	{"capacity", "roomMenu", ""},
 }
 
 func (c *console) printMenu() {
