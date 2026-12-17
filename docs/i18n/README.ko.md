@@ -543,6 +543,7 @@ python3 guide.py
 개발 컴퓨터의 가상 환경에 Python 의존 패키지를 설치합니다. `build.py` 로 deb 두 개를 만들고 `guide.py` 로 안내서, 미리 보기, 계산기와 체크섬을 생성합니다. 브라우저 시험에는 PATH에 `python` 이 있어야 합니다. 설치된 Chrome을 사용하려면 `CHROME_PATH` 를 설정하세요.
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m

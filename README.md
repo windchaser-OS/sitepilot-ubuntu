@@ -545,6 +545,7 @@ python3 guide.py
 在有 Python 虚拟环境的开发机中执行 Python 依赖安装。`build.py` 生成两种架构的 deb，`guide.py` 生成指南、交互式演示、估算器与校验清单。浏览器测试需在 PATH 中提供 `python`。可通过 `CHROME_PATH` 指定已安装的 Chrome。
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m

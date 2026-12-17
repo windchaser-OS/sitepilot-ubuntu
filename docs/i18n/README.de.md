@@ -543,6 +543,7 @@ python3 guide.py
 Installieren Sie Python-Abhängigkeiten auf einem Entwicklungsrechner in einer virtuellen Umgebung. `build.py` erstellt beide deb-Pakete. `guide.py` erzeugt Handbuch, Vorschau, Rechner und Prüfsummen. Browsertests erwarten `python` im PATH. Über `CHROME_PATH` können Sie das bereits installierte Chrome auswählen.
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m

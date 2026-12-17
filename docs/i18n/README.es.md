@@ -543,6 +543,7 @@ python3 guide.py
 Instala las dependencias Python en un entorno virtual de desarrollo. `build.py` genera ambos deb y `guide.py` crea manual, demo, calculadora y sumas. Las pruebas del navegador requieren `python` en PATH. Usa `CHROME_PATH` para indicar un Chrome instalado.
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m

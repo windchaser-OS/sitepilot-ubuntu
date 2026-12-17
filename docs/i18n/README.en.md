@@ -543,6 +543,7 @@ python3 guide.py
 Install Python dependencies in a virtual environment on a development machine. `build.py` builds both debs. `guide.py` generates the guide, preview, calculator and checksums. Browser tests expect `python` on PATH. Set `CHROME_PATH` to use an existing Chrome installation.
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m

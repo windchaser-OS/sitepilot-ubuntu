@@ -543,6 +543,7 @@ python3 guide.py
 開発用マシンの仮想環境に Python 依存パッケージをインストールします。`build.py` で両方の deb、`guide.py` でガイド、プレビュー、計算ツール、チェックサムを生成します。ブラウザーテストは PATH 上の `python` を探します。既存の Chrome を使うには `CHROME_PATH` を設定します。
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m

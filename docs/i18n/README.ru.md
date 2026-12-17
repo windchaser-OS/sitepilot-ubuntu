@@ -543,6 +543,7 @@ python3 guide.py
 Установите зависимости Python в виртуальной среде на машине разработки. `build.py` собирает оба пакета deb. `guide.py` создаёт руководство, демо, калькулятор и контрольные суммы. Браузерные тесты ищут `python` в PATH. Укажите `CHROME_PATH` для использования уже установленного Chrome.
 
 ~~~bash
+python tests/readme.py
 python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m
