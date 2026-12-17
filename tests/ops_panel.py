@@ -30,7 +30,9 @@ def try_update(page, live=False):
             assert set(z.namelist())==set(want)
             for path,data in want.items():
                 assert z.read(path)==data
+        archive=result.path().read_bytes()
         result.delete()
+        return {"name":result.suggested_filename,"mimeType":"application/zip","buffer":archive}
     # Baseline includes an alias. Quick update must preserve both hostnames.
     loc("#add").click()
     loc("#names").fill(host+", "+alias)
@@ -146,7 +148,7 @@ def try_update(page, live=False):
         visitor.close()
         print("PASS independent visitor reload A -> B -> A, ZIP styles and single-page update via alias")
     loc("#maintenance").click()
-    backup(".backupPrevious",assets)
+    saved=backup(".backupPrevious",assets)
     backup(".backupCurrent",{**assets,"docs/index.html":b"new article"})
     loc("#ops .siteToggle").click()
     loc("#proceed").click()
@@ -156,6 +158,22 @@ def try_update(page, live=False):
     loc("#proceed").click()
     expect(loc("#active")).to_have_text("1")
     visit({"/":page_v3})
+    # Restore the downloaded ZIP from the website list, without using the CLI.
+    loc(".buttons").get_by_text("更新网页",exact=True).click()
+    expect(loc("#address")).to_have_value(host)
+    loc("#pageFile").set_input_files(saved)
+    expect(loc("#quickSize")).to_contain_text("2 个页面")
+    loc("#deploy").click()
+    loc("#proceed").click()
+    expect(loc("#check")).to_be_visible()
+    if live:
+        expect(loc("#autoCheck")).to_contain_text("本机验证通过")
+    loc("#check .primary").click()
+    visit({"/":page_v3,"/main.css":assets["main.css"],"/docs/":b"article"})
+    loc("#maintenance").click()
+    backup(".backupCurrent",assets)
+    loc("#ops .close").click()
+    print("PASS dashboard update button restores downloaded ZIP, resources and aliases")
     loc(".buttons").get_by_text("移除").click()
     loc("#verify").fill(host)
     loc("#proceed").click()

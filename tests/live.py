@@ -33,6 +33,20 @@ with sync_playwright() as pw:
         assert sys.argv[1] in ("amd64","arm64")
         check_sizes(page,sys.argv[1])
         try_update(page,sys.argv[1])
+        loc("#demo").click()
+        expect(loc("#editSize")).to_contain_text("1 个页面")
+        if sys.argv[1]=="amd64":
+            loc("#editor").screenshot(path=str(out / "ubuntu-editor.png"))
+        loc("#save").click()
+        expect(loc("#autoCheck")).to_contain_text("本机验证通过", timeout=25000)
+        expect(loc("#checkCmd")).to_contain_text("hello.test")
+        if sys.argv[1]=="amd64":
+            loc("#check").screenshot(path=str(out / "ubuntu-check.png"))
+        loc("#check .primary").click()
+        loc(".buttons").get_by_text("移除").click()
+        loc("#verify").fill("hello.test")
+        loc("#proceed").click()
+        expect(loc("#empty")).to_be_visible()
     for domain, filename, data in [
         ("home.test", "home.html", b"<h1>Home A</h1>"),
         ("http://blog.test/", "blog.zip", archive.getvalue()),
@@ -40,6 +54,9 @@ with sync_playwright() as pw:
     ]:
         loc("#address").fill(domain)
         loc("#pageFile").set_input_files({"name": filename, "mimeType": "application/octet-stream", "buffer": data})
+        if filename == "home.html" and sys.argv[1:] == ["amd64"]:
+            expect(loc("#quickSize")).to_contain_text("还能新增 99 个")
+            loc("#quick").screenshot(path=str(out / "ubuntu-quick.png"))
         loc("#deploy").click()
         if filename == "new.html":
             loc("#proceed").click()
