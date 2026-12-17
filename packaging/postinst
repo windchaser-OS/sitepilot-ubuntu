@@ -13,6 +13,7 @@ umask 077
 echo '[2/4] 准备管理令牌、站点目录与配置，保留已有站点…'
 if [ ! -s /etc/sitepilot/token ]; then
     /usr/bin/sitepilot keygen > /etc/sitepilot/token
+    touch /etc/sitepilot/.first
 fi
 chmod 600 /etc/sitepilot/token
 install -d -m 0750 -o sitepilot -g sitepilot /var/lib/sitepilot /var/lib/sitepilot/www /var/lib/sitepilot/data /var/lib/sitepilot/config
@@ -32,5 +33,6 @@ else
 fi
 echo '[4/4] 软件文件已安装。接下来请在 Ubuntu 中依次执行'
 echo '  sitepilot doctor       检查服务，预期看到 4 项通过'
-echo '  sudo sitepilot token   获取管理令牌，请勿分享'
+echo '  sudo sitepilot menu    首次进入显示随机管理令牌，请存入密码管理器'
+echo '  sitepilot tunnel       查看远程 SSH 访问步骤'
 echo '本机打开 http://127.0.0.1:9180/ ，远程访问请先建立 SSH 隧道。'

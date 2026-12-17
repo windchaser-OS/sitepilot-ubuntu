@@ -10,8 +10,7 @@ if [ ! -f "./$pkg" ]; then
     exit 1
 fi
 if [ ! -d /run/systemd/system ]; then
-    echo '当前系统没有运行 systemd。在 Ubuntu 的 /etc/wsl.conf 中配置 [boot] 下的 systemd=true。'
-    echo '保存全部工作，在 PowerShell 运行 wsl --terminate Ubuntu-24.04，然后重试。'
+    echo '当前系统没有运行 systemd。请在启用了 systemd 的 Ubuntu Server 中安装。'
     exit 1
 fi
 if [ -f SHA256SUMS ]; then
@@ -27,7 +26,6 @@ echo '如询问是否继续，请核对安装列表后输入 Y 并回车。'
 sudo apt install "./$pkg"
 printf '\n[4/5] 等待网站入口和面板启动，检查服务状态。\n'
 sitepilot doctor
-printf '\n[5/5] 用浏览器打开 http://127.0.0.1:9180/ 。以下是本机管理令牌，请勿分享。\n'
-sudo sitepilot token
-echo '复制令牌登录，点击「试用示例网站」，保存后按提示验证。'
-echo '如果是在远程服务器上操作，请先在自己电脑上建立 SSH 隧道。'
+printf '\n[5/5] 运行 sudo sitepilot menu，初次进入会显示随机令牌，请存入密码管理器。\n'
+echo '菜单 11 查看令牌，12 重置令牌，13 查看 SSH 隧道命令。'
+echo '在自己电脑上建立隧道后，浏览器打开 http://127.0.0.1:19180/ 。'
