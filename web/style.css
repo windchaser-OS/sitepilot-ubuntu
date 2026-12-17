@@ -536,6 +536,12 @@ code { display:block;background:var(--detail);border:1px solid var(--line);font:
 .intake { border-radius:10px;background:var(--blue-tint);font-size:13px;overflow-wrap:anywhere;margin-top:13px;padding:12px 14px }
 .intakeHead { gap:4px 12px }
 .intakeHead span { font-size:12px;color:var(--muted) }
+.intake .target { margin:0 0 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center }
+.intake .target select { margin:0;height:34px;overflow:hidden;text-overflow:ellipsis }
+@media(max-width:650px) {
+  .intake .target { display:block }
+  .intake .target select { margin-top:5px }
+}
 .estimateCount { margin:3px 0;color:var(--accent) }
 .intake summary { padding-block:3px 0;font-size:12px;display:flex;align-items:center;gap:6px }
 .intake summary::before { content:'›';display:inline-block;font-size:18px;line-height:12px }

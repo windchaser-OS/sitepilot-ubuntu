@@ -79,6 +79,8 @@ def check_sizes(page, live=False):
     loc("#roomSheet .close").click()
     loc(".buttons").get_by_text("编辑").click()
     loc("#upload").set_input_files({"name":"file.htm","mimeType":"text/html","buffer":b"one two"})
+    expect(loc("#editTarget")).to_have_value("index.html")
+    loc("#editTarget").select_option("")
     expect(loc("#editSize")).to_contain_text("7 B")
     if live:
         expect(loc("#editSize")).to_contain_text("99" if live=="amd64" else "9")

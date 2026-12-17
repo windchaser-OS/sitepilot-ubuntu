@@ -99,7 +99,7 @@ def try_update(page, live=False):
     expect(loc("#address")).to_have_value(host)
     expect(loc("#filename")).not_to_have_text("site.zip")
     page_v3=b'<link href="main.css" rel="stylesheet"><h1>third</h1>'
-    assets={"index.html":page_v3,"main.css":b"body{color:navy}"}
+    assets={"index.html":page_v3,"main.css":b"body{color:navy}","docs/index.html":b"article"}
     loc("#pageFile").set_input_files(bundle(assets))
     loc("#deploy").click()
     loc("#proceed").click()
@@ -110,6 +110,26 @@ def try_update(page, live=False):
     visit({"/":page_v3,"/main.css":assets["main.css"]})
     loc("#maintenance").click()
     backup(".backupCurrent",assets)
+    loc("#ops .siteUpdate").click()
+    loc("#pageFile").set_input_files({"name":"article.html","mimeType":"text/html","buffer":b"new article"})
+    expect(loc("#quickTarget")).to_have_value("index.html")
+    expect(loc("#quickTarget")).to_contain_text("docs/index.html")
+    loc("#quickTarget").select_option("docs/index.html")
+    expect(loc("#quickSize")).to_contain_text("2 个页面")
+    if live=="amd64":
+        loc("#quick").screenshot(path="dist/page-update.png")
+    loc("#deploy").click()
+    expect(loc("#details")).to_contain_text("docs/index.html")
+    loc("#proceed").click()
+    expect(loc("#check")).to_be_visible()
+    expect(loc("#siteAddress")).to_contain_text("/docs/")
+    if live:
+        expect(loc("#autoCheck")).to_contain_text("docs/index.html 与上传内容一致")
+    loc("#check .primary").click()
+    visit({"/":page_v3,"/main.css":assets["main.css"],"/docs/":b"new article"})
+    loc("#maintenance").click()
+    backup(".backupPrevious",assets)
+    backup(".backupCurrent",{**assets,"docs/index.html":b"new article"})
     loc("#ops .siteToggle").click()
     loc("#proceed").click()
     expect(loc("#active")).to_have_text("0")

@@ -97,5 +97,16 @@ const siteFiles = (() => {
     if (!Number.isFinite(counts[reason])) return {count:null,reason:'unknown'};
     return {count:Math.max(0,counts[reason]-(creating && !editID?1:0)),reason,counts};
   }
-  return {inspect,project,bytes};
+  function replaceOne(current,pages,path,upload,block=4096) {
+    const old=pages.find(p=>p.Path===path);
+    if (!old) fail('invalidPage');
+    const total=current.Bytes-old.Bytes+upload.Bytes;
+    if (total>100*MiB) fail('expandedZip');
+    const allocation=Math.max(1,Math.ceil(old.Bytes/block))*block;
+    const details=pages.map(p=>({Path:p.Path,Bytes:p===old?upload.Bytes:p.Bytes}));
+    details.sort((a,b)=>b.Bytes-a.Bytes || a.Path.localeCompare(b.Path));
+    return {...current,Upload:upload.Upload,Bytes:total,Details:details,
+      Allocated:current.Allocated-allocation+upload.Allocated-block};
+  }
+  return {inspect,project,bytes,replaceOne};
 })();

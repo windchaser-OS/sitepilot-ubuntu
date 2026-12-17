@@ -39,10 +39,68 @@ const room=(() => {
     return mode==='quick'?$('pageFile'):$('upload');
   }
   function reset(mode) {
+    previews[mode]?.controller?.abort();
     delete previews[mode];
     const box=$(mode+'Size');
     box.hidden=true;
     box.replaceChildren();
+  }
+  function scope(mode,id,info,box) {
+    const site=state?.Sites.find(s=>s.ID===id);
+    const current=report?.Sizes[id]?.Current;
+    const key=site && !site.Port && /\.html?$/i.test(info.file.name) && current?.Files!==1 ? site.Current : '';
+    if (key!==info.version) {
+      info.controller?.abort();
+      info.version=key;
+      info.target=key?'index.html':'';
+      info.pages=null;
+      info.problem='';
+      if (key) {
+        const ctrl=info.controller=new AbortController();
+        get('pages='+encodeURIComponent(id),ctrl).then(value=>{
+          if (ctrl.signal.aborted) return;
+          if (value.Current!==key) throw Error('stale');
+          info.pages=value.Pages;
+        }).catch(e=>{
+          if (!ctrl.signal.aborted) info.problem=e.message==='stale'?'stale':'roomFailed';
+        }).finally(()=>{
+          if (!ctrl.signal.aborted && previews[mode]===info) redraw(mode);
+        });
+      }
+    }
+    if (!key) return info.data;
+    const choice=el('label',t('updateMode'),'target');
+    const select=el('select','');
+    select.id=mode+'Target';
+    const paths=['index.html',...(info.pages||[]).map(p=>p.Path).filter(p=>p!=='index.html')];
+    for (const path of paths) select.add(new Option(t('onePage',path),path));
+    select.add(new Option(t('wholeSite'),''));
+    select.value=info.target;
+    select.onchange=()=>{
+      info.target=select.value;
+      redraw(mode);
+      $(mode+'Target')?.focus({preventScroll:true});
+    };
+    choice.append(select);
+    box.append(choice);
+    if (!info.target) return info.data;
+    if (!info.pages || !current?.Bytes) {
+      box.append(el('small',t(info.problem||loadError||(!current?.Bytes && report?'roomUnknown':'roomPending'))));
+      return null;
+    }
+    try {return siteFiles.replaceOne(current,info.pages,info.target,info.data,info.block);}
+    catch (e) {
+      box.append(el('small',t(e.message),'error'));
+      return null;
+    }
+  }
+  // Until the first read finishes prefer a safe home-page replacement.
+  function target(mode,id,file) {
+    if (!id || !file || !/\.html?$/i.test(file.name)) return '';
+    const info=previews[mode];
+    const site=state.Sites.find(s=>s.ID===id);
+    if (site && info?.file===file && info.version===site.Current) return info.target;
+    return report?.Sizes[id]?.Current.Files===1?'':'index.html';
   }
   function redraw(mode) {
     const info=previews[mode];
@@ -55,12 +113,13 @@ const room=(() => {
       box.append(el('small',t(info.error||'roomPending'),info.error?'error':''));
       return;
     }
-    const s=info.data;
     let id;
     if (mode==='edit') id=editing?.ID;
     else {
       try { id=addressInfo().site?.ID; } catch { /* Assume a new site until a known name is entered. */ }
     }
+    const s=scope(mode,id,info,box);
+    if (!s) return;
     const result=project(report,s,id,true);
     const headline=el('div','','intakeHead');
     headline.append(el('strong',t('unpacked')+' '+bytes(s.Bytes)+' · '+t('pageCount',number(s.Pages))),
@@ -87,6 +146,7 @@ const room=(() => {
     if (!file || (mode==='edit'?$('kind').value==='proxy':connecting)) return reset(mode);
     const block=report?.Host.Block || 4096;
     if (previews[mode]?.file===file && previews[mode].block===block) return redraw(mode);
+    previews[mode]?.controller?.abort();
     const info={file,block};
     previews[mode]=info;
     redraw(mode);
@@ -227,5 +287,5 @@ const room=(() => {
     setInterval(()=>{if (state && !busy && !document.hidden) load();},60000);
     document.addEventListener('visibilitychange',()=>{if (!document.hidden && state && !busy) load();});
   }
-  return {init,load,clear,draw,preview,redraw,receipt,pages};
+  return {init,load,clear,draw,preview,redraw,receipt,pages,target};
 })();

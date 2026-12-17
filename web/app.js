@@ -102,7 +102,7 @@ async function request(change, file, quickName) {
       if (quickName) {
         $('quick').reset();
         setMode(false);
-        checkSite(state.Sites.find(s => s.Domains.includes(quickName)), quickName);
+        checkSite(state.Sites.find(s => s.Domains.includes(quickName)), quickName,change.Page);
       } else if (change.Action === 'create') checkSite(state.Sites.at(-1));
       else if (change.Action === 'reload') opsCenter.open();
       else notify(change.Action === 'delete' ? t('removed') : t('saved'));
@@ -123,7 +123,7 @@ async function request(change, file, quickName) {
   }
 }
 let probe;
-async function verify(name) {
+async function verify(name,page='') {
   probe?.abort();
   const controller = new AbortController();
   probe = controller;
@@ -131,7 +131,7 @@ async function verify(name) {
   $('autoCheck').textContent = t('checking');
   $('dns').textContent = '';
   try {
-    const response = await fetch('/api?verify=' + encodeURIComponent(name), {
+    const response = await fetch('/api?verify=' + encodeURIComponent(name)+(page?'&page='+encodeURIComponent(page):''), {
       headers:apiHeaders(token), signal:controller.signal
     });
     if (response.status === 401 && !controller.signal.aborted) {
@@ -150,16 +150,17 @@ async function verify(name) {
   }
 }
 $('check').onclose = () => probe?.abort();
-function checkSite(site, name = site.Domains[0]) {
+function checkSite(site, name = site.Domains[0],page='') {
   room.receipt(site);
+  const path=page.split('/').map(v=>encodeURIComponent(v).replace(/[!'()*]/g,x=>'%'+x.charCodeAt(0).toString(16))).join('/').replace(/(^|\/)index\.html$/,'$1');
   $('siteAddress').textContent = (site.HTTP ? 'http://' : 'https://') + name +
-    (site.Port ? ' → 127.0.0.1:' + site.Port : '');
-  $('retry').onclick = () => verify(name);
-  verify(name);
+    (site.Port ? ' → 127.0.0.1:' + site.Port : path?'/'+path:'');
+  $('retry').onclick = () => verify(name,page);
+  verify(name,page);
   $('nextStep').textContent = site.HTTP ? t('tryHTTP') :
     t('tryHTTPS');
-  $('checkCmd').textContent = site.HTTP ? 'curl -H "Host: ' + name + '" http://127.0.0.1/' :
-    'curl -i https://' + name + '/';
+  $('checkCmd').textContent = (site.HTTP ? 'curl -H "Host: ' + name + '" http://127.0.0.1/' :
+    'curl -i https://' + name + '/')+path;
   $('expected').textContent = site.Port ? t('checkApp') :
     name.endsWith('.test') && site.HTTP ? t('checkDemo') :
     t('checkUpload');
@@ -292,6 +293,7 @@ $('editForm').onsubmit = e => {
     return;
   }
   request({Action:editing ? 'edit' : 'create',ID:editing?.ID,Domains:$('names').value,
+    Page:room.target('edit',editing?.ID,file),
     HTTP:$('proto').value === 'http',SPA:!proxy && $('spa').checked,Port:proxy ? Number($('port').value) : 0},file);
 };
 $('confirmForm').onsubmit = e => {
@@ -405,12 +407,13 @@ $('quick').onsubmit = e => {
       return;
     }
     const domains = site?.Domains || [name];
-    pending = {quick:name,file,change:{Action:site ? 'edit' : 'create',ID:site?.ID,Domains:domains.join(' '),
+    const page=room.target('quick',site?.ID,file);
+    pending = {quick:name,file,change:{Action:site ? 'edit' : 'create',ID:site?.ID,Domains:domains.join(' '),Page:page,
       SPA:!!site?.SPA,HTTP:http,Port:port,AutoProxy:connecting}};
     $('confirmTitle').textContent = connecting ? t('exposeApp') : t('replaceSite');
     $('details').textContent = connecting ?
       t('confirmExpose',domains.join(', '),'http://127.0.0.1:' + port) :
-      t('confirmReplace',file.name,domains.join(', '));
+      page?t('confirmPage',file.name,page,domains.join(', ')):t('confirmReplace',file.name,domains.join(', '));
     $('verifyLabel').hidden = true;
     $('verify').required = false;
     $('confirmError').textContent = '';

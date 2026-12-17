@@ -85,7 +85,13 @@ async function previewRequest(path, options) {
       if (!updated.Port) {
         if (options.body.has('file')) {
           let data;
-          try {data=await siteFiles.inspect(options.body.get('file'));}
+          try {
+            data=await siteFiles.inspect(options.body.get('file'));
+            if (fields.Page) {
+              const c=previewSizes[updated.ID].Current;
+              data=siteFiles.replaceOne(c,c.Details,fields.Page,data);
+            }
+          }
           catch(e) {
             previewLog(fields.Action,names[0],false);
             return reject(Object.hasOwn(dictionary.zh,e.message)?e.message:'badZip');
