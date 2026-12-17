@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SitePilot · README</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#fff;--ink:#1d2531;--muted:#626d7d;--accent:#0064ce;--selected:#e4f0ff;
+  --line:#dce2eb;--soft:#f4f7fb;--shell:#f2f5fa;--bar:#ffffffeb;--chip:#e9edf4;
+  --height:64px;--shade:0 4px 20px #28476709;--code:#253853;
+}
+@media(prefers-color-scheme:dark){
+  :root{--paper:#202329;--ink:#eef2fa;--muted:#aeb9c9;--accent:#72b6ff;--selected:#153b67;
+    --line:#39414e;--soft:#272c34;--shell:#15191f;--bar:#1b2028ed;--chip:#313947;--code:#d2e3ff}
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--height) + 18px);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--shell);font:16px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+button,select{color:inherit;font:inherit;cursor:pointer}
+button{background:none;border:0}
+a{color:var(--accent);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:var(--bar);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.bar,.layout{width:min(1400px,100%);margin:auto;padding-inline:clamp(18px,3.4vw,52px)}
+.bar,.brand,.tabs,.tools,label{display:flex;align-items:center}
+.bar{height:var(--height);gap:24px;font-size:14px}
+.brand{gap:10px;color:var(--ink);font-size:19px;font-weight:680;letter-spacing:-.4px}
+.brand:hover,.tabs a:hover,.toc a:hover{text-decoration:none}
+.brand svg{border-radius:10px;box-shadow:0 2px 6px #0071ee25}
+.version{font-size:12px;color:var(--muted);letter-spacing:normal;font-weight:500}
+.tabs{padding:3px;gap:3px;background:var(--chip);border-radius:10px;font-size:13px;font-weight:550}
+.tabs a{border-radius:7px;padding:3px 14px;color:var(--muted);text-align:center}
+.tabs [aria-current]{color:var(--ink);background:var(--paper);box-shadow:0 1px 4px #19325324}
+.tools{margin-inline-start:auto;gap:20px}
+.tools>a{font-weight:550}
+.tools label{border-radius:9px;background:var(--soft);padding:6px 9px;border:1px solid var(--line);gap:6px}
+label svg{color:var(--accent)}
+select{min-height:23px;max-width:145px;border:0;font-size:14px;background:var(--soft);font-weight:550}
+.layout{display:grid;grid-template-columns:clamp(220px,22vw,280px) minmax(0,1fr);gap:clamp(22px,3vw,44px);margin-block:28px 80px}
+aside{align-self:start;position:sticky;top:calc(var(--height) + 26px);max-height:calc(100dvh - var(--height) - 55px);overflow:auto;scrollbar-width:thin}
+#tocTitle{font-size:13px;font-weight:600;color:var(--muted);padding:4px 11px 11px;display:block}
+#mobile{display:none}
+.toc{display:grid;gap:3px}
+.toc a{padding:9px 10px;border-radius:10px;display:flex;gap:11px;line-height:1.45;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.toc a:hover{background:var(--chip)}
+.toc a[aria-current]{background:var(--selected);color:var(--accent);font-weight:600}
+.toc span{flex:none;white-space:nowrap;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;line-height:1.7}
+.toc [aria-current] span{color:inherit}
+article{background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shade);padding:clamp(24px,3.3vw,54px);min-width:0;overflow-wrap:anywhere}
+article>:last-child{margin-bottom:0}
+h1,h2,h3{line-height:1.35;font-weight:680;text-wrap:pretty}
+h1{font-size:clamp(26px,2.4vw,37px);letter-spacing:-.025em;margin:0 0 18px}
+h2{font-size:clamp(22px,1.7vw,27px);border-top:1px solid var(--line);margin:2em 0 .8em;padding-top:1.35em;letter-spacing:-.015em}
+h3{font-size:19px;margin:1.7em 0 .65em}
+p{margin:1em 0}
+strong{font-weight:640}
+ol,ul{padding-inline-start:1.6em}
+li{padding-inline-start:4px;margin-block:.65em}
+li::marker{font-weight:600;color:var(--accent)}
+blockquote,.files{margin:20px 0;padding:15px 18px;background:var(--soft);border-radius:12px}
+blockquote{border-inline-start:4px solid var(--accent)}
+blockquote p{margin:0}
+.files{font-size:14px;line-height:2.05}
+.files strong{margin-inline-end:4px}
+.wide,.listing,figure{margin:1.4em 0}
+.wide,.listing{border:1px solid var(--line);border-radius:14px}
+.wide{overflow:auto;overscroll-behavior-x:contain}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.55;overflow-wrap:normal}
+th,td{padding:10px 13px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:620;background:var(--soft)}
+td{min-width:90px;overflow-wrap:break-word}
+tr:last-child td{border:0}
+tbody tr:hover{background:var(--soft)}
+@media(min-width:681px){
+  .matrix :is(td,th){text-align:end;min-width:0;padding-inline:10px;font-size:13px}
+  .matrix td{white-space:nowrap}
+  .matrix :is(td,th):first-child{position:sticky;inset-inline-start:0;background:var(--soft);text-align:start}
+}
+td:has(code){overflow-wrap:anywhere}
+code{font: .91em/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;background:var(--soft);color:var(--code);border-radius:5px;padding:.08em .27em;unicode-bidi:isolate}
+.listing{overflow:hidden;background:var(--soft)}
+.line{display:flex;align-items:center;justify-content:space-between;padding:6px 11px 6px 17px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line)}
+.line button{border-radius:7px;padding:5px 9px;color:var(--accent);background:var(--paper);border:1px solid var(--line)}
+pre{margin:0;overflow:auto;line-height:1.55;padding:16px 18px;font-size:14px;tab-size:4}
+pre code{font-size:inherit;padding:0;white-space:pre}
+figure{margin-inline:0;text-align:center}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:13px;vertical-align:middle}
+figcaption{color:var(--muted);font-size:13px;padding:8px}
+[dir="rtl"] h1,[dir="rtl"] h2{letter-spacing:normal}
+@media(max-width:980px){
+  .layout{display:block;margin-top:18px}
+  aside{position:static;max-height:none;margin-bottom:13px}
+  #mobile{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:var(--soft)}
+  #mobile[aria-expanded="true"]{background:var(--selected)}
+  .tools{gap:10px}
+  aside{display:none;position:fixed;top:var(--height);inset-inline:12px auto;max-height:calc(100dvh - var(--height) - 14px);width:min(350px,100vw - 24px);padding:14px;z-index:4;border-radius:14px;background:var(--paper);border:1px solid var(--line);box-shadow:0 8px 48px #142b4d35}
+  body:has(#mobile[aria-expanded="true"]) aside{display:block}
+  .version{display:none}
+}
+@media(max-width:730px){
+  :root{--height:102px}
+  .layout,.bar{padding-inline:12px}
+  .layout{margin-top:12px}
+  .bar{flex-wrap:wrap;justify-content:space-between;align-content:center;gap:8px}
+  .brand{font-size:17px;gap:7px}
+  .brand svg{width:30px;height:30px}
+  .tools{gap:8px}
+  .tools>a{display:none}
+  .tools label{padding:5px 7px}
+  select{max-width:122px;font-size:13px}
+  .tabs{order:3;flex:0 0 100%}
+  .tabs a{flex:1;padding:4px 1px}
+  article{padding:21px 16px;border-radius:16px;font-size:15px}
+  h1{font-size:24px}
+  h2{font-size:20px}
+  h3{font-size:17px}
+  .files{padding:12px 14px}
+  pre{font-size:13px}
+  td,th{padding:9px;font-size:13px;min-width:80px}
+  td:last-child{min-width:155px}
+}
+@media screen and (max-width:680px){
+  .wide{overflow:visible;border:none}
+  table,tbody{display:block;width:100%;min-width:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:block;margin:11px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  tbody tr:hover{background:transparent}
+  tbody tr td{display:block;min-width:0!important;padding:8px 12px;border-bottom:none;overflow-wrap:anywhere}
+  tbody tr td:first-child{font-weight:630;background:var(--soft)}
+  tbody tr td::before{content:attr(data-label);color:var(--muted);font-size:12px;font-weight:500;display:block;padding-bottom:2px}
+  .matrix td{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:end;font-variant-numeric:tabular-nums}
+  .matrix td::before{width:50%;text-align:start;flex-shrink:0}
+}
+@media print{
+  header,aside,.line button{display:none}
+  .layout{display:block;padding:0;margin:0}
+  article{border:0;box-shadow:none;padding:0;font-size:11pt}
+  .wide,pre{overflow:visible;white-space:pre-wrap}
+  pre code{white-space:pre-wrap;overflow-wrap:anywhere}
+  .matrix :is(td,th){padding:4px;font-size:8pt;position:static;white-space:normal}
+  figure,pre,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <a class="brand" href="#zh/guide/0" dir="ltr">
+   <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true">
+    <defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#43abff"/><stop offset="1" stop-color="#0560db"/></linearGradient></defs>
+    <rect width="36" height="36" rx="10" fill="url(#blue)"/>
+    <g fill="none" stroke="white" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M6 14 18 7 30 14 18 21Z" fill="#ffffff2b"/><path d="m6 19 12 7 12-7M6 24l12 7 12-7" opacity=".9"/>
+    </g>
+   </svg>
+   SitePilot <span class="version">v{{VERSION}}</span>
+  </a>
+  <nav class="tabs"><a id="guide"></a><a id="manual"></a></nav>
+  <div class="tools">
+   <a href="{{REPO}}#readme" target="_blank" rel="noopener noreferrer" dir="ltr">GitHub ↗</a>
+   <button id="mobile" aria-expanded="false" aria-controls="index" aria-label="目录">
+    <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h10"/></svg>
+   </button>
+   <label>
+    <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.45" fill="none" aria-hidden="true">
+     <circle cx="10" cy="10" r="8.4"/><ellipse cx="10" cy="10" rx="3.8" ry="8.4"/><path d="M2 7.2h16M2 12.8h16"/>
+    </svg>
+    <select id="language" aria-label="语言">{{OPTIONS}}</select>
+   </label>
+  </div>
+ </div>
+</header>
+<div class="layout">
+ <aside>
+  <div id="tocTitle"></div>
+  <nav class="toc" id="index" aria-labelledby="tocTitle"></nav>
+ </aside>
+ <main><article tabindex="-1"><noscript>SitePilot · README · 请启用 JavaScript 或打开仓库中的 Markdown 文件。</noscript></article></main>
+</div>
+{{TEMPLATES}}
+<script id="data" type="application/json">{{DATA}}</script>
+<script>
+"use strict";
+const $ = selector => document.querySelector(selector);
+const [labels, images] = JSON.parse($("#data").textContent);
+const root = document.documentElement;
+const article = $("article"), menu = $("#index"), toggle = $("#mobile");
+const which = $("#language"), guide = $("#guide"), manual = $("#manual");
+const header = $("header");
+let language, part, headings = [], indexLinks = [];
+const hash = (lang, page, number) => "#" + lang + "/" + page + "/" + number;
+
+function listing(el, words) {
+  const code = el.querySelector("code");
+  const type = code.className.replace("language-", "");
+  if (type === "text") return;
+  const top = document.createElement("div");
+  top.className = "line";
+  const tag = document.createElement("span");
+  tag.textContent = type;
+  const btn = document.createElement("button");
+  btn.textContent = words[4];
+  btn.setAttribute("aria-live", "polite");
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      btn.textContent = words[5];
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      btn.textContent = words[6];
+    }
+    setTimeout(() => { btn.textContent = words[4]; }, 2300);
+  });
+  top.append(tag, btn);
+  el.prepend(top);
+}
+
+function section() {
+  const threshold = header.getBoundingClientRect().bottom + 32;
+  for (let n = headings.length - 1; n > 0; n--) {
+    if (headings[n].getBoundingClientRect().top <= threshold) return n;
+  }
+  return 0;
+}
+
+function mark() {
+  const current = section();
+  let active = indexLinks[0];
+  for (const link of indexLinks) {
+    if (link.n <= current) active = link;
+  }
+  for (const link of indexLinks) {
+    if (link === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+function draw() {
+  const [locale, doc, position] = location.hash.slice(1).split("/");
+  const lang = Object.hasOwn(labels, locale) ? locale : "zh";
+  const page = doc === "manual" ? doc : "guide";
+  toggle.setAttribute("aria-expanded", "false");
+  if (lang !== language || page !== part) {
+    language = lang;
+    part = page;
+    const words = labels[lang];
+    root.lang = lang;
+    root.dir = lang === "ar" ? "rtl" : "ltr";
+    which.value = lang;
+    which.setAttribute("aria-label", words[3]);
+    $(".brand").href = hash(lang, "guide", 0);
+    for (const [link, label] of [[guide, words[0]], [manual, words[1]]]) {
+      link.textContent = label;
+      link.href = hash(lang, link.id, 0);
+      if (page === link.id) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    $("#tocTitle").textContent = words[2];
+    toggle.setAttribute("aria-label", words[2]);
+    const template = document.getElementById(lang + "-" + page);
+    const fragment = template.content.cloneNode(true);
+    for (const image of fragment.querySelectorAll("img")) image.src = images[image.dataset.file];
+    for (const block of fragment.querySelectorAll(".listing")) listing(block, words);
+    for (const table of fragment.querySelectorAll("table")) {
+      const keys = [...table.querySelectorAll("th")].map(th => th.textContent);
+      if (keys.length === 8) table.classList.add("matrix");
+      for (const cell of table.querySelectorAll("td")) cell.dataset.label = keys[cell.cellIndex];
+    }
+    for (const para of fragment.querySelectorAll("p")) {
+      if (para.querySelectorAll("a").length >= 3) para.classList.add("files");
+    }
+    article.replaceChildren(fragment);
+    headings = [...article.querySelectorAll("h1,h2,h3")];
+    document.title = headings[0].textContent;
+    menu.replaceChildren();
+    indexLinks = [];
+    headings.forEach((heading, n) => {
+      if (heading.tagName !== "H2") return;
+      const link = document.createElement("a");
+      link.href = hash(lang, page, n);
+      link.n = n;
+      const number = document.createElement("span");
+      number.setAttribute("aria-hidden", "true");
+      number.textContent = String(indexLinks.length + 1).padStart(2, "0");
+      link.append(number, heading.textContent.replace(/^\d+\.\s+/, ""));
+      menu.append(link);
+      indexLinks.push(link);
+    });
+  }
+  const n = Number(position);
+  if (n > 0 && Number.isInteger(n) && headings[n]) {
+    headings[n].scrollIntoView({block: "start"});
+  } else {
+    window.scrollTo(0, 0);
+  }
+  mark();
+}
+
+function navigate(destination) {
+  // Apply the new position before the next language selection reads it.
+  if (location.hash !== destination) history.pushState(null, "", destination);
+  draw();
+}
+
+toggle.addEventListener("click", () => {
+  toggle.setAttribute("aria-expanded", toggle.getAttribute("aria-expanded") !== "true");
+});
+which.addEventListener("change", () => {
+  navigate(hash(which.value, part, section()));
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest("#mobile,aside")) toggle.setAttribute("aria-expanded", "false");
+  const link = event.target.closest('a[href^="#"]');
+  if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    navigate(link.hash);
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.focus();
+  }
+});
+let pending = false;
+window.addEventListener("scroll", () => {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    mark();
+    pending = false;
+  });
+}, {passive:true});
+history.scrollRestoration = "manual";
+window.addEventListener("hashchange", draw);
+draw();
+</script>
+</body>
+</html>
