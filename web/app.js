@@ -39,6 +39,7 @@ function notify(text) {
 }
 function logout() {
   probe?.abort();
+  room.clear();
   pending = editing = state = null;
   tab = 'all';
   $('query').value = '';
@@ -104,6 +105,7 @@ async function request(change, file, quickName) {
       } else if (change.Action === 'create') checkSite(state.Sites.at(-1));
       else notify(change.Action === 'delete' ? t('removed') : t('saved'));
     }
+    room.load(true);
     render();
   } catch (e) {
     $('notice').hidden = true;
@@ -147,6 +149,7 @@ async function verify(name) {
 }
 $('check').onclose = () => probe?.abort();
 function checkSite(site, name = site.Domains[0]) {
+  room.receipt(site);
   $('siteAddress').textContent = (site.HTTP ? 'http://' : 'https://') + name +
     (site.Port ? ' → 127.0.0.1:' + site.Port : '');
   $('retry').onclick = () => verify(name);
@@ -205,6 +208,13 @@ function render() {
     siteName.append(icon, names);
     const service = el('div',s.Port ? t('proxy') : t('staticSite'),'service');
     service.append(el('small',s.Port ? '127.0.0.1:' + s.Port : s.SPA ? t('spaShort') : 'HTML'));
+    if (!s.Port) {
+      const size=el('button','','sizeLink');
+      size.hidden=true;
+      size.dataset.site=s.ID;
+      size.onclick=()=>room.pages(s);
+      service.append(size);
+    }
     const protocol = el('span',s.HTTP ? 'HTTP' : 'HTTPS','protocol');
     const status = el('span',s.Enabled ? t('enabled') : t('disabled'),s.Enabled ? 'running' : 'paused');
     const actions = el('div','','buttons');
@@ -224,6 +234,7 @@ function render() {
   $('empty').hidden = sites.length > 0;
   $('noMatch').hidden = !sites.length || filtered.length > 0;
   $('summary').textContent = t('rowSummary', filtered.length,sites.length,state.Revision);
+  room.draw();
 }
 function edit(s) {
   editing = s;
@@ -249,6 +260,7 @@ function fields() {
   $('proxyFields').hidden = !proxy;
   $('upload').required = !proxy && !editing;
   $('port').required = proxy;
+  room.preview('edit');
 }
 function confirmSite(s, action) {
   pending = {Action:action, ID:s.ID};
@@ -300,6 +312,7 @@ function setMode(proxy) {
   $('appPort').required = proxy;
   $('fileHint').textContent = t('fileHint');
   quickHint();
+  room.preview('quick');
   if (proxy) detectApps();
 }
 async function detectApps() {
@@ -372,8 +385,9 @@ function quickHint() {
     if (site) $('deploy').textContent = connecting ? t('updateProxy') : t('updateSite');
   } catch (err) { hint.textContent = err.message; }
 }
-$('address').oninput = quickHint;
-$('pageFile').onchange = quickHint;
+$('address').oninput = () => {quickHint();room.redraw('quick');};
+$('pageFile').onchange = () => {quickHint();room.preview('quick');};
+$('upload').onchange = () => room.preview('edit');
 $('quick').onsubmit = e => {
   e.preventDefault();
   try {
@@ -436,4 +450,5 @@ document.addEventListener('sitepilotlanguage',() => {
     if (connecting) detectApps();
   }
 });
+room.init();
 if (token) request();

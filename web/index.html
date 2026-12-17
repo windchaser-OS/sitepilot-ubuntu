@@ -8,6 +8,8 @@
 <script defer src="/translations.js"></script>
 <script defer src="/language.js"></script>
 <script defer src="/capacity.js"></script>
+<script defer src="/inspection.js"></script>
+<script defer src="/room.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
@@ -76,6 +78,18 @@
 <div><i><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></i><span data-msg="enabled">已启用</span><strong id="active">0</strong></div>
 <div><i><svg class="icon" aria-hidden="true"><use href="#i-world"/></svg></i><span data-msg="domains">绑定域名</span><strong id="domains">0</strong></div>
 <div><i><svg class="icon" aria-hidden="true"><use href="#i-proxy"/></svg></i><span data-msg="proxy">反向代理</span><strong id="proxies">0</strong></div>
+<section id="room" aria-labelledby="roomHeading">
+<div class="roomLead">
+<div><span id="roomHeading" data-msg="canAdd">预计可新增静态站</span><b id="roomCount" aria-live="polite">—</b></div>
+<small id="roomBasis"></small>
+</div>
+<div class="readout"><div><span data-msg="diskFree">可用磁盘</span><bdi id="roomDisk">—</bdi></div>
+<progress id="diskBar" max="100" data-aria-label="diskFree"></progress></div>
+<div class="readout"><div><span data-msg="ramFree">可用内存</span><bdi id="roomMemory">—</bdi></div>
+<progress id="ramBar" max="100" data-aria-label="ramFree"></progress></div>
+<div class="roomEnd"><bdi id="roomCPU">—</bdi><button id="roomDetails" data-msg="roomDetails">容量详情</button></div>
+<small id="roomReason"></small>
+</section>
 </div>
 <form class="card" id="quick">
 <div class="publishHead"><h2 data-msg="publish">发布网站</h2><div class="switcher">
@@ -94,6 +108,7 @@
 </div>
 <div class="quickNotes"><small id="addressHint" data-msg="addressHint">默认使用 HTTPS。请先把域名的 A 记录指向服务器公网 IPv4。</small>
 <small id="fileHint" data-msg="fileHint">单个 HTML 或含 index.html 的 ZIP，最大 32 MiB。</small></div>
+<div id="quickSize" class="intake" hidden></div>
 <div id="quickError" class="error" role="alert"></div>
 <div id="quickStatus" role="status"></div>
 </form>
@@ -118,6 +133,7 @@
 <div id="staticFields">
 <label id="uploadLabel" data-msg="siteFile">网页文件</label><input id="upload" type="file" accept=".html,.htm,.zip" aria-labelledby="uploadLabel">
 <small data-msg="uploadHint">上传 HTML 或含 index.html 的 ZIP，允许一层外部文件夹，最大 32 MiB。只包含可公开的文件。</small>
+<div id="editSize" class="intake" hidden></div>
 <label class="check" data-msg="spa"><input type="checkbox" id="spa">启用单页应用路由回退</label>
 <small data-msg="spaHint">普通 HTML 保持不选。Vue、React 等应用需要刷新子页面时返回首页，可勾选此项。</small>
 </div>
@@ -134,6 +150,7 @@
 <dialog id="check">
 <div class="bar"><h2 data-msg="verifyTitle">验证网站访问</h2><button class="close" aria-label="关闭" data-aria-label="close">×</button></div>
 <p id="siteAddress"></p><div id="autoCheck" role="status"></div><p id="dns"></p>
+<div id="sizeReceipt" class="intake" role="status" hidden></div>
 <p id="nextStep"></p><code id="checkCmd"></code><p id="expected"></p>
 <button id="retry" type="button" data-msg="retry">重新检测</button>
 <div class="actions"><button class="primary close" data-msg="back">返回列表</button></div>
@@ -152,6 +169,21 @@
 <p data-msg="sshHelp">将 USER、SERVER 和 22 换成 SSH 用户、地址和端口。执行命令后请核对服务器指纹并保持终端打开。</p>
 <code>ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:19180:127.0.0.1:9180 -p 22 USER@SERVER</code>
 <p data-msg="sshOpen">打开 http://127.0.0.1:19180/ 登录。按 Ctrl+C 关闭隧道。管理端口 9180 只需监听本机。</p>
+</dialog>
+<dialog id="roomSheet" aria-labelledby="roomTitle">
+<div class="bar"><h2 id="roomTitle" data-msg="roomDetails">容量详情</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>
+<div id="roomSummary"></div>
+<div id="roomLimits"></div>
+<p data-msg="roomRules">每站预留两版和一次更新空间。磁盘留出 15%（至少 512 MiB）和 64 MiB 临时空间，内存留出 15%（至少 256 MiB）。</p>
+<p data-msg="roomScope">按低流量静态网站估算。带宽、访问峰值和新增应用的消耗需另外评估。</p>
+<div class="actions"><button id="roomReload" data-msg="refresh">刷新列表</button><button id="roomCalc" class="primary" data-msg="capacity">配置估算</button></div>
+</dialog>
+<dialog id="pageSizes" aria-labelledby="sizeTitle">
+<div class="bar"><h2 id="sizeTitle" data-msg="pageList">页面大小</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>
+<bdi id="sizeDomain"></bdi>
+<div id="sizeHistory"></div>
+<div id="sizeBody"></div>
+<p id="sizeCaveat"></p>
 </dialog>
 <dialog id="budget" aria-labelledby="budgetTitle">
 <div class="bar"><h2 id="budgetTitle" data-msg="capacity">配置估算</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>
