@@ -235,7 +235,7 @@ func initialize(dir string) error {
 	name := filepath.Join(dir, "Caddyfile")
 	f, err := os.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if errors.Is(err, os.ErrExist) {
-		return nil
+		return migrateAccess(name)
 	}
 	if err != nil {
 		return err

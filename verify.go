@@ -48,6 +48,7 @@ func localHomepage(ctx context.Context, domain string, plain bool, path, page st
 	if err != nil {
 		return Check{Message: lang.text("badURL")}
 	}
+	req.Header.Set("X-SitePilot-Probe", "verify")
 	res, err := client.Do(req)
 	if err != nil {
 		if !plain {

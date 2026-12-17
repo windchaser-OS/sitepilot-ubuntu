@@ -17,6 +17,7 @@ if [ ! -s /etc/sitepilot/token ]; then
 fi
 chmod 600 /etc/sitepilot/token
 install -d -m 0750 -o sitepilot -g sitepilot /var/lib/sitepilot /var/lib/sitepilot/www /var/lib/sitepilot/data /var/lib/sitepilot/config
+install -d -m 0700 -o sitepilot -g sitepilot /var/lib/sitepilot/access
 runuser -u sitepilot -- /usr/bin/sitepilot init
 if [ -d /run/systemd/system ]; then
     echo '[3/4] 配置 systemd 网站入口和本机管理面板…'

@@ -83,6 +83,10 @@ func (st State) validate() error {
 
 // Keep the state and routing rules in a single file for atomic replacement.
 func (st State) render() ([]byte, error) {
+	return st.renderConfig(true)
+}
+
+func (st State) renderConfig(withAccess bool) ([]byte, error) {
 	if err := st.validate(); err != nil {
 		return nil, err
 	}
@@ -91,7 +95,11 @@ func (st State) render() ([]byte, error) {
 		return nil, err
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# sitepilot %s\n{\n admin %s\n}\n", base64.RawStdEncoding.EncodeToString(data), socket)
+	fmt.Fprintf(&b, "# sitepilot %s\n{\n admin %s\n", base64.RawStdEncoding.EncodeToString(data), socket)
+	if withAccess {
+		b.WriteString(accessGlobal)
+	}
+	b.WriteString("}\n")
 	for _, s := range st.Sites {
 		if !s.Enabled {
 			continue
@@ -106,6 +114,9 @@ func (st State) render() ([]byte, error) {
 			b.WriteString(d)
 		}
 		b.WriteString(" {\n encode zstd gzip\n")
+		if withAccess {
+			fmt.Fprintf(&b, accessSite, s.ID)
+		}
 		if s.Port != 0 {
 			fmt.Fprintf(&b, " reverse_proxy 127.0.0.1:%d\n", s.Port)
 		} else {
