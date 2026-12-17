@@ -2,9 +2,9 @@
 
 一台 Ubuntu 服务器，一个公网 IP，管理多个网站。用浏览器添加域名、发布 HTML 或 ZIP、连接本机后端、停用网站、回退文件。每个站点可以绑定多个域名。
 
-[下载 v1.1.0 安装包](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.1.0) · [查看 Git 提交](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+[下载 v1.1.1 安装包](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.1.1) · [查看 Git 提交](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
 
-在上方下载页选择对应文件，再点击 GitHub 文件页右侧的 **Download raw file**。普通 x64 Windows 用户下载 SitePilot-1.1.0-WSL.zip。已有 Ubuntu 的用户下载对应的 deb。旧版用户可直接通过 APT 安装新版，现有配置会保留。
+在上方下载页选择对应文件，再点击 GitHub 文件页右侧的 **Download raw file**。普通 x64 Windows 用户下载 SitePilot-1.1.1-WSL.zip。已有 Ubuntu 的用户下载对应的 deb。旧版用户可直接通过 APT 安装新版，现有配置会保留。
 
 ![Ubuntu 实测面板](docs/dashboard.png)
 
@@ -30,7 +30,7 @@ wsl --install --no-distribution
 
 ### 2. 启动图形界面前的安装向导
 
-打开项目目录，或解压安装包分支中的 SitePilot-1.1.0-WSL.zip，双击 **Install-WSL.cmd**。请不要在压缩包里面直接运行。向导检查 Ubuntu-24.04 是否已经存在，已存在时保留原系统。此向导针对 x64 Windows。
+打开项目目录，或解压安装包分支中的 SitePilot-1.1.1-WSL.zip，双击 **Install-WSL.cmd**。请不要在压缩包里面直接运行。向导检查 Ubuntu-24.04 是否已经存在，已存在时保留原系统。此向导针对 x64 Windows。
 
 1. 若下载文件夹已有 ubuntu-24.04.5-wsl-amd64.wsl，向导先校验 SHA-256，再调用 WSL 注册。没有镜像时通过 WSL 联网安装。
 2. 出现 Create a default Unix user account 或类似提示时，输入英文小写用户名，如 peter，按回车。可自行选择名字。
@@ -85,7 +85,7 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 在 Windows 的下载目录打开 PowerShell。下面以 amd64 为例。把 user 和 server.example.com 换成实际 SSH 用户名和服务器地址。首次连接请核对主机指纹。已有文件在 Ubuntu 上可跳过。
 
 ~~~powershell
-scp .\sitepilot_1.1.0_amd64.deb user@server.example.com:/tmp/
+scp .\sitepilot_1.1.1_amd64.deb user@server.example.com:/tmp/
 ssh user@server.example.com
 ~~~
 
@@ -96,7 +96,7 @@ SSH 使用自定义端口时，scp 增加 -P 端口号，ssh 增加 -p 端口号
 ~~~bash
 cd /tmp
 sudo apt update
-sudo apt install ./sitepilot_1.1.0_$(dpkg --print-architecture).deb
+sudo apt install ./sitepilot_1.1.1_$(dpkg --print-architecture).deb
 sitepilot doctor
 sudo sitepilot token
 ~~~
@@ -267,7 +267,7 @@ sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz
 
 ## 六、开发与验证
 
-安装包分支 packages/v1.1.0 存放二进制文件。运行 python3 guide.py 可重新生成离线指南和 WSL 套件，需要 Python Markdown。
+安装包分支 packages/v1.1.1 存放二进制文件。运行 python3 guide.py 可重新生成离线指南和 WSL 套件，需要 Python Markdown。
 
 项目使用 Go 标准库、嵌入式网页和独立 Caddy。发布版用 Go 1.27.5 构建。下载源码后，使用 Go、Python 3 和网络连接执行以下命令。运行时无需 Python 或 Docker。
 

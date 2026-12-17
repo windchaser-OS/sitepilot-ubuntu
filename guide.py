@@ -34,12 +34,12 @@ img{max-width:100%;display:block;margin:20px auto;border:1px solid #e1e7ea;borde
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #dae3ea;text-align:left;padding:9px}th{background:#edf7f4}
 @media(max-width:840px){main{display:block;padding:0 10px}nav{position:static;margin-bottom:20px}article{padding:18px}}
 @media print{main{display:block}nav,header{display:none}article{border:none}pre{background:white;color:black}img{max-height:450px}}
-</style><header>SitePilot<span>安装与使用手册　1.1.0</span></header>
+</style><header>SitePilot<span>安装与使用手册　1.1.1</span></header>
 <main><nav><strong>目录</strong>""" + doc.toc + "</nav><article>" + content + "</article></main></html>"
 guide = dist / "SitePilot-Guide.html"
 guide.write_text(html, encoding="utf8")
-with zipfile.ZipFile(dist / "SitePilot-1.1.0-WSL.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
-    for item in [root / "Install-WSL.cmd", root / "setup.sh", guide, dist / "SHA256SUMS", dist / "sitepilot_1.1.0_amd64.deb"]:
+with zipfile.ZipFile(dist / "SitePilot-1.1.1-WSL.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
+    for item in [root / "Install-WSL.cmd", root / "setup.sh", guide, dist / "SHA256SUMS", dist / "sitepilot_1.1.1_amd64.deb"]:
         raw = item.read_bytes()
         if item.suffix == ".cmd":
             raw = raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
