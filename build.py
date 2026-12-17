@@ -24,6 +24,13 @@ DIGEST = {
 def archive(files):
     stream = io.BytesIO()
     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        folders = {p.as_posix() for n in files for p in pathlib.PurePosixPath(n).parents if str(p) != "."}
+        for folder in sorted(folders):
+            info = tarfile.TarInfo("./" + folder + "/")
+            info.type = tarfile.DIRTYPE
+            info.mode = 0o755
+            info.uname = info.gname = "root"
+            tar.addfile(info)
         for name, (content, mode) in files.items():
             info = tarfile.TarInfo("./" + name)
             info.mode = mode
