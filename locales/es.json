@@ -299,5 +299,20 @@
   "roomLow": "Se alcanzó la capacidad recomendada. Comprueba los recursos.",
   "configDrift": "La configuración difiere del registro del panel. Revisa los cambios manuales.",
   "exportBusy": "Hay otra copia en curso. Inténtalo más tarde.",
-  "exportFailed": "La copia falló. Revisa los archivos y el espacio temporal."
+  "exportFailed": "La copia falló. Revisa los archivos y el espacio temporal.",
+  "maintenance": "Mantenimiento",
+  "edgeLabel": "Conexión web",
+  "configLabel": "Coherencia de configuración",
+  "checkingOps": "Comprobando servicios…",
+  "reloadRoutes": "Validar y recargar",
+  "reloadNote": "Valida y recarga todas las rutas guardadas. No reinicia el servidor ni modifica archivos.",
+  "scanSites": "Verificar todos",
+  "stopScan": "Detener revisión",
+  "history": "Actividad reciente",
+  "emptyHistory": "Sin actividad",
+  "historyFailed": "No se pudo leer la actividad",
+  "backupCurrent": "Copiar actual",
+  "backupPrevious": "Copiar anterior",
+  "backingUp": "Comprimiendo…",
+  "backupNote": "El ZIP solo contiene los archivos estáticos elegidos. Guárdalo de forma segura. La revisión local cubre todos los dominios activos. Verifica el acceso público por separado."
 }

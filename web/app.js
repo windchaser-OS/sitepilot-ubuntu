@@ -39,6 +39,7 @@ function notify(text) {
 }
 function logout() {
   probe?.abort();
+  opsCenter.clear();
   room.clear();
   pending = editing = state = null;
   tab = 'all';
@@ -103,6 +104,7 @@ async function request(change, file, quickName) {
         setMode(false);
         checkSite(state.Sites.find(s => s.Domains.includes(quickName)), quickName);
       } else if (change.Action === 'create') checkSite(state.Sites.at(-1));
+      else if (change.Action === 'reload') opsCenter.open();
       else notify(change.Action === 'delete' ? t('removed') : t('saved'));
     }
     room.load(true);
@@ -224,6 +226,7 @@ function render() {
       actions.append(b);
     };
     action(t('edit'),() => edit(s));
+    if (s.Enabled && !s.Port) action(t('updateSite'),()=>opsCenter.update(s));
     if (s.Enabled) action(t('verify'),() => checkSite(s));
     action(s.Enabled ? t('disable') : t('enable'),() => confirmSite(s,'toggle'));
     if (s.Previous) action(t('rollback'),() => confirmSite(s,'rollback'));
@@ -451,4 +454,5 @@ document.addEventListener('sitepilotlanguage',() => {
   }
 });
 room.init();
+opsCenter.init();
 if (token) request();

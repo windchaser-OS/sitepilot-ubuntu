@@ -299,5 +299,20 @@
   "roomLow": "권장 용량에 도달했습니다. 리소스를 확인하세요.",
   "configDrift": "설정이 패널 기록과 다릅니다. 수동 변경 사항을 확인하세요.",
   "exportBusy": "다른 백업이 진행 중입니다. 잠시 후 다시 시도하세요.",
-  "exportFailed": "백업에 실패했습니다. 파일과 임시 공간을 확인하세요."
+  "exportFailed": "백업에 실패했습니다. 파일과 임시 공간을 확인하세요.",
+  "maintenance": "운영 관리",
+  "edgeLabel": "웹 서버 연결",
+  "configLabel": "설정 일치 여부",
+  "checkingOps": "서비스 확인 중…",
+  "reloadRoutes": "검증 후 다시 로드",
+  "reloadNote": "저장된 사이트 경로를 검증하고 다시 로드합니다. 서버를 재시작하거나 파일을 변경하지 않습니다.",
+  "scanSites": "전체 점검",
+  "stopScan": "점검 중지",
+  "history": "최근 작업",
+  "emptyHistory": "아직 기록이 없습니다",
+  "historyFailed": "기록을 가져올 수 없습니다",
+  "backupCurrent": "현재 버전 백업",
+  "backupPrevious": "이전 버전 백업",
+  "backingUp": "압축 중…",
+  "backupNote": "ZIP에는 선택한 버전의 정적 파일만 포함됩니다. 안전하게 보관하세요. 활성 도메인을 서버 내부에서 점검합니다. 외부 접속은 별도로 확인하세요."
 }

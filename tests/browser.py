@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 from playwright.sync_api import sync_playwright, expect
 from size_panel import check_sizes
+from ops_panel import try_update
 
 with sync_playwright() as pw:
     Path("dist").mkdir(exist_ok=True)
@@ -35,6 +36,7 @@ with sync_playwright() as pw:
     loc("#login button").click()
     expect(loc("#empty")).to_be_visible()
     check_sizes(page)
+    try_update(page)
     loc("#terminal").click()
     expect(loc("#commands")).to_contain_text("127.0.0.1:19180:127.0.0.1:9180")
     loc("#commands .close").click()

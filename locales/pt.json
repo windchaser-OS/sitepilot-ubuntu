@@ -299,5 +299,20 @@
   "roomLow": "Capacidade recomendada atingida. Verifique os recursos.",
   "configDrift": "A configuração difere do registro do painel. Confira alterações manuais.",
   "exportBusy": "Outro backup está em andamento. Tente mais tarde.",
-  "exportFailed": "Falha no backup. Confira os arquivos e o espaço temporário."
+  "exportFailed": "Falha no backup. Confira os arquivos e o espaço temporário.",
+  "maintenance": "Manutenção",
+  "edgeLabel": "Conexão web",
+  "configLabel": "Consistência da configuração",
+  "checkingOps": "Verificando serviços…",
+  "reloadRoutes": "Validar e recarregar",
+  "reloadNote": "Valida e recarrega as rotas salvas sem reiniciar o servidor nem alterar os arquivos.",
+  "scanSites": "Verificar todos",
+  "stopScan": "Parar verificação",
+  "history": "Atividade recente",
+  "emptyHistory": "Nenhuma atividade",
+  "historyFailed": "Histórico indisponível",
+  "backupCurrent": "Backup atual",
+  "backupPrevious": "Backup anterior",
+  "backingUp": "Compactando…",
+  "backupNote": "O ZIP só inclui os arquivos estáticos selecionados. Guarde-o em segurança. O teste local cobre todos os domínios ativos. Verifique o acesso público à parte."
 }

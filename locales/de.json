@@ -299,5 +299,20 @@
   "roomLow": "Empfohlene Kapazität erreicht. Ressourcen prüfen.",
   "configDrift": "Die Konfiguration weicht vom gespeicherten Stand ab. Manuelle Änderungen prüfen.",
   "exportBusy": "Eine Sicherung läuft bereits. Später erneut versuchen.",
-  "exportFailed": "Sicherung fehlgeschlagen. Dateien und temporären Speicher prüfen."
+  "exportFailed": "Sicherung fehlgeschlagen. Dateien und temporären Speicher prüfen.",
+  "maintenance": "Wartung",
+  "edgeLabel": "Webserver-Verbindung",
+  "configLabel": "Konfigurationsabgleich",
+  "checkingOps": "Dienste werden geprüft…",
+  "reloadRoutes": "Prüfen und neu laden",
+  "reloadNote": "Alle gespeicherten Routen prüfen und neu laden. Kein Neustart, keine Dateiänderung.",
+  "scanSites": "Alle Websites prüfen",
+  "stopScan": "Prüfung stoppen",
+  "history": "Letzte Aktionen",
+  "emptyHistory": "Noch keine Aktionen",
+  "historyFailed": "Aktivitätsverlauf nicht verfügbar",
+  "backupCurrent": "Aktuelle sichern",
+  "backupPrevious": "Vorige sichern",
+  "backingUp": "Archivierung…",
+  "backupNote": "Das ZIP enthält nur die gewählten statischen Dateien. Sicher aufbewahren. Alle aktiven Domains werden lokal geprüft. Öffentlichen Zugriff separat testen."
 }

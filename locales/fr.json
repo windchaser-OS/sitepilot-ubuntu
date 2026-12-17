@@ -299,5 +299,20 @@
   "roomLow": "Capacité conseillée atteinte. Vérifiez les ressources.",
   "configDrift": "La configuration diffère des données du panneau. Vérifiez les modifications manuelles.",
   "exportBusy": "Une autre sauvegarde est en cours. Réessayez bientôt.",
-  "exportFailed": "Échec de la sauvegarde. Vérifiez les fichiers et l’espace temporaire."
+  "exportFailed": "Échec de la sauvegarde. Vérifiez les fichiers et l’espace temporaire.",
+  "maintenance": "Maintenance",
+  "edgeLabel": "Accès au serveur web",
+  "configLabel": "Cohérence de configuration",
+  "checkingOps": "Vérification des services…",
+  "reloadRoutes": "Valider et recharger",
+  "reloadNote": "Valider et recharger les routes enregistrées sans redémarrer le serveur ni modifier les fichiers.",
+  "scanSites": "Tout vérifier",
+  "stopScan": "Arrêter",
+  "history": "Activité récente",
+  "emptyHistory": "Aucune opération",
+  "historyFailed": "Activité indisponible",
+  "backupCurrent": "Sauvegarder l’actuelle",
+  "backupPrevious": "Sauvegarder la précédente",
+  "backingUp": "Archivage…",
+  "backupNote": "Le ZIP contient uniquement les fichiers statiques choisis. Gardez-le en lieu sûr. Le contrôle local couvre les domaines actifs. Vérifiez séparément l’accès public."
 }

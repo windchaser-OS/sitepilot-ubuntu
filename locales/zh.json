@@ -299,5 +299,20 @@
   "roomLow": "已达到建议容量，请先核对资源。",
   "configDrift": "已保存的配置与面板记录不一致，请先排查手动修改。",
   "exportBusy": "另一个备份正在进行，请稍后重试。",
-  "exportFailed": "备份失败，请检查网站文件和临时空间。"
+  "exportFailed": "备份失败，请检查网站文件和临时空间。",
+  "maintenance": "运维中心",
+  "edgeLabel": "网站入口连接",
+  "configLabel": "配置一致性",
+  "checkingOps": "正在读取服务状态…",
+  "reloadRoutes": "校验并重载配置",
+  "reloadNote": "将校验并重新加载全部已保存的网站路由。不会重启服务器或修改网站文件。",
+  "scanSites": "全站巡检",
+  "stopScan": "停止巡检",
+  "history": "近期操作",
+  "emptyHistory": "尚无操作记录",
+  "historyFailed": "无法读取近期操作",
+  "backupCurrent": "备份当前版",
+  "backupPrevious": "备份上一版",
+  "backingUp": "正在打包…",
+  "backupNote": "备份 ZIP 仅含选中版本的静态文件，请妥善保存。巡检会在服务器本机检查全部启用域名，公网访问仍需另行验证。"
 }

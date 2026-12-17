@@ -15,6 +15,11 @@ const previewSizes={
   blog:{Current:mockRelease(4),Previous:{Allocated:0,Bytes:0,Entries:0}}
 };
 const previewSummary=({Details:_,...metadata})=>metadata;
+const previewEvents=[];
+function previewLog(action,domain,ok=true) {
+  previewEvents.unshift({Action:action,Domain:domain,At:new Date().toISOString(),Revision:previewState.Revision,OK:ok});
+  previewEvents.splice(50);
+}
 function previewRoom() {
   // Fixed simulated host. Its usage changes with each retained release.
   const sites=previewState.Sites,used=sites.length,slot=200-used;
@@ -44,6 +49,7 @@ function previewRoom() {
 async function previewRequest(path, options) {
   const json = value => new Response(JSON.stringify(value), {status:200});
   const reject = (key,...args) => new Response(t(key,...args), {status:400});
+  if (path==='/api?operations=1') return json({Revision:previewState.Revision,Demo:true,Edge:true,ConfigOK:true,HistoryOK:true,Events:previewEvents});
   if (path==='/api?capacity=1') return json(previewRoom());
   if (path.startsWith('/api?pages=')) {
     const site=previewState.Sites.find(s=>s.ID===path.split('=')[1]);
@@ -56,6 +62,7 @@ async function previewRequest(path, options) {
   if (!options.body) return json(previewState);
   const fields = JSON.parse(options.body.get('change'));
   const sites = previewState.Sites;
+  if (fields.Action==='reload') {previewLog('reload','');return json(previewState);}
   const index = sites.findIndex(s=>s.ID===fields.ID);
   if (fields.Action !== 'create' && index<0) return reject('missingSite');
   const current = sites[index];
@@ -79,7 +86,10 @@ async function previewRequest(path, options) {
         if (options.body.has('file')) {
           let data;
           try {data=await siteFiles.inspect(options.body.get('file'));}
-          catch(e) {return reject(Object.hasOwn(dictionary.zh,e.message)?e.message:'badZip');}
+          catch(e) {
+            previewLog(fields.Action,names[0],false);
+            return reject(Object.hasOwn(dictionary.zh,e.message)?e.message:'badZip');
+          }
           previewSizes[updated.ID]={Current:data,Previous:previewSizes[updated.ID]?.Current||{Allocated:0,Entries:0,Bytes:0}};
           updated.Previous=current?.Current;
           updated.Current='v'+next;
@@ -107,5 +117,6 @@ async function previewRequest(path, options) {
     default: return reject('unknownAction');
   }
   previewState.Revision=next;
+  previewLog(fields.Action==='toggle'?(current.Enabled?'enable':'disable'):fields.Action,current?.Domains[0]||fields.Domains);
   return json(previewState);
 }

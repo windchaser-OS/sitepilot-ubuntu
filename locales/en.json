@@ -299,5 +299,20 @@
   "roomLow": "Recommended capacity reached. Check server resources.",
   "configDrift": "The saved configuration differs from panel records. Check manual changes first.",
   "exportBusy": "Another backup is in progress. Try again shortly.",
-  "exportFailed": "Backup failed. Check site files and temporary space."
+  "exportFailed": "Backup failed. Check site files and temporary space.",
+  "maintenance": "Maintenance",
+  "edgeLabel": "Web gateway",
+  "configLabel": "Config integrity",
+  "checkingOps": "Checking services…",
+  "reloadRoutes": "Validate and reload",
+  "reloadNote": "Validate and reload all saved website routes. Server and site files remain unchanged.",
+  "scanSites": "Check all sites",
+  "stopScan": "Stop checks",
+  "history": "Recent activity",
+  "emptyHistory": "No activity yet",
+  "historyFailed": "Unable to read recent activity",
+  "backupCurrent": "Back up current",
+  "backupPrevious": "Back up previous",
+  "backingUp": "Archiving…",
+  "backupNote": "The ZIP contains only the selected static files. Store it securely. Checks run locally for every enabled domain. Verify public access separately."
 }

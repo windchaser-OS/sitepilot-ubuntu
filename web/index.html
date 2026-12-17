@@ -10,6 +10,7 @@
 <script defer src="/capacity.js"></script>
 <script defer src="/inspection.js"></script>
 <script defer src="/room.js"></script>
+<script defer src="/maintenance.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
@@ -61,6 +62,7 @@
 </nav>
 <h3 data-msg="tools">工具</h3>
 <div class="resources">
+<button id="maintenance" data-title="maintenance" data-aria-label="maintenance"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M3 12h5l2-5 4 10 2-5h5"/></svg><span data-msg="maintenance">运维中心</span></button>
 <button id="terminal" aria-label="SSH 与命令行" title="SSH 与命令行" data-aria-label="commands" data-title="commands"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span data-msg="commands">SSH 与命令行</span></button>
 <button id="calculator" aria-label="配置估算" title="配置估算" data-title="capacity" data-aria-label="capacity"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 16v-3m5 3V7m5 9v-6"/></svg><span data-msg="capacity">配置估算</span></button>
 <button id="help" aria-label="使用指南" title="使用指南" data-aria-label="guide" data-title="guide"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-msg="guide">使用指南</span></button>
@@ -169,6 +171,18 @@
 <p data-msg="sshHelp">将 USER、SERVER 和 22 换成 SSH 用户、地址和端口。执行命令后请核对服务器指纹并保持终端打开。</p>
 <code>ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:19180:127.0.0.1:9180 -p 22 USER@SERVER</code>
 <p data-msg="sshOpen">打开 http://127.0.0.1:19180/ 登录。按 Ctrl+C 关闭隧道。管理端口 9180 只需监听本机。</p>
+</dialog>
+<dialog id="ops" aria-labelledby="opsTitle">
+<div class="bar"><h2 id="opsTitle" data-msg="maintenance">运维中心</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>
+<div id="opsHealth"></div>
+<div class="opsBar"><small id="opsRevision"></small><button id="opsRefresh" data-msg="refresh">刷新列表</button>
+<button id="reloadRoutes" data-msg="reloadRoutes">校验并重载配置</button></div>
+<p class="error" id="opsError" role="alert"></p>
+<div class="opsBar"><h3 data-msg="siteList">网站列表</h3><small id="scanProgress" role="status"></small><button id="scanSites" class="primary" data-msg="scanSites">全站巡检</button></div>
+<div id="opsSites"></div>
+<small id="backupNotice" data-msg="backupNote">备份仅含所选静态版本的文件。请妥善保存。</small>
+<h3 data-msg="history">近期操作</h3>
+<div id="opsEvents"></div>
 </dialog>
 <dialog id="roomSheet" aria-labelledby="roomTitle">
 <div class="bar"><h2 id="roomTitle" data-msg="roomDetails">容量详情</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>

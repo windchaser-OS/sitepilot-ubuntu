@@ -575,3 +575,56 @@ code { display:block;background:var(--detail);border:1px solid var(--line);font:
   .fileList.assets>div { grid-template-columns:minmax(0,1fr) minmax(0,.75fr) minmax(0,.86fr) }
   .sizeLink { padding-block:3px }
 }
+
+/* Operations stay inside the signed-in panel. */
+#ops { width:min(780px,95vw) }
+#opsHealth { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 12px }
+#opsHealth>div { padding:11px 14px;border-radius:11px;background:var(--card);box-shadow:var(--shadow) }
+#opsHealth strong { display:block;margin-top:3px }
+#opsHealth strong::before { content:'';display:inline-block;height:8px;width:8px;background:currentColor;border-radius:50%;margin-inline-end:7px;vertical-align:1px }
+.passed { color:var(--good) }
+.issue { color:var(--caution) }
+#ops .opsBar,.opsTools { display:flex;align-items:center;gap:8px;flex-wrap:wrap }
+#ops .opsBar { margin-block:12px }
+#opsError+.opsBar { margin-top:22px }
+#opsRevision,#ops .opsBar h3 { margin-inline-end:auto }
+#opsRefresh,#reloadRoutes,.opsTools button { color:var(--accent) }
+#scanProgress,.siteResult,.event { font-variant-numeric:tabular-nums }
+#opsSites,#opsEvents { overflow:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:min(32vh,340px);margin:8px 0 }
+#opsSites>small,#opsEvents>small { padding:14px }
+.opsSite { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);align-items:center;padding:12px 13px;column-gap:10px }
+.opsSite+.opsSite,.event+.event { border-top:1px solid var(--line) }
+.opsName bdi { font-size:13px;font-weight:600 }
+.opsTools { gap:5px;justify-content:flex-end }
+.opsTools button { font-size:12px;padding:5px 7px;background:var(--detail);box-shadow:none }
+.opsTools button.backup { background:var(--blue-tint) }
+.opsChecks { grid-column:1/-1 }
+.opsChecks:not(:empty) { margin-top:7px }
+.event { display:grid;grid-template-columns:1.14fr .99fr 1.32fr minmax(0,.85fr);gap:12px;padding:10px 13px;align-items:center;font-size:12px }
+.event span:first-child { color:var(--muted) }
+.event span:last-child { text-align:end }
+#opsEvents { max-height:186px }
+#backupNotice { margin:9px 0 20px }
+@media(max-width:735px) {
+  #ops { padding:16px }
+  #opsHealth { gap:6px }
+  #opsHealth>div { padding:9px }
+  #opsHealth strong { font-size:12px }
+  .opsSite { grid-template-columns:minmax(0,1fr);gap:8px }
+  .opsTools { justify-content:flex-start }
+  .opsTools button { padding-block:8px }
+  .event { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5px 12px }
+  .event span:nth-child(2) { text-align:end }
+  #opsRevision { width:100% }
+  #tools .resources button,#tools .account button,#tools .language { padding-inline:5px }
+}
+@media(max-width:400px) {
+  #tools .resources button,#tools .account button,#tools .language { padding-inline:4px }
+  #tools .brand { font-size:13px }
+  #opsHealth>div { padding:7px }
+  #opsHealth strong::before { height:6px;width:6px;margin-inline-end:4px }
+}
+@media(max-width:360px) {
+  #tools .resources button,#tools .account button,#tools .language { padding-inline:3px }
+  #tools .resources .icon,#tools .account .icon { width:16px;height:16px }
+}

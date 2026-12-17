@@ -1,9 +1,12 @@
 """Browser smoke test for the installed package in a disposable Ubuntu VM."""
 import io
 import os
+import sys
 import zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+from size_panel import check_sizes
+from ops_panel import try_update
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes":
     raise SystemExit("Use only with a disposable VM forwarded to 127.0.0.1:19180")
@@ -25,6 +28,10 @@ with sync_playwright() as pw:
     loc("#login button").click()
     expect(loc("#edge")).to_have_text("网站入口已连接")
     expect(loc("#empty")).to_be_visible()
+    if len(sys.argv)==2:
+        assert sys.argv[1] in ("amd64","arm64")
+        check_sizes(page,sys.argv[1])
+        try_update(page,sys.argv[1])
     for domain, filename, data in [
         ("home.test", "home.html", b"<h1>Home A</h1>"),
         ("http://blog.test/", "blog.zip", archive.getvalue()),
