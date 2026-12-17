@@ -14,7 +14,7 @@ func TestCheckMatchesContent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, body := range []string{"site A", "site B", "site", "site A!"} {
-		if got := compareIndex(p, strings.NewReader(body)); got.Match != (body == "site A") {
+		if got := compareIndex(p, strings.NewReader(body), defaultLocale); got.Match != (body == "site A") {
 			t.Fatal(body, got)
 		}
 	}

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"strconv"
 	"time"
@@ -47,4 +46,4 @@ func (m *Manager) applications(ctx context.Context) []int {
 	return found
 }
 
-var errNoApp = errors.New("此端口没有响应 HTTP 请求，未修改配置。请启动应用，再点击重新识别。")
+var errNoApp = problem("backendGone")

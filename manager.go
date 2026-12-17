@@ -40,7 +40,7 @@ func reload(file string) error {
 		cmd := exec.CommandContext(ctx, edge, append(args, "--adapter", "caddyfile", "--config", file)...)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			log.Printf("Caddy %s: %v %s", args[0], err, out)
-			return errors.New("网站入口未能加载配置，请检查 80/443 端口和 sitepilot-edge 日志")
+			return problem("reloadFailed")
 		}
 	}
 	return nil
@@ -100,17 +100,17 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 		return State{}, err
 	}
 	if st.Revision != c.Revision {
-		return State{}, errors.New("数据已更新，请刷新后重试")
+		return State{}, problem("stale")
 	}
 	i := slices.IndexFunc(st.Sites, func(s Site) bool { return s.ID == c.ID })
 	if c.Action == "create" {
 		if c.ID != "" {
-			return State{}, errors.New("新站点不应包含 ID")
+			return State{}, problem("unexpectedID")
 		}
 		st.Sites = append(st.Sites, Site{ID: newID(), Enabled: true})
 		i = len(st.Sites) - 1
 	} else if i < 0 {
-		return State{}, errors.New("站点不存在")
+		return State{}, problem("missingSite")
 	}
 	s := &st.Sites[i]
 	s.Updated = time.Now().UTC().Format(time.RFC3339)
@@ -119,7 +119,7 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 	switch c.Action {
 	case "create", "edit":
 		if c.Action == "edit" && (c.Port == 0) != (s.Port == 0) {
-			return State{}, errors.New("请另建站点以切换类型")
+			return State{}, problem("typeConflict")
 		}
 		s.Domains = strings.Fields(strings.ToLower(strings.NewReplacer(",", " ", "，", " ").Replace(c.Domains)))
 		s.HTTP = c.HTTP
@@ -127,10 +127,10 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 		s.Port = c.Port
 		if s.Port != 0 {
 			if !slices.Contains(m.ports, s.Port) {
-				return State{}, errors.New("该端口未在 /etc/sitepilot/ports 中授权")
+				return State{}, problem("deniedPort")
 			}
 			if u.Name != "" {
-				return State{}, errors.New("反向代理不能上传文件")
+				return State{}, problem("noProxyFile")
 			}
 			if c.AutoProxy && !appResponds(context.Background(), s.Port) {
 				return State{}, errNoApp
@@ -143,22 +143,22 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 			s.Current = newID()
 			staged = filepath.Join(root, s.Current)
 		} else if s.Current == "" {
-			return State{}, errors.New("请先选择网页文件")
+			return State{}, problem("chooseFile")
 		}
 	case "toggle":
 		s.Enabled = !s.Enabled
 	case "rollback":
 		if s.Previous == "" {
-			return State{}, errors.New("暂无可回退版本")
+			return State{}, problem("noPrevious")
 		}
 		s.Current, s.Previous = s.Previous, s.Current
 	case "delete":
 		if c.Domains != s.Domains[0] {
-			return State{}, errors.New("请输入正确的主域名确认移除")
+			return State{}, problem("wrongConfirm")
 		}
 		st.Sites = slices.Delete(st.Sites, i, i+1)
 	default:
-		return State{}, errors.New("未知操作")
+		return State{}, problem("unknownAction")
 	}
 	st.Revision++
 	if err = st.validate(); err != nil {

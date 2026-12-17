@@ -85,14 +85,21 @@ func edgeReady() bool {
 }
 
 func handler(m *Manager, token string) http.Handler {
+	labels := browserCatalog()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		lang := locale(r.Header.Get(languageHeader))
 		host, _, err := net.SplitHostPort(r.Host)
 		if err != nil || (host != "127.0.0.1" && host != "localhost") {
-			http.Error(w, "请使用 127.0.0.1 访问", 403)
+			http.Error(w, lang.text("hostBlocked"), 403)
+			return
+		}
+		if r.URL.Path == "/translations.js" {
+			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+			w.Write(labels)
 			return
 		}
 		if r.URL.Path != "/api" {
@@ -108,11 +115,11 @@ func handler(m *Manager, token string) http.Handler {
 			return
 		}
 		if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+r.Host {
-			http.Error(w, "来源无效", 403)
+			http.Error(w, lang.text("originBlocked"), 403)
 			return
 		}
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+token)) != 1 {
-			http.Error(w, "令牌无效，请运行 sudo sitepilot token 查看", 401)
+			http.Error(w, lang.text("unauthorized"), 401)
 			return
 		}
 		var st State
@@ -125,9 +132,9 @@ func handler(m *Manager, token string) http.Handler {
 			}
 			st, err = m.read()
 			if name := r.URL.Query().Get("verify"); name != "" && err == nil {
-				result, ok := m.verify(r.Context(), st, name)
+				result, ok := m.verify(r.Context(), st, name, lang)
 				if !ok {
-					http.Error(w, "只能验证已启用的网站，请刷新列表", 400)
+					http.Error(w, lang.text("verifyEnabled"), 400)
 					return
 				}
 				w.Header().Set("Content-Type", "application/json")
@@ -146,7 +153,7 @@ func handler(m *Manager, token string) http.Handler {
 			return
 		}
 		if err != nil {
-			http.Error(w, err.Error(), 400)
+			http.Error(w, lang.describe(err), 400)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -163,10 +170,10 @@ func parse(w http.ResponseWriter, r *http.Request) (Change, Upload, error) {
 	var u Upload
 	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+(128<<10))
 	if err := r.ParseMultipartForm(2 << 20); err != nil {
-		return c, u, errors.New("表单无效或超过 32 MiB 上传限制")
+		return c, u, problem("badForm")
 	}
 	if err := json.Unmarshal([]byte(r.PostForm.Get("change")), &c); err != nil {
-		return c, u, errors.New("参数无效")
+		return c, u, problem("badInput")
 	}
 	f, h, err := r.FormFile("file")
 	if errors.Is(err, http.ErrMissingFile) {

@@ -3,9 +3,9 @@ package main
 import (
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -50,31 +50,31 @@ func domainOK(d string) bool {
 func (st State) validate() error {
 	seen := map[string]bool{}
 	if len(st.Sites) > 200 {
-		return errors.New("最多管理 200 个站点")
+		return problem("limitSites")
 	}
 	for _, s := range st.Sites {
 		if !ident.MatchString(s.ID) || seen[s.ID] {
-			return errors.New("站点标识无效")
+			return problem("badID")
 		}
 		seen[s.ID] = true
 		if len(s.Domains) == 0 || len(s.Domains) > 20 {
-			return errors.New("每个网站需要 1 到 20 个域名")
+			return problem("limitDomains")
 		}
 		for _, d := range s.Domains {
 			if !domainOK(d) {
-				return fmt.Errorf("域名格式错误 %q，请填写完整域名，不含协议和路径", d)
+				return problem("badDomain", strconv.Quote(d))
 			}
 			if seen[d] {
-				return fmt.Errorf("%s 已绑定，请勿重复添加", d)
+				return problem("duplicate", d)
 			}
 			seen[d] = true
 		}
 		if s.Port == 0 {
 			if !ident.MatchString(s.Current) || (s.Previous != "" && !ident.MatchString(s.Previous)) {
-				return errors.New("静态版本无效")
+				return problem("badVersion")
 			}
 		} else if s.Port < 1024 || s.Port > 65535 || s.Port == panelPort || s.Port == 2019 || s.Current != "" || s.Previous != "" || s.SPA {
-			return errors.New("代理端口或站点类型无效")
+			return problem("badProxy")
 		}
 	}
 	return nil
@@ -125,7 +125,7 @@ func decode(data []byte) (State, error) {
 	value, ok := strings.CutPrefix(line, "# sitepilot ")
 	raw, err := base64.RawStdEncoding.DecodeString(value)
 	if !ok || err != nil || json.Unmarshal(raw, &st) != nil {
-		return st, errors.New("配置文件损坏，请从备份恢复")
+		return st, problem("badConfig")
 	}
 	return st, st.validate()
 }
