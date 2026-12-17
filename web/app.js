@@ -32,6 +32,7 @@ async function request(change, file) {
   const error = dialog === $('editor') ? $('editError') :
     dialog === $('confirm') ? $('confirmError') : $('auth').hidden ? null : $('loginError');
   if (error) error.textContent = '';
+  if (change) notify('正在检查并应用配置，请稍候…');
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
     let body;
@@ -60,10 +61,13 @@ async function request(change, file) {
       dialog.close();
       $('query').value = '';
       tab = 'all';
-      notify(change.Action === 'delete' ? '已移除路由，原文件保留在服务器上' : '网站配置已生效');
+      $('notice').hidden = true;
+      if (change.Action === 'create') checkSite(state.Sites.at(-1));
+      else notify(change.Action === 'delete' ? '已移除路由，原文件保留在服务器上' : '网站配置已保存');
     }
     render();
   } catch (e) {
+    $('notice').hidden = true;
     const text = e instanceof TypeError ? '连接失败，请检查 SSH 隧道和服务状态' : e.message;
     if (error) error.textContent = text;
     else notify(text);
@@ -71,6 +75,17 @@ async function request(change, file) {
     busy = false;
     document.querySelectorAll('button').forEach(b => b.disabled = false);
   }
+}
+function checkSite(site) {
+  const name = site.Domains[0];
+  $('nextStep').textContent = site.HTTP ? '配置已保存。在 Ubuntu 终端执行下面的命令，直接检查本机分流。' :
+    '配置已保存。解析生效、证书签发后，在外网终端执行下面的命令。';
+  $('checkCmd').textContent = site.HTTP ? 'curl -H "Host: ' + name + '" http://127.0.0.1/' :
+    'curl -i https://' + name + '/';
+  $('expected').textContent = name === 'hello.test' && site.HTTP ? '示例应返回 SitePilot OK。浏览器直接打开 .test 域名需要另行设置 hosts。' :
+    site.Port ? '检查后端返回内容。出现 502 时请先确认本机服务可用。' :
+    '应显示刚上传的网页源码。若访问失败，请在使用指南中查看排查方法。';
+  $('check').showModal();
 }
 function render() {
   const sites = state.Sites;
@@ -109,6 +124,7 @@ function render() {
       actions.append(b);
     };
     action('编辑',() => edit(s));
+    if (s.Enabled) action('验证',() => checkSite(s));
     action(s.Enabled ? '停用' : '启用',() => confirmSite(s,'toggle'));
     if (s.Previous) action('回退',() => confirmSite(s,'rollback'));
     action('移除',() => confirmSite(s,'delete'),'danger');
@@ -116,6 +132,7 @@ function render() {
     $('rows').append(row);
   }
   $('empty').hidden = sites.length > 0;
+  $('noMatch').hidden = !sites.length || filtered.length > 0;
   $('summary').textContent = '显示 ' + filtered.length + ' / ' + sites.length + ' 个网站　·　配置版本 ' + state.Revision;
 }
 function edit(s) {
@@ -129,13 +146,14 @@ function edit(s) {
   if (s?.Port) $('port').value = s.Port;
   $('proto').value = s?.HTTP ? 'http' : 'https';
   $('spa').checked = !!s?.SPA;
-  $('uploadLabel').textContent = s ? '重新发布（留空保留原文件）' : '网页文件';
+  $('uploadLabel').textContent = s ? '3 · 重新发布（留空保留原文件）' : '3 · 网页文件';
   $('editError').textContent = '';
   $('version').textContent = s ? '上次更新　' + new Date(s.Updated).toLocaleString() : '';
   fields();
   $('editor').showModal();
 }
 function fields() {
+  $('protocolHint').textContent = $('proto').value === 'http' ? 'HTTP 不加密。若服务器对外开放 80 端口，其他人也可能访问此站。' : '请先完成公网域名解析，并确保 TCP 80 和 443 可达。';
   const proxy = $('kind').value === 'proxy';
   $('staticFields').hidden = proxy;
   $('proxyFields').hidden = !proxy;
@@ -185,6 +203,16 @@ $('refresh').onclick = () => request();
 $('help').onclick = () => $('guide').showModal();
 $('query').oninput = render;
 $('kind').onchange = fields;
+$('proto').onchange = fields;
+$('demo').onclick = () => {
+  edit();
+  $('names').value = 'hello.test';
+  $('proto').value = 'http';
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(['<!doctype html><meta charset="utf-8"><h1>SitePilot OK</h1><p>你的第一个网站已发布。</p>'], 'index.html', {type:'text/html'}));
+  $('upload').files = transfer.files;
+  fields();
+};
 $('first').onclick = $('add').onclick = () => edit();
 $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {tab = b.dataset.tab;render();});
 document.querySelectorAll('.close').forEach(b => b.onclick = () => b.closest('dialog').close());

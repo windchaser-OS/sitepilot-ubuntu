@@ -71,6 +71,10 @@ small{display:block;margin-top:5px}
 #summary,#version{font-size:13px;margin:17px 0}
 #empty{text-align:center;padding:56px 20px}
 #empty button{margin-top:12px}
+#noMatch{text-align:center;padding:30px;color:var(--muted)}
+.buttons button{padding-inline:7px}
+.buttons{flex-wrap:wrap}
+@media(min-width:851px){.row{grid-template-columns:minmax(0,2fr) 1fr .72fr .9fr 224px}}
 dialog{width:min(92vw,500px);max-height:90dvh;padding:26px 30px;color:inherit;box-shadow:0 35px 100px #02132132}
 dialog::backdrop{background:#0e263975;backdrop-filter:blur(3px)}
 .bar .close{font-size:24px;line-height:1;color:var(--muted)}

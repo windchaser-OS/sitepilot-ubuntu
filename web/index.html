@@ -18,6 +18,7 @@
 <h1>登录站点管理器</h1>
 <p>在 Ubuntu 终端运行以下命令，获取本机的管理令牌。</p>
 <code>sudo sitepilot token</code>
+<small>输入 sudo 密码时终端不会显示字符。复制命令输出的整行令牌，只在此页面使用。</small>
 <form id="login">
 <label>管理令牌<input id="key" type="password" required autocomplete="current-password" placeholder="粘贴 48 位令牌" maxlength="48"></label>
 <p class="error" role="alert" id="loginError"></p>
@@ -37,30 +38,38 @@
 <div class="search"><input id="query" type="search" placeholder="搜索域名或端口" aria-label="搜索域名或端口"><button id="refresh" title="刷新列表">刷新</button></div></div>
 <div class="row headings"><span>域名</span><span>服务</span><span>协议</span><span>状态</span><span>操作</span></div>
 <div id="rows"></div>
-<div id="empty" hidden><h2>还没有网站</h2><p>添加你的第一个域名，上传网页或连接本机应用。</p><button id="first">新建网站</button></div>
+<div id="empty" hidden><h2>发布第一个网站</h2><p>没有域名也可以先试用。示例会预填 hello.test 和一份网页，确认后才发布。</p><button id="demo">试用示例网站</button> <button id="first" class="primary">新建网站</button></div>
+<div id="noMatch" hidden>没有匹配的网站，请更换关键词或筛选条件。</div>
 </section>
 <p id="summary"></p>
 </section>
 </main>
 <dialog id="editor"><form id="editForm">
 <div class="bar"><h2 id="title"></h2><button type="button" class="close" aria-label="关闭">×</button></div>
-<label>绑定域名<input id="names" required placeholder="example.com, www.example.com" maxlength="5200"></label>
-<small>用逗号或空格分隔。请先把所有域名解析到本机 IP。</small>
-<label>网站类型<select id="kind"><option value="static">静态网站</option><option value="proxy">反向代理</option></select></label>
+<label>1 · 绑定域名<input id="names" required placeholder="example.com, www.example.com" maxlength="5200"></label>
+<small>不填 https:// 和路径。多个域名用逗号或空格分隔，它们将显示相同内容。示例域名无需解析。</small>
+<label>2 · 网站类型<select id="kind"><option value="static">静态网站</option><option value="proxy">反向代理</option></select></label>
 <div id="staticFields">
 <label id="uploadLabel">网页文件</label><input id="upload" type="file" accept=".html,.htm,.zip" aria-labelledby="uploadLabel">
 <small>上传单个 HTML 或根目录含 index.html 的 ZIP，最大 32 MiB。只包含可公开的文件。</small>
 <label class="check"><input type="checkbox" id="spa">启用单页应用路由回退</label>
+<small>普通 HTML 保持不选。Vue、React 等应用需要刷新子页面时返回首页，可勾选此项。</small>
 </div>
 <div id="proxyFields" hidden>
-<label>本机 HTTP 服务端口<select id="port"></select></label>
+<label>3 · 本机 HTTP 服务端口<select id="port"></select></label>
 <small>仅转发至 127.0.0.1。请确认该端口允许公开访问。在 /etc/sitepilot/ports 设置可选端口。</small>
 </div>
-<label>访问协议<select id="proto"><option value="https">HTTPS · 自动签发并续期证书</option><option value="http">仅 HTTP · 内网或测试</option></select></label>
+<label>4 · 访问协议<select id="proto"><option value="https">HTTPS · 自动签发并续期证书</option><option value="http">仅 HTTP · 内网或测试</option></select></label>
+<small id="protocolHint"></small>
 <div id="version"></div>
 <p class="error" id="editError" role="alert"></p>
 <div class="actions"><button type="button" class="close">取消</button><button class="primary" id="save">保存配置</button></div>
 </form></dialog>
+<dialog id="check">
+<div class="bar"><h2>验证网站访问</h2><button class="close" aria-label="关闭">×</button></div>
+<p id="nextStep"></p><code id="checkCmd"></code><p id="expected"></p>
+<div class="actions"><button class="primary close">返回列表</button></div>
+</dialog>
 <dialog id="confirm"><form id="confirmForm">
 <h2 id="confirmTitle"></h2><p id="details"></p>
 <label id="verifyLabel">输入主域名确认<input id="verify" autocomplete="off"></label>
@@ -68,10 +77,13 @@
 <div class="actions"><button type="button" class="close">取消</button><button id="proceed" class="primary">确定</button></div>
 </form></dialog>
 <dialog id="guide"><div class="bar"><h2>使用指南</h2><button class="close" aria-label="关闭">×</button></div>
-<h3>1. 解析域名</h3><p>给每个域名添加指向服务器公网 IPv4 的 A 记录。要使用自动 HTTPS，请确保 TCP 80、443 可达，且没有其他服务占用。</p>
+<h3>本机试用</h3><p>空列表中点击「试用示例网站」，保持预填设置，点击保存。在 Ubuntu 终端执行以下命令，出现 SitePilot OK 代表访问成功。此域名没有公网解析。</p>
+<code>curl -H "Host: hello.test" http://127.0.0.1/</code>
+<h3>1. 解析真实域名</h3><p>给每个域名添加指向服务器公网 IPv4 的 A 记录。根域通常填 @，子域填 www 或 api。要使用自动 HTTPS，请确保 TCP 80、443 可达，且没有其他服务占用。</p>
 <h3>2. 发布网站</h3><p>上传 HTML 或 ZIP。站点每次上传保留上一个文件版本。多个域名可共用同一网站。代理模式需要后端程序已在本机运行。</p>
 <h3>3. 验证访问</h3><p>点击域名打开网站。“已启用”表示路由已启用，证书签发、域名解析和后端可用性需要另外确认。查看入口日志请运行</p>
 <code>sudo journalctl -u sitepilot-edge -n 50</code>
+<h3>4. 更新和下线</h3><p>编辑时不选文件会保留原网页。上传新文件后可回退一次。停用可随时恢复。移除会解除所有绑定，保留磁盘文件，不会自动删除 DNS 记录。</p>
 <p>远程管理请使用 SSH 端口转发，勿将面板或管理令牌公开。</p>
 </dialog>
 <div id="notice" role="status" hidden></div>
