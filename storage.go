@@ -133,8 +133,10 @@ func (m *Manager) storage(ctx context.Context, st State) capacityReport {
 }
 
 type pageSize struct {
-	Path  string
-	Bytes int64
+	Path       string
+	Bytes      int64
+	LocalBytes int64
+	Partial    bool
 }
 type pageList struct {
 	Current string
@@ -164,5 +166,9 @@ func (m *Manager) pages(ctx context.Context, st State, id string) (pageList, err
 	slices.SortFunc(result.Pages, func(a, b pageSize) int {
 		return cmp.Or(cmp.Compare(b.Bytes, a.Bytes), cmp.Compare(a.Path, b.Path))
 	})
+	if err := localAssets(ctx, dir, files, result.Pages); err != nil {
+		return pageList{}, problem("missingIndex")
+	}
+	slices.SortStableFunc(result.Pages, func(a, b pageSize) int { return cmp.Compare(b.LocalBytes, a.LocalBytes) })
 	return result, nil
 }

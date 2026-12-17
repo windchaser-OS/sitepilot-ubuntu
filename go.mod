@@ -1,3 +1,5 @@
 module github.com/windchaser-OS/sitepilot-ubuntu
 
-go 1.22.0
+go 1.26.0
+
+require golang.org/x/net v0.65.0

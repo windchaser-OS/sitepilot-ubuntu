@@ -59,6 +59,7 @@ def build(arch):
                    env=dict(os.environ, GOOS="linux", GOARCH=arch, CGO_ENABLED="0"))
     with tarfile.open(path) as upstream:
         data = {
+            "usr/share/doc/sitepilot/x-net-LICENSE": ((ROOT / "packaging" / "x-net-LICENSE").read_bytes(), 0o644),
             "usr/bin/sitepilot": (binary.read_bytes(), 0o755),
             "usr/lib/sitepilot/caddy": (upstream.extractfile("caddy").read(), 0o755),
             "usr/share/doc/sitepilot/copyright": (upstream.extractfile("LICENSE").read(), 0o644),
