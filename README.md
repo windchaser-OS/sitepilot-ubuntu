@@ -121,7 +121,7 @@ api.example.com {
 
 ### 1. 在 Ubuntu 检查架构和端口
 
-推荐 Ubuntu Server 24.04 LTS，有 sudo 权限，使用 systemd。分别执行以下命令。
+推荐 Ubuntu Server 24.04 LTS，有 sudo 权限，使用 systemd。amd64 与 arm64 两个安装包均已在各自架构的 Ubuntu 24.04.5 临时虚拟机完成 APT 安装、CLI、反向代理和浏览器测试。容量数据取自 amd64。分别执行以下命令。
 
 ~~~bash
 dpkg --print-architecture
@@ -256,6 +256,12 @@ curl -i https://example.com/
 
 检查解析地址、HTTP 跳转与 HTTPS 实际响应。若使用 CDN，查询到的 IP 可能是边缘节点。初次排查可单独验证源站。浏览器显示证书错误时不要跳过警告。面板中的“已启用”仅表示路由写入生效。
 
+### 5. 手机上查看
+
+在有本地 SSH 端口转发能力的客户端建立相同的隧道，在同一台设备的浏览器使用本地 URL。电脑上的 127.0.0.1 只对那台电脑有效。小屏导航中的终端图标提供 SSH 用法，柱状图图标打开配置估算，地球图标切换语言。
+
+![手机宽度下的站点管理](docs/mobile.png)
+
 ## 数字菜单和命令速查
 
 在 Ubuntu 上执行 `sudo sitepilot` 或 `sudo sitepilot menu`。输入数字后按回车，带路径的上传操作读取**服务器上的文件**。想直接选自己电脑的文件，使用网页上传即可。
@@ -292,9 +298,11 @@ curl -H 'Host: b.test' http://127.0.0.1/
 
 两次请求都连到 127.0.0.1，预期分别出现 A 和 B。更新、代理发布、启停和回退时，核对域名后输入 `y` 执行。移除需完整输入主域名。代理命令省略端口时会先探测，多个目标会提示你选择。CLI 保留已有站点的别名与路由设置。首次添加多个别名、编辑协议和单页应用回退选项可在网页里操作。
 
+![SSH 和终端命令提示](docs/commands.png)
+
 ### 十种语言
 
-浏览器记住本机选择。CLI 的第 14 项将服务器默认语言保存在 `/etc/sitepilot/language`。临时覆盖优先级为 `--lang`、`SITEPILOT_LANG`、已保存偏好，默认中文。命令名、`y` 和 `RESET` 不随语言改变。阿拉伯语界面从右向左排列，命令、域名和端口保持从左向右。内置的语言包覆盖面板、验证提示及 CLI；APT、操作系统和外部软件的输出使用各自语言设置。
+浏览器记住本机选择。CLI 的第 14 项将服务器默认语言保存在 `/etc/sitepilot/language`。临时覆盖优先级为 `--lang`、`SITEPILOT_LANG`、已保存偏好，默认中文。命令名、`y` 和 `RESET` 不随语言改变。阿拉伯语界面从右向左排列，命令、域名和端口保持从左向右。内置的语言包覆盖面板、验证提示及 CLI。APT、操作系统和外部软件的输出使用各自语言设置。
 
 | 代码 | 界面语言 | 代码 | 界面语言 |
 |---|---|---|---|
@@ -387,6 +395,7 @@ python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m
 python tests/offline.py
+python tests/distribution.py
 ~~~
 
 | 代码 | 负责范围 |

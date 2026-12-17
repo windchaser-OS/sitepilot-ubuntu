@@ -59,6 +59,9 @@ sudo env SITEPILOT_DISPOSABLE=yes python3 tests/capacity.py sizes >sizes.jsonl
 
 ## 其他验证
 
+Ubuntu Server 24.04.5 的 amd64 和 arm64 两个架构均测试了安装、自检、终端菜单、令牌轮换、网页发布、反向代理、TLS 和经 SSH 隧道的浏览器操作。旧版升级与真实浏览器令牌失效另在 amd64 测试。arm64 安装包的 SHA-256 为 `78114036464ddf629b3fb9894a7769cbc79891763c3f129ea77197d51989dba6`。
+
+
 - `go test -count=1 ./...` 与 `go vet ./...` 覆盖路由生成、文件限制、并发修改、失败恢复、CLI 和语言资源。
 - `tests/browser.py` 用临时状态检查十种语言、登录、上传、应用数为零或多个的选择流程、编辑、回退、停用、删除、响应式布局和估算器。
 - `tests/cli_ubuntu.py` 在首次安装后通过伪终端测试首次提示、菜单语言、令牌重置、旧令牌被拒绝、网站入口进程不变以及站点日常操作。
@@ -66,3 +69,6 @@ sudo env SITEPILOT_DISPOSABLE=yes python3 tests/capacity.py sizes >sizes.jsonl
 - `tests/live.py` 使用真实浏览器连接本地 SSH 转发的 `127.0.0.1:19180`，发布 HTML、ZIP 和反向代理，核对页面返回的实际验证结果。
 - `tests/upgrade.py` 验证 1.1.1 升级后原配置、令牌、主域名与别名响应一致。
 - `tests/offline.py` 检查离线预览、分组估算、语言切换和刷新还原，并监听是否有 HTTP 网络请求。
+
+- `tests/rotate_live.py` 仅针对本地虚拟机的 SSH 转发端口和测试密钥。使用单独的浏览器会话确认旧令牌返回 401、自动注销，以及新令牌登录后原有站点仍在。
+- `tests/distribution.py` 核对本地压缩包字节、SHA-256、原始记录、说明链接、手册目录、内嵌截图与小屏布局。
