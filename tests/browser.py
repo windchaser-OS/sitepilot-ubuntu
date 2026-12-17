@@ -1,0 +1,57 @@
+"""Run via SITEPILOT_BROWSER=1 go test -run TestBrowser -timeout 2m."""
+import os
+import sys
+from playwright.sync_api import sync_playwright, expect
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH") or None)
+    page = browser.new_page(viewport={"width": 1240, "height": 820})
+    page.set_default_timeout(4000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(sys.argv[1])
+    loc = page.locator
+    loc("#key").fill("wrong")
+    loc("#login button").click()
+    expect(loc("#loginError")).to_contain_text("令牌无效")
+    loc("#key").fill(os.environ["SITEPILOT_TEST_TOKEN"])
+    loc("#login button").click()
+    expect(loc("#empty")).to_be_visible()
+    loc("#first").click()
+    loc("#names").fill("studio.example.com, www.example.com")
+    loc("#upload").set_input_files({"name": "index.html", "mimeType": "text/html", "buffer": b"v1"})
+    loc("#save").click()
+    expect(loc("#domains")).to_have_text("2")
+    loc("#add").click()
+    loc("#names").fill("api.example.org")
+    loc("#kind").select_option("proxy")
+    loc("#save").click()
+    expect(loc("#proxies")).to_have_text("1")
+    loc("#query").fill("studio")
+    expect(loc(".names")).to_have_count(1)
+    page.get_by_text("编辑", exact=True).click()
+    loc("#upload").set_input_files({"name": "index.html", "mimeType": "text/html", "buffer": b"v2"})
+    loc("#save").click()
+    page.get_by_text("回退", exact=True).click()
+    loc("#proceed").click()
+    expect(loc("#confirm")).not_to_be_visible()
+    loc(".buttons").first.get_by_text("停用").click()
+    loc("#proceed").click()
+    expect(loc("#active")).to_have_text("1")
+    loc("[data-tab=static]").click()
+    expect(loc(".names")).to_have_count(1)
+    loc("[data-tab=all]").click()
+    page.reload()
+    expect(loc("#total")).to_have_text("2")
+    for width in [1240, 768, 375]:
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.screenshot(path=f"dist/test-{width}.png", full_page=True)
+    loc(".buttons").first.get_by_text("移除").click()
+    loc("#verify").fill("api.example.org")
+    loc("#proceed").click()
+    expect(loc("#total")).to_have_text("1")
+    loc("#logout").click()
+    expect(loc("#auth")).to_be_visible()
+    assert not errors, errors
+    browser.close()
