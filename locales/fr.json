@@ -242,5 +242,22 @@
   "serviceUp": "Service actif",
   "authCheck": "Authentification locale requise",
   "allPassed": "4 vérifications réussies",
-  "doctorScope": "Services locaux uniquement. Vérifiez DNS, certificats et applications séparément."
+  "doctorScope": "Services locaux uniquement. Vérifiez DNS, certificats et applications séparément.",
+  "capacity": "Capacité",
+  "sizingIntro": "Groupez les sites sans compter les alias. Incluez images, polices et scripts servis par l’origine pour chaque vue. Saisissez 0 pour le stockage statique d’un proxy.",
+  "nSites": "Sites",
+  "siteMiB": "Par site décompressé",
+  "pageMiB": "Par page vue",
+  "dailyPV": "Vues par site et par jour",
+  "peakPV": "Pic du groupe/s",
+  "newGroup": "Ajouter un groupe",
+  "resetExample": "Exemple initial",
+  "extraRAM": "Mémoire applis et bases",
+  "extraDisk": "Système, sauvegardes et autres",
+  "serverBase": "Base pour trafic faible",
+  "monthlyTransfer": "Sortie sur 30 jours",
+  "peakRate": "Débit de pointe + 30 %",
+  "diskPlan": "Disque estimé",
+  "diskDetail": "Deux versions occupent {0} Gio. Le disque inclut une mise à jour du plus grand site, 64 Mio temporaires, le système et les autres fichiers, plus 30 %.",
+  "sizingNote": "Pics supposés simultanés. CPU pour le routage à faible trafic uniquement. Testez les applications séparément. RAM supplémentaire incluse. Aucun changement appliqué."
 }

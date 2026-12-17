@@ -242,5 +242,22 @@
   "serviceUp": "Dienst aktiv",
   "authCheck": "Lokales Panel erfordert Anmeldung",
   "allPassed": "Alle 4 Prüfungen bestanden",
-  "doctorScope": "Nur lokale Dienste. DNS, Zertifikate und Apps separat prüfen."
+  "doctorScope": "Nur lokale Dienste. DNS, Zertifikate und Apps separat prüfen.",
+  "capacity": "Kapazität",
+  "sizingIntro": "Websites gruppieren, Aliase nicht mitzählen. Pro Aufruf alle vom Server geladenen Bilder, Schriften und Skripte einrechnen. Bei Proxys 0 für statische Dateien angeben.",
+  "nSites": "Websites",
+  "siteMiB": "Entpackt je Website",
+  "pageMiB": "Je Seitenaufruf",
+  "dailyPV": "Aufrufe je Site und Tag",
+  "peakPV": "Spitze je Gruppe/s",
+  "newGroup": "Gruppe hinzufügen",
+  "resetExample": "Beispiel laden",
+  "extraRAM": "RAM für Apps und Datenbanken",
+  "extraDisk": "System, Backups und Sonstiges",
+  "serverBase": "Bei wenig Verkehr",
+  "monthlyTransfer": "Ausgehend in 30 Tagen",
+  "peakRate": "Spitze + 30 %",
+  "diskPlan": "Speicherbedarf",
+  "diskDetail": "Zwei Versionen brauchen {0} GiB. Hinzu kommen ein Update der größten Site, 64 MiB temporär, System und sonstige Dateien sowie 30 % Reserve.",
+  "sizingNote": "Spitzen treten gleichzeitig auf. CPU nur für Routing mit wenig Verkehr. Apps separat testen. Zusätzlicher RAM ist enthalten. Keine Änderungen am Server."
 }

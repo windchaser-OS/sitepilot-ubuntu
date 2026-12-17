@@ -242,5 +242,22 @@
   "serviceUp": "服务运行中",
   "authCheck": "本机面板可达且要求登录",
   "allPassed": "4 项通过",
-  "doctorScope": "仅自检本机服务。域名、证书和应用请另行验证。"
+  "doctorScope": "仅自检本机服务。域名、证书和应用请另行验证。",
+  "capacity": "配置估算",
+  "sizingIntro": "按网站分组，别名不重复计数。单页填一次浏览从源站实际下载的全部资源，含图片、字体和脚本。代理站点的静态文件大小可填 0。",
+  "nSites": "独立网站数",
+  "siteMiB": "每站单版解压后",
+  "pageMiB": "单页传输量",
+  "dailyPV": "每站每天浏览量",
+  "peakPV": "本组峰值浏览/秒",
+  "newGroup": "添加一组",
+  "resetExample": "还原示例",
+  "extraRAM": "后端和数据库合计内存",
+  "extraDisk": "系统、备份和其他文件",
+  "serverBase": "低流量起步配置",
+  "monthlyTransfer": "30 天出站流量",
+  "peakRate": "峰值带宽含 30% 余量",
+  "diskPlan": "磁盘预算",
+  "diskDetail": "静态站两版共 {0} GiB。磁盘另计最大站点一次更新、64 MiB 临时文件、系统及其他文件，并留 30% 余量。",
+  "sizingNote": "各组峰值按同时发生计算。CPU 仅估算低流量网站入口，后端另测。内存加上所填后端用量。此估算不修改服务器。"
 }

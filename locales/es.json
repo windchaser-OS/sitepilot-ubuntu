@@ -242,5 +242,22 @@
   "serviceUp": "Servicio activo",
   "authCheck": "Panel local protegido",
   "allPassed": "4 comprobaciones correctas",
-  "doctorScope": "Solo servicios locales. Verifica DNS, certificados y apps aparte."
+  "doctorScope": "Solo servicios locales. Verifica DNS, certificados y apps aparte.",
+  "capacity": "Capacidad",
+  "sizingIntro": "Agrupa sitios sin contar los alias. Incluye en cada vista imágenes, fuentes y scripts del servidor de origen. Usa 0 para archivos estáticos de un proxy.",
+  "nSites": "Sitios",
+  "siteMiB": "Por sitio sin comprimir",
+  "pageMiB": "Por vista",
+  "dailyPV": "Vistas al día por sitio",
+  "peakPV": "Pico del grupo/s",
+  "newGroup": "Añadir grupo",
+  "resetExample": "Restaurar ejemplo",
+  "extraRAM": "RAM de apps y bases de datos",
+  "extraDisk": "Sistema, copias y otros",
+  "serverBase": "Base para tráfico bajo",
+  "monthlyTransfer": "Salida en 30 días",
+  "peakRate": "Pico + 30%",
+  "diskPlan": "Disco estimado",
+  "diskDetail": "Dos versiones suman {0} GiB. El disco incluye una actualización del sitio mayor, 64 MiB temporales, sistema y otros archivos, más 30%.",
+  "sizingNote": "Se suman los picos simultáneos. La CPU estima solo el enrutamiento ligero. Mide las apps aparte. La RAM incluye el extra indicado. No se aplican cambios."
 }

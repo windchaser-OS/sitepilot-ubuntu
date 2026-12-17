@@ -462,3 +462,37 @@ code { display:block;background:var(--detail);border:1px solid var(--line);font:
   :root:not(:lang(zh)) .filter { flex-wrap:wrap;gap:8px }
   :root:not(:lang(zh)) .search { width:100% }
 }
+
+/* Capacity planner */
+#budget { width:min(840px,95vw) }
+#budget p { font-size:13px;margin:12px 0 }
+#budget :is(label,input) { margin:0 }
+#budget label { color:var(--muted);font-size:12px }
+#budget input { margin-top:6px;color:var(--text);direction:ltr;padding:0 8px }
+#budget input:invalid { border-color:var(--danger) }
+.budgetActions { display:flex;gap:9px;justify-content:flex-start;margin-block:12px 20px;flex-wrap:wrap }
+.budgetActions button:first-child { color:var(--accent) }
+.budgetGroup,.budgetExtras,.budgetOutput { display:grid;gap:11px;align-items:end }
+.budgetGroup { grid-template-columns:.72fr 1.1fr 1fr 1fr 1fr 25px;padding:12px 0;border-top:1px solid var(--line) }
+.budgetGroup button { padding:0;font-size:20px;margin-bottom:4px }
+.budgetExtras { grid-template-columns:1fr 1fr }
+.budgetOutput { margin-top:18px;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--blue-tint);padding:17px;border-radius:13px }
+.budgetOutput strong { color:var(--accent);display:block;direction:ltr;font-size:16px;margin-top:4px;font-variant-numeric:tabular-nums }
+.budgetOutput small { font-size:12px }
+#budgetError:empty { display:none }
+@media(max-width:770px) {
+  #budget { padding:16px }
+  .budgetGroup,.budgetOutput { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .budgetGroup button { width:32px;justify-self:end }
+  .budgetOutput strong { font-size:14px }
+  #budget input { font-size:16px }
+}
+@media(max-width:410px) {
+  #tools .brand .appIcon { width:24px }
+  #tools .brand { gap:5px;font-size:14px }
+  #tools .resources button,#tools .account button,#tools .language { padding-inline:4px }
+  #tools .resources .icon,#tools .account .icon { width:17px }
+}
+@media(max-width:350px) {
+  #tools .brand .appIcon { display:none }
+}

@@ -242,5 +242,22 @@
   "serviceUp": "Serviço ativo",
   "authCheck": "Painel local exige autenticação",
   "allPassed": "4 verificações concluídas",
-  "doctorScope": "Apenas serviços locais. Confira DNS, certificados e apps à parte."
+  "doctorScope": "Apenas serviços locais. Confira DNS, certificados e apps à parte.",
+  "capacity": "Capacidade",
+  "sizingIntro": "Agrupe sites sem contar aliases. Inclua imagens, fontes e scripts da origem por visualização. Para proxies, use 0 no tamanho estático.",
+  "nSites": "Sites",
+  "siteMiB": "Site descompactado",
+  "pageMiB": "Por visualização",
+  "dailyPV": "Visitas/dia por site",
+  "peakPV": "Pico do grupo/s",
+  "newGroup": "Adicionar grupo",
+  "resetExample": "Restaurar exemplo",
+  "extraRAM": "RAM de apps e bancos",
+  "extraDisk": "Sistema, backups e outros",
+  "serverBase": "Base para baixo tráfego",
+  "monthlyTransfer": "Saída em 30 dias",
+  "peakRate": "Pico + 30%",
+  "diskPlan": "Disco estimado",
+  "diskDetail": "Duas versões somam {0} GiB. Disco inclui uma atualização do maior site, 64 MiB temporários, sistema e outros arquivos, mais 30%.",
+  "sizingNote": "Picos simultâneos. CPU apenas para roteamento de baixo tráfego. Teste apps separadamente. RAM adicional incluída. Nada será aplicado."
 }

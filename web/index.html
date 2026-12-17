@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/style.css">
 <script defer src="/translations.js"></script>
 <script defer src="/language.js"></script>
+<script defer src="/capacity.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
@@ -59,6 +60,7 @@
 <h3 data-msg="tools">工具</h3>
 <div class="resources">
 <button id="terminal" aria-label="SSH 与命令行" title="SSH 与命令行" data-aria-label="commands" data-title="commands"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span data-msg="commands">SSH 与命令行</span></button>
+<button id="calculator" aria-label="配置估算" title="配置估算" data-title="capacity" data-aria-label="capacity"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 16v-3m5 3V7m5 9v-6"/></svg><span data-msg="capacity">配置估算</span></button>
 <button id="help" aria-label="使用指南" title="使用指南" data-aria-label="guide" data-title="guide"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span data-msg="guide">使用指南</span></button>
 </div>
 <div class="account">
@@ -150,6 +152,34 @@
 <p data-msg="sshHelp">将 USER、SERVER 和 22 换成 SSH 用户、地址和端口。执行命令后请核对服务器指纹并保持终端打开。</p>
 <code>ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:19180:127.0.0.1:9180 -p 22 USER@SERVER</code>
 <p data-msg="sshOpen">打开 http://127.0.0.1:19180/ 登录。按 Ctrl+C 关闭隧道。管理端口 9180 只需监听本机。</p>
+</dialog>
+<dialog id="budget" aria-labelledby="budgetTitle">
+<div class="bar"><h2 id="budgetTitle" data-msg="capacity">配置估算</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>
+<p data-msg="sizingIntro">按网站分组，别名不重复计数。单页填一次浏览从源站实际下载的全部资源，含图片、字体和脚本。代理站点的静态文件大小可填 0。</p>
+<div id="groups"></div>
+<div class="budgetActions">
+<button id="addGroup" data-msg="newGroup">添加一组</button>
+<button id="resetGroups" data-msg="resetExample">还原示例</button>
+</div>
+<div class="budgetExtras">
+<label><span data-msg="extraRAM">后端和数据库合计内存</span> (GiB)
+<input id="appRAM" type="number" min="0" max="1000000" step="any" value="0" required></label>
+<label><span data-msg="extraDisk">系统、备份和其他文件</span> (GiB)
+<input id="otherDisk" type="number" min="0" max="1000000" step="any" value="20" required></label>
+</div>
+<div role="status" aria-live="polite">
+<p id="budgetError" class="error"></p>
+<section id="figures">
+<div class="budgetOutput">
+<div><small data-msg="serverBase">低流量起步配置</small><strong id="compute"></strong></div>
+<div><small data-msg="diskPlan">磁盘预算</small><strong id="disk"></strong></div>
+<div><small data-msg="monthlyTransfer">30 天出站流量</small><strong id="monthly"></strong></div>
+<div><small data-msg="peakRate">峰值带宽含 30% 余量</small><strong id="bandwidth"></strong></div>
+</div>
+<p id="diskDetail"></p>
+</section>
+</div>
+<small data-msg="sizingNote">各组峰值按同时发生计算。CPU 仅估算低流量网站入口，后端另测。内存加上所填后端用量。此估算不修改服务器。</small>
 </dialog>
 <dialog id="guide"><div class="bar"><h2 data-msg="guide">使用指南</h2><button class="close" aria-label="关闭" data-aria-label="close">×</button></div>
 <h3 data-msg="quick">快速发布</h3><p data-msg="helpPublish">HTML 或 ZIP 选择「上传网页」。后端已在 Ubuntu 运行时选择「连接应用」，系统会查找允许公开的本机 HTTP 服务。只有一个会自动选中，多个时请选择正确的端口。确认应用可以公开后点击「配置代理」。</p>

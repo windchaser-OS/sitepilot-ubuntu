@@ -242,5 +242,22 @@
   "serviceUp": "Service running",
   "authCheck": "Local panel requires authentication",
   "allPassed": "All 4 checks passed",
-  "doctorScope": "Local services only. Check DNS, certificates and apps separately."
+  "doctorScope": "Local services only. Check DNS, certificates and apps separately.",
+  "capacity": "Server sizing",
+  "sizingIntro": "Group sites by size. Count aliases once. Use all origin bytes per page view, including images, fonts and scripts. Enter 0 for static storage on proxy sites.",
+  "nSites": "Sites",
+  "siteMiB": "Unpacked per site",
+  "pageMiB": "Per page view",
+  "dailyPV": "Daily views per site",
+  "peakPV": "Group peak views/s",
+  "newGroup": "Add group",
+  "resetExample": "Reset example",
+  "extraRAM": "Apps and database RAM",
+  "extraDisk": "OS, backups and other files",
+  "serverBase": "Low-traffic baseline",
+  "monthlyTransfer": "30-day egress",
+  "peakRate": "Peak rate + 30%",
+  "diskPlan": "Disk budget",
+  "diskDetail": "Two static versions total {0} GiB. Disk includes one update of the largest site, 64 MiB scratch, system and other files, plus 30%.",
+  "sizingNote": "Group peaks are simultaneous. CPU covers low-traffic routing only. Test apps separately. RAM includes your extra input. No changes are applied."
 }
