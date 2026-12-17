@@ -111,7 +111,11 @@ dialog::backdrop{background:#0e263975;backdrop-filter:blur(3px)}
 .quickFields label{min-width:0;margin:14px 0 0}
 .quickFields b{display:inline-grid;place-items:center;background:#e0f5ee;color:#086651;border-radius:50%;width:21px;height:21px;margin-right:4px;font-size:12px}
 .quickFields input,#deploy{height:48px}
-.quickFields input[type=file]{padding:7px 10px}
+#fileBox{position:relative;display:flex;align-items:center;gap:12px;height:48px;padding:7px 10px;border:1px dashed #92afa9;border-radius:8px;background:#f6faf9;font-weight:400;margin-top:6px}
+#fileBox:focus-within{outline:3px solid #49c9ac65}
+#fileBox>span:first-child{flex:none;padding:4px 9px;border-radius:5px;background:#d8f1e9;color:#075d4e}
+#filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#546979}
+#fileBox input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;padding:0}
 .quickNotes small{overflow-wrap:anywhere}
 .quickNotes{align-items:start}
 #quickStatus:not(:empty),#quickError:not(:empty){margin-top:12px;font-size:14px}

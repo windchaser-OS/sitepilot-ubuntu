@@ -33,7 +33,8 @@
 <label for="address"><b>1</b> 网站地址
 <input id="address" required maxlength="320" autocomplete="off" spellcheck="false" placeholder="example.com 或 https://example.com/" aria-describedby="addressHint"></label>
 <label for="pageFile"><b>2</b> 网页文件
-<input type="file" id="pageFile" required accept=".html,.htm,.zip" aria-describedby="fileHint"></label>
+<span id="fileBox"><span>选择文件</span><span id="filename">或将文件拖放至此</span>
+<input type="file" id="pageFile" required accept=".html,.htm,.zip" aria-label="选择网页文件" aria-describedby="fileHint"></span></label>
 <button class="primary" id="deploy">一键发布</button>
 </div>
 <div class="quickNotes"><small id="addressHint">默认使用 HTTPS。请先把域名的 A 记录指向服务器公网 IPv4。</small>

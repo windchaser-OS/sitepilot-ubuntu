@@ -17,6 +17,7 @@ function notify(text) {
 }
 function logout() {
   $('quick').reset();
+  quickHint();
   $('quickError').textContent = $('quickStatus').textContent = '';
   token = '';
   sessionStorage.removeItem('sitepilot');
@@ -258,6 +259,7 @@ function addressInfo() {
   return {name,http,site};
 }
 function quickHint() {
+  $('filename').textContent = $('pageFile').files[0]?.name || '或将文件拖放至此';
   $('quickError').textContent = '';
   const hint = $('addressHint');
   hint.textContent = '默认使用 HTTPS。请先把域名的 A 记录指向服务器公网 IPv4。';
@@ -271,6 +273,7 @@ function quickHint() {
   } catch (err) { hint.textContent = err.message; }
 }
 $('address').oninput = quickHint;
+$('pageFile').onchange = quickHint;
 $('quick').onsubmit = e => {
   e.preventDefault();
   try {
