@@ -1,0 +1,29 @@
+[Unit]
+Description=SitePilot local site manager
+After=sitepilot-edge.service
+Wants=sitepilot-edge.service
+
+[Service]
+User=sitepilot
+Group=sitepilot
+LoadCredential=token:/etc/sitepilot/token
+ExecStart=/usr/bin/sitepilot serve
+Restart=on-failure
+UMask=0027
+Environment=HOME=/var/lib/sitepilot
+Environment=XDG_DATA_HOME=/var/lib/sitepilot/data
+Environment=XDG_CONFIG_HOME=/var/lib/sitepilot/config
+ProtectSystem=strict
+ReadWritePaths=/var/lib/sitepilot
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

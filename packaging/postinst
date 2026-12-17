@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+[ "$1" = configure ] || exit 0
+if ! getent passwd sitepilot >/dev/null; then
+    adduser --quiet --system --group --home /var/lib/sitepilot --no-create-home --shell /usr/sbin/nologin sitepilot
+fi
+if [ "$(id -u sitepilot)" = 0 ] || [ "$(id -gn sitepilot)" != sitepilot ] || [ "$(getent passwd sitepilot | cut -d: -f7)" != /usr/sbin/nologin ]; then
+    echo "Conflicting account: sitepilot" >&2
+    exit 1
+fi
+umask 077
+if [ ! -s /etc/sitepilot/token ]; then
+    /usr/bin/sitepilot keygen > /etc/sitepilot/token
+fi
+chmod 600 /etc/sitepilot/token
+install -d -m 0750 -o sitepilot -g sitepilot /var/lib/sitepilot /var/lib/sitepilot/www /var/lib/sitepilot/data /var/lib/sitepilot/config
+runuser -u sitepilot -- /usr/bin/sitepilot init
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    if [ -z "${2:-}" ]; then
+        systemctl enable sitepilot-edge.service sitepilot.service
+        deb-systemd-invoke start sitepilot-edge.service sitepilot.service
+    else
+        deb-systemd-invoke restart sitepilot-edge.service sitepilot.service
+    fi
+fi
+echo "SitePilot: http://127.0.0.1:9180/  |  sudo sitepilot token"
