@@ -1,46 +1,97 @@
-"""Build an offline HTML guide and the x64 Windows starter archive after build.py."""
+"""Build the offline guide, preview, sizing page and optional local server bundle."""
 import base64
-import pathlib
+import hashlib
+from pathlib import Path
+import re
 import zipfile
+
 import markdown
 from markdown.extensions.toc import slugify_unicode
+from build import VERSION
+import offline
 
-root = pathlib.Path(__file__).resolve().parent
+root = Path(__file__).resolve().parent
 dist = root / "dist"
-doc = markdown.Markdown(extensions=["fenced_code", "tables", "toc"], extension_configs={
+repository = "https://github.com/windchaser-OS/sitepilot-ubuntu"
+offline.build()
+doc = markdown.Markdown(extensions=["fenced_code", "tables", "toc", "sane_lists"], extension_configs={
     "toc": {"toc_depth": "2-2", "slugify": slugify_unicode}
 })
-content = doc.convert((root / "README.md").read_text(encoding="utf8"))
+source = (root / "README.md").read_text(encoding="utf-8")
+measurements = (root / "docs" / "benchmarks.md").read_text(encoding="utf-8")
+# Include the benchmark report in the local document, even when disconnected.
+source = source.replace("](docs/benchmarks.md)", "](#measurements)")
+source += "\n\n<div id=\"measurements\"></div>\n\n"
+source += re.sub(r"^#", "##", measurements, flags=re.M).replace("](../README.md)", "](#top)")
+source = source.replace("](measurements/", "](docs/measurements/").replace("](../tests/", "](tests/")
+content = doc.convert(source)
 for path in (root / "docs").glob("*.png"):
-    img = base64.b64encode(path.read_bytes()).decode()
-    content = content.replace(f'src="docs/{path.name}"', f'src="data:image/png;base64,{img}"')
-content = content.replace('href="examples/README.md"', 'href="https://github.com/windchaser-OS/sitepilot-ubuntu/tree/main/examples"')
-html = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+    if f'src="docs/{path.name}"' not in content:
+        continue
+    image = base64.b64encode(path.read_bytes()).decode()
+    content = content.replace(f'src="docs/{path.name}"', f'src="data:image/png;base64,{image}"')
+
+
+def repo_link(match):
+    value = match.group(1)
+    if value.startswith(("https://", "http://", "#")):
+        return match.group(0)
+    path = root / value
+    if not path.exists():
+        raise ValueError(f"Missing reference: {path}")
+    kind = "tree" if path.is_dir() else "blob"
+    return f'href="{repository}/{kind}/main/{value}"'
+
+
+content = re.sub(r'href="([^"]+)"', repo_link, content)
+content = content.replace("<table>", '<div class="scroll"><table>').replace("</table>", "</table></div>")
+html = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SitePilot · 安装与使用手册</title>
+<meta name="referrer" content="no-referrer">
+<title>SitePilot · Ubuntu Server 安装与使用手册</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;background:#f4f7fa;color:#1c3544}
-header{background:#112835;color:white;padding:17px 6vw;font-weight:650;font-size:21px}
-header span{color:#85dfc8;font-size:14px;margin-left:20px}
-main{max-width:1190px;margin:30px auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;padding:0 20px;align-items:start}
-nav,article{border:1px solid #dbe7eb;border-radius:15px;background:white;padding:20px}
-nav{position:sticky;top:15px}ul,ol{padding-left:23px}nav ul{padding:0;list-style:none;margin:0}
-nav li{margin:12px 0;font-size:14px}article{padding:26px 5%;overflow-wrap:anywhere}
-a{color:#026a5a;text-decoration-thickness:1px;text-underline-offset:4px}
-nav a{text-decoration:none}nav a:hover{text-decoration:underline}
-h1,h2,h3{line-height:1.5}h1{margin-top:0;font-size:28px}h2{border-top:1px solid #dce7ee;padding-top:30px;margin-top:36px;color:#056d5c}
-h3{margin-top:27px}li{margin:8px 0}pre{padding:14px 17px;background:#112835;border-radius:8px;color:#d9fff5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-img{max-width:100%;display:block;margin:20px auto;border:1px solid #e1e7ea;border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #dae3ea;text-align:left;padding:9px}th{background:#edf7f4}
-@media(max-width:840px){main{display:block;padding:0 10px}nav{position:static;margin-bottom:20px}article{padding:18px}}
-@media print{main{display:block}nav,header{display:none}article{border:none}pre{background:white;color:black}img{max-height:450px}}
-</style><header>SitePilot<span>安装与使用手册　1.1.1</span></header>
-<main><nav><strong>目录</strong>""" + doc.toc + "</nav><article>" + content + "</article></main></html>"
+*{box-sizing:border-box}html{scroll-padding-top:20px}
+body{margin:0;font:16px/1.82 -apple-system,"BlinkMacSystemFont","PingFang SC","Microsoft YaHei",sans-serif;background:#f2f4f9;color:#20212a}
+header{background:linear-gradient(107deg,#172f66,#234fa8 55%,#633fa3);color:#fff;padding:24px 5vw;font-weight:650;font-size:22px}
+header span{font-size:15px;font-weight:400;margin-left:14px;color:#e2efff}
+main{max-width:1330px;margin:27px auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:21px;padding:0 18px;align-items:start}
+nav,article{background:white;border:1px solid #1c355415;border-radius:17px;box-shadow:0 2px 8px #16376606}
+nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:17px}
+ul,ol{padding-left:25px}nav ul{padding:0;list-style:none;margin:5px 0 0}
+nav li{margin:6px 0;font-size:13px}article{padding:27px 4%;overflow-wrap:anywhere}
+a{color:#0066cc;text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{display:block;text-decoration:none;line-height:1.5;padding:7px 9px;border-radius:8px}
+nav a:hover{background:#e7f0ff}
+h1,h2,h3{line-height:1.48}h1{margin-top:0;font-size:28px}
+h2{border-top:1px solid #e3e6ee;padding-top:23px;margin-top:38px;font-size:23px;letter-spacing:-.3px}
+h3{margin-top:26px;font-size:18px}li{margin:8px 0}
+pre{padding:15px 17px;background:#172039;border-radius:12px;color:#e4efff;white-space:pre;overflow:auto;font-size:14px;line-height:1.65}
+code{font-family:Consolas,"SFMono-Regular",monospace}
+:not(pre)>code{font-size:.92em;background:#eef2f9;padding:2px 4px;border-radius:4px}
+img{max-width:100%;display:block;margin:19px auto;border:1px solid #151b4019;border-radius:12px}
+.scroll{width:100%;overflow:auto}
+table{min-width:560px;width:100%;border-collapse:collapse;font-size:14px;line-height:1.55}
+th,td{border:1px solid #dce2eb;text-align:start;padding:10px}th{background:#edf3ff}td:first-child{min-width:95px}
+@media(max-width:920px){main{display:block;padding:0 10px}nav{position:static;margin-bottom:19px;max-height:none}article{padding:18px}h1{font-size:23px}h2{font-size:21px}}
+@media(max-width:500px){header span{display:block;margin:5px 0 0}article{font-size:15px}}
+@media print{main{display:block;padding:0}nav,header{display:none}article{border:none;padding:0}pre{background:white;color:black;white-space:pre-wrap}img{max-height:450px}h2,h3{break-after:avoid}table{font-size:11px;min-width:0}th,td{padding:4px}td:first-child{min-width:0}tr{break-inside:avoid}}
+</style>
+</head><body id="top"><header>SitePilot<span>Ubuntu Server · 安装与使用手册　""" + VERSION + """</span></header>
+<main><nav><strong>目录</strong>""" + doc.toc + "</nav><article>" + content + "</article></main></body></html>"
 guide = dist / "SitePilot-Guide.html"
-guide.write_text(html, encoding="utf8")
-with zipfile.ZipFile(dist / "SitePilot-1.1.1-WSL.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
-    for item in [root / "Install-WSL.cmd", root / "setup.sh", guide, dist / "SHA256SUMS", dist / "sitepilot_1.1.1_amd64.deb"]:
-        raw = item.read_bytes()
-        if item.suffix == ".cmd":
-            raw = raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-        z.writestr(item.name, raw)
+guide.write_text(html, encoding="utf-8")
+files = [dist / f"sitepilot_{VERSION}_{arch}.deb" for arch in ("amd64","arm64")]
+files += [guide, dist / "SitePilot-Preview.html", dist / "SitePilot-Capacity.html"]
+manifest = dist / "SHA256SUMS"
+with manifest.open("w", encoding="ascii", newline="\n") as stream:
+    for path in files:
+        print(hashlib.sha256(path.read_bytes()).hexdigest(), path.name, sep="  ", file=stream)
+bundle = dist / f"SitePilot-{VERSION}-Server.zip"
+with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED) as z:
+    for path in files+[manifest]:
+        z.write(path, path.name)
+print(guide)
+print(bundle)
