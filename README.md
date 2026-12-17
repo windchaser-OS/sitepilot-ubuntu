@@ -2,11 +2,11 @@
 
 **一台 Ubuntu 服务器，一个公网 IPv4，分别托管多个网站。** 在浏览器中输入域名，上传 HTML / ZIP 或选择本机应用，SitePilot 会生成、校验并加载 Caddy 配置。管理面板只监听本机，远程用 SSH 隧道访问。也可以全程使用数字菜单。
 
-**1.3.0 试用版** · [直接体验离线面板](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SitePilot-Preview.html) · [下载配置估算器](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SitePilot-Capacity.html) · [安装包和离线手册](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.3.0) · [逐步提交记录](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+**1.4.0 试用版** · [直接体验离线面板](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [下载配置估算器](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [安装包和离线手册](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [逐步提交记录](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
 
 在 GitHub 文件页点 **Download raw file** 下载，HTML 文件下载后直接用浏览器打开。离线面板会读取你选的文件大小，服务器资源、站点和巡检结果使用示例数据。它不会上传网页或连接服务器，刷新后恢复示例。真实备份下载需要登录 Ubuntu 面板。正式程序没有 Windows 启动器。
 
-**日常使用**　选文件时查看整站、各页大小和发布后余量。从网站列表点「更新网页」可只换首页或指定子页，保留其他文件。进入「运维中心」可以巡检、下载两版网页备份、回退、启停和校验重载。
+**日常使用**　选文件时查看整站、各页大小和发布后余量。从网站列表点「更新网页」可只换首页或指定子页，保留其他文件。在「运维中心」看 CPU、内存、磁盘和上下行速率，按站点查浏览量、流量和访问日志。还可以巡检、下载两版备份、回退、启停和校验重载。
 
 ## 先看需要多大的服务器
 
@@ -85,6 +85,7 @@ Ubuntu 读取网站存储目录所在文件系统的[可用块和文件节点](h
 | 反向代理 | 探测允许的本机端口，确认后写入代理规则 | 已运行的 HTTP 应用 |
 | 公网 HTTPS | Caddy 为符合条件的域名申请、续期证书并处理跳转 | 域名解析正确、入口可达 |
 | 运维 | 网页巡检、单页或整站更新、两版下载、回退、启停、校验重载和容量估算 | 管理令牌。重置令牌和系统级维护使用 SSH 与 sudo |
+| 监控与日志 | 每 3 秒采样，按网站合并别名，统计请求、浏览、错误、入站和出站正文流量 | 不用插统计脚本。查看带宽百分比时填写服务商提供的上下行上限 |
 | 远程管理 | 管理服务绑定 `127.0.0.1:9180`，网页和 CLI 共用本机 API | SSH 账号、允许本地端口转发的 SSH 服务 |
 
 单管理员工具，持有令牌的人可以管理全部站点。适合自己管理的站点。所有站点共用服务账户，未提供互不信任租户的隔离、域名注册、DNS 托管、数据库、应用进程托管、负载均衡集群或高可用。程序不会替你开云防火墙、修改域名服务商记录或迁移已有 Web 服务。
@@ -151,7 +152,7 @@ api.example.com {
 
 ## 安装 · 仅在决定部署时执行
 
-只想了解操作，下载 [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SitePilot-Preview.html) 后打开即可。下面的安装步骤会启用 systemd 服务，已有正式站点的机器请先做备份和端口规划。
+只想了解操作，下载 [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) 后打开即可。下面的安装步骤会启用 systemd 服务，已有正式站点的机器请先做备份和端口规划。
 
 ### 1. 在 Ubuntu 检查架构和端口
 
@@ -167,21 +168,21 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 ### 2. 下载并复制安装包
 
-打开 [packages/v1.3.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.3.0)，选择文件后点 **Download raw file**。私有仓库需要先登录有权限的 GitHub 账号。
+打开 [packages/v1.4.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0)，选择文件后点 **Download raw file**。私有仓库需要先登录有权限的 GitHub 账号。
 
 | 文件 | 用途 |
 |---|---|
-| [sitepilot_1.3.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/sitepilot_1.3.0_amd64.deb) | Intel 或 AMD x86-64 服务器 |
-| [sitepilot_1.3.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/sitepilot_1.3.0_arm64.deb) | 64 位 ARM 服务器 |
-| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SHA256SUMS) | 比对下载文件的 SHA-256 |
-| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SitePilot-Guide.html) | 带目录、命令和截图的离线手册 |
-| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SitePilot-Preview.html) | 纯浏览器模拟，不读取服务器令牌 |
-| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.3.0/SitePilot-Capacity.html) | 独立资源与带宽估算器 |
+| [sitepilot_1.4.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_amd64.deb) | Intel 或 AMD x86-64 服务器 |
+| [sitepilot_1.4.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_arm64.deb) | 64 位 ARM 服务器 |
+| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SHA256SUMS) | 比对下载文件的 SHA-256 |
+| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Guide.html) | 带目录、命令和截图的离线手册 |
+| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) | 纯浏览器模拟，不读取服务器令牌 |
+| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) | 独立资源与带宽估算器 |
 
 在**自己电脑的下载目录**打开 PowerShell 或终端，把示例里的 `USER`、`SERVER`、`22` 改为 SSH 用户、服务器地址和端口。ARM 机器将 `amd64` 换成 `arm64`。文件已在服务器时跳过复制。第一次连接请向服务器提供方核对 SSH 主机指纹。
 
 ~~~bash
-scp -P 22 sitepilot_1.3.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
+scp -P 22 sitepilot_1.4.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
 ssh -p 22 USER@SERVER
 ~~~
 
@@ -191,7 +192,7 @@ ssh -p 22 USER@SERVER
 
 ~~~bash
 cd /tmp
-pkg="sitepilot_1.3.0_$(dpkg --print-architecture).deb"
+pkg="sitepilot_1.4.0_$(dpkg --print-architecture).deb"
 grep -F "  $pkg" SHA256SUMS | sha256sum -c -
 ~~~
 
@@ -339,6 +340,55 @@ curl -i https://example.com/
 - **校验并重载配置**需要确认。它检查并重新加载已有路由，保留网站文件和运行中的服务器。用「停用」可暂停一个网站的所有域名，用「启用」恢复。停用后的站仍保留文件与名额。
 - **近期操作**保留最近 50 条站点变更或重载记录，含时间、动作、主域名、结果和配置版本，面板和 CLI 共用。被拒绝的登录、预览、下载和取消操作不属于变更记录。详细系统日志、升级、令牌重置和服务重启通过 SSH 操作。
 
+## 实时监控、访问统计和日志
+
+登录后打开 **运维中心**。三个页签上方都能看到服务器近一分钟的曲线。打开离线版时，这里的资源、流量和日志都是本地模拟数据。「演示服务器」标识会保留在暂停后的界面上。
+
+![Ubuntu 上实际传输 20 MiB 时的资源曲线、上下行占用率和四个网站的流量排行](docs/monitor-transfer.png)
+
+上图记录了一次真实的隔离测试。打开 `size4.test` 的 HTML 并加载资源文件后，该站增加 1 次浏览、2 次请求和 20 MiB 出站正文。其他三个站的计数保持不变。测试时上行参考值填 100 Mbps、下行填 200 Mbps。
+
+### 看整台服务器的负载
+
+| 指标 | 如何读取 | 怎么用 |
+|---|---|---|
+| CPU | 读取两次 `/proc/stat`，按所有核心合计时间的增量计算，扣除空闲和 I/O 等待 | 显示整机 0–100%。两核机器只跑满一个核，大致为 50% |
+| 内存 | `MemTotal − MemAvailable`，同时显示已用和总量 | Linux 可回收的缓存会反映在可用内存中。容量预估还考虑服务配额，读数可能不同 |
+| 站点所在磁盘 | 对 `/var/lib/sitepilot/www` 所在文件系统调用 `statfs`，已用为总块数减空闲块数 | 包含该分区上的系统、网站和其他文件。容量估算另用服务账户可写的剩余空间并扣除预留 |
+| 网络带宽 | 绿色实线 ↑ 发出，蓝色虚线 ↓ 接收。读取网卡累计字节，除以实际采样间隔 | 单位自动切换 B/s、KiB/s、MiB/s。包含整机 SSH 等流量。优先合计有设备关联的网卡，找不到时合计所有非回环接口 |
+
+1. 默认每 3 秒采样，保留最多 21 个点。启动后要有两个有效读数才能算 CPU 和网速，暂时缺数据时显示 `—`。上方时间为浏览器本地时间。图表使用本地 SVG 绘制，无外部分析脚本。
+2. 展开「带宽上限与占用率」。例如云服务器上行 100 Mbps、下行 200 Mbps，分别填 `100`、`200`。这些值只在当前浏览器页面会话内有效，刷新页面或退出后清空。留空可直接看速度。
+3. 占用率按 `字节/秒 × 8 ÷ (上限 Mbps × 1,000,000) × 100%` 计算。上行 10 MiB/s 约等于 83.89 Mbps，在 100 Mbps 的套餐下约占 83.9%。虚拟网卡速率不一定等于购买的公网带宽，多网卡、内网流量和突发速度可使结果超过 100%。
+4. 点击「暂停刷新」方便阅读，主动切换筛选仍会取数。切到后台或关闭运维中心会停止浏览器轮询，服务器仍持续记录。采样和轮询分别进行，请求结束后可能几秒才显示。连接失败时请看提示和上次更新时间。
+
+整机读数的来源可查 [Linux proc 文件系统](https://docs.kernel.org/filesystems/proc.html)和[网络接口统计](https://docs.kernel.org/networking/statistics.html)。
+
+### 找出哪个站访问多、占流量
+
+进入「访问统计」，切换本小时、今天或近 7 天，按浏览、请求、错误、入站或出站流量降序查看。时段按 **UTC** 的自然整点和日期划分，近 7 天为今天及前 6 天。面板显示实际统计起点。升级前没有采集的访问无法补回。别名跟主域名共用网站标识，换网页和回退都保留该站计数。移除的站点退出统计，重新创建会产生新标识。
+
+- **浏览**按返回 2xx 且内容类型为 HTML 或 XHTML 的 GET 计数，包含爬虫。不统计独立访客人数。单页应用内部切换、304、本地缓存和 CDN 缓存命中也可能不增加浏览数。
+- **请求**计入该站已经完成的页面、图片、CSS、接口、HEAD 和失败响应。一个页面和 5 张图片都从源站成功取回时，计 1 次浏览、6 次请求。**错误**计 4xx 与 5xx。未命中站点、路由处理前的自动 HTTPS 跳转以及内置本机巡检不计入站点访问。
+- **流量**使用 Caddy 读入的请求正文字节和发出的响应正文字节。请求头、响应头、TLS、重传、管理隧道、后端内部通信和其他应用流量不计入该站。用顶部网速判断服务器忙不忙，用网站出站排行定位消耗大的内容。云服务商账单以其计量规则为准。
+
+![通过 SSH 在 Ubuntu 实测的静态站与反向代理统计](docs/monitor-traffic.png)
+
+### 从异常访问定位问题
+
+![运维中心按网站、状态和请求路径查看真实记录](docs/monitor-logs.png)
+
+1. 在「网站运维」或「访问统计」中点站点旁边的「访问日志」，会自动选中该站。直接点顶部页签也可查看全部站点。
+2. 选择 `4xx` 并搜索 `/missing`，可看到找不到文件的记录。确认上传包是否缺文件、链接大小写是否一致。若为 `5xx`，先定位出错的域名、时间和路径。反向代理出现 `502` 时，核对后端进程、监听端口及允许公开的路径。
+3. 每行显示浏览器本地时间、HTTP 状态码、方法、原始请求路径、实际命中的域名、来源网段、耗时和双向正文大小。点「清除筛选」恢复本时段的全部站点。排查单个别名时可在搜索框填入该域名。
+4. 每站在最近 **100 条**可用记录内筛选，合并后最多显示 100 条。时段统计使用独立计数，访问量可远大于可见日志数。长路径在查看时截短。若请求本身包含用户信息或令牌，请避免把秘密放入路径中。
+
+### 记录从哪里来，保留多久
+
+网站入口使用 [Caddy 访问日志](https://caddyserver.com/docs/caddyfile/directives/log)和 [log_append](https://caddyserver.com/docs/caddyfile/directives/log_append) 记录站点标识及请求字段，使用 [log_skip](https://caddyserver.com/docs/caddyfile/directives/log_skip) 跳过带内置校验标记的本机探测。站点无需插入 JavaScript，反向代理站也适用。访问日志省略请求头、响应头和查询参数。直接连接来源的 IPv4 保留 /24 网段，IPv6 保留 /48。前面有 CDN 时看到的可能是节点网段。
+
+管理服务增量读取私有文件，约每 30 秒和正常停止时保存汇总及读取位置。原始日志按 8 MiB 或 24 小时轮转，最多留 3 个归档，归档另设 168 小时过期上限。高流量时会更早覆盖。重启会从仍在的日志重建最近记录并补算尚未计入的访问。停机过久、磁盘满、日志损坏或读取前已经轮转清除都可能造成缺口。出现「统计可能延迟或不完整」提示时检查磁盘与两个服务。请勿把短期统计用作完整审计或计费记录。
+
 ## 数字菜单和命令速查
 
 在 Ubuntu 上执行 `sudo sitepilot` 或 `sudo sitepilot menu`。输入数字后按回车，带路径的上传操作读取**服务器上的文件**。想直接选自己电脑的文件，使用网页上传即可。
@@ -363,7 +413,11 @@ curl -i https://example.com/
 | 16 | 只替换站内已有 HTML，保留其他文件 | `sudo sitepilot page blog.test docs/index.html /tmp/article.html` |
 | 17 | 导出两版中选定的一版，`previous` 可换成 `current` | `sudo sitepilot backup blog.test previous` |
 | 18 | 确认后校验并重新加载已保存的全部路由 | `sudo sitepilot reload` |
+| 19 | 服务器资源与今日各站流量 | `sudo sitepilot monitor`，可加 `hour`、`day` 或 `week` |
+| 20 | 查最近访问。输入主域名或别名，留空回车查全部 | `sudo sitepilot logs blog.test`，省略域名查全部 |
 | 0 | 离开菜单，不停网站 | `sitepilot --help` 查看命令帮助 |
+
+第 19 项打印一次快照。需要持续刷新时在 Ubuntu 运行 `sudo watch -n 3 sitepilot monitor day`，用 Ctrl+C 停止。第 20 项显示近 7 天内的最近记录，最多 100 条。命令行时间使用 UTC。
 
 **更新单页**时，第 16 项会先列出站内已有的 HTML，请按编号选择，再输入 Ubuntu 上新 HTML 的路径，核对后输入 `y`。同时列出主域名和别名时，两者一起生效。已启用站点会检查更新后的页面，稍后可用 `sudo sitepilot verify blog.test docs/index.html` 再次验证。整站发布命令 `publish` 仍会替换全站。
 
@@ -415,6 +469,8 @@ sitepilot --lang es tunnel
 | `/etc/sitepilot/ports` | 允许发布的本机 HTTP 端口 |
 | `/var/lib/sitepilot/Caddyfile` | 同时保存站点状态、版本号和生成的路由，禁止手改或只恢复其中一部分 |
 | `/var/lib/sitepilot/operations.json` | 最近 50 条操作记录，权限 0600。没有记录时文件可能尚未生成 |
+| `/var/lib/sitepilot/access/access.log` | Caddy 私有访问日志，文件权限 0600，目录权限 0700，位于所有网站目录之外 |
+| `/var/lib/sitepilot/traffic.json` | 近 7 个 UTC 日期的计数和日志读取位置，权限 0600。没有逐条访问路径 |
 | `/var/lib/sitepilot/www/` | 按网站标识和版本分目录存放的静态文件 |
 | `/var/lib/sitepilot/data/` | 证书、密钥和 Caddy 运行数据，备份时按敏感数据保护 |
 | `/usr/bin/sitepilot`、`/usr/lib/sitepilot/caddy` | 管理程序和随包提供的 Caddy 2.11.9 |
@@ -427,6 +483,8 @@ sitepilot --lang es tunnel
 sitepilot doctor
 sudo sitepilot list
 sudo sitepilot capacity
+sudo sitepilot monitor week
+sudo sitepilot logs
 sudo systemctl status sitepilot sitepilot-edge --no-pager
 sudo journalctl -u sitepilot -n 40 --no-pager
 sudo journalctl -u sitepilot-edge -n 60 --no-pager
@@ -441,6 +499,9 @@ df -i /var/lib/sitepilot
 | 浏览器连接失败或 403 | 确认隧道还在，使用 `http://127.0.0.1:19180/`。检查 SSH 服务允许转发、服务器运行 `sitepilot doctor` |
 | 登录出现 401 | 用菜单 11 核对令牌，确认无空格。怀疑泄露时菜单 12 重置，所有浏览器重新登录 |
 | 网站入口未连接 | 检查 80/443 是否冲突，查看 `sitepilot-edge` 日志。排除原因后再恢复服务 |
+| 访问量为 0 | 确认访客实际请求了当前服务器，在「访问统计」选择近 7 天核对「请求」。巡检不会产生访问量，API 或图片请求也不会计作浏览 |
+| 日志为空或延迟 | 清除筛选，等待两次刷新，确认入口正在运行并可写入 `/var/lib/sitepilot/access`，再检查磁盘、系统时间和两项服务的日志 |
+| 网速显示横线 | 至少需要两次有效采样。查看 `ip -s link` 是否有活动的非回环网卡。上行和下行百分比需要分别填写上限 |
 | 域名解析错误 | 对照域名服务商的 A/AAAA、TTL、本地缓存、CDN 设置与外网查询结果 |
 | 首页 404 或静态资源缺失 | 检查实际请求域名、ZIP 结构、大小写和前端构建路径。用 `curl -H` 只适合本机 HTTP 测试 |
 | 证书未就绪 | 确认公网 IP、端口转发、系统时间和 ACME 日志。不要不断重复申请 |
@@ -455,20 +516,21 @@ df -i /var/lib/sitepilot
 
 ### 备份、恢复和升级
 
-先暂停发布操作。在 Ubuntu 上创建仅 root 可访问的归档，确认校验和并将备份加密后另存到其他设备。
+先暂停发布操作。在 Ubuntu 上创建仅 root 可访问的归档，确认校验和并将备份加密后另存到其他设备。归档内含令牌、密钥和访问路径。在线备份期间可能仍有新的请求写入，如要完全一致，请在维护窗口停止两个服务再做快照，完成后恢复服务并检查。
 
 ~~~bash
 sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz etc/sitepilot var/lib/sitepilot'
 sudo ls -lh /root/sitepilot-*.tar.gz
 ~~~
 
-- **升级**。备份后，按前文校验新版本 deb，执行 `sudo apt install ./sitepilot_1.3.0_amd64.deb`（依架构调整）。升级会重启相关服务，建议安排维护窗口。随后用 `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify 域名` 和外网访问核对结果。常规 `apt upgrade` 不会从 GitHub 拉取此包或其中 Caddy 的更新。
+- **升级**。备份后，按前文校验新版本 deb，执行 `sudo apt install ./sitepilot_1.4.0_amd64.deb`（依架构调整）。升级会重启相关服务，建议安排维护窗口。随后用 `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify 域名` 和外网访问核对结果。常规 `apt upgrade` 不会从 GitHub 拉取此包或其中 Caddy 的更新。
+- **从 1.3.0 升级到 1.4.0**。安装时仅为与旧版自动生成结果完全匹配的路由文件添加日志配置，保留原网站、别名、版本、令牌和网页。手工改过的配置不会自动覆盖。升级后刷新浏览器，在「运维中心」确认配置一致，再用正常访客地址试访问，等待几秒查看日志。
 - **恢复**。优先在隔离的空白 Ubuntu 实例中安装兼容版本，停止面板与入口，列出备份目录确认内容，再将可信归档中的 `etc/sitepilot` 与 `var/lib/sitepilot` 一起恢复。核对令牌属主 root、权限 0600，站点目录由 sitepilot 账户拥有。按入口、面板顺序启动服务，逐站验证并重置旧令牌。恢复覆盖前应保留当前数据。
 - **卸载**。`sudo apt remove sitepilot` 会停掉托管站点并保留数据与令牌。`sudo apt purge sitepilot` 另移除令牌、CLI 语言与端口配置，仍保留 `/var/lib/sitepilot` 下的网站和证书。重装会读回保留的路由，请先核对哪些网站应该恢复。
 
 ## 开发与复测
 
-主分支保留源码和操作图，`packages/v1.3.0` 只放可分发文件。Go 管理服务使用标准库和 [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 解析本地 HTML 引用。网页、样式和语言资源嵌入可执行文件。构建需要 Go 1.26 及以上、Python 3 与网络，构建脚本按架构核对 Caddy 归档的 SHA-256。当前构建使用 Go 1.27.5。安装包内包含第三方组件的许可文件。
+主分支保留源码和操作图，`packages/v1.4.0` 只放可分发文件。Go 管理服务使用标准库和 [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 解析本地 HTML 引用。网页、样式和语言资源嵌入可执行文件。构建需要 Go 1.26 及以上、Python 3 与网络，构建脚本按架构核对 Caddy 归档的 SHA-256。当前构建使用 Go 1.27.5。安装包内包含第三方组件的许可文件。
 
 ~~~bash
 go test -count=1 ./...
@@ -495,11 +557,13 @@ python tests/distribution.py
 | [publish.go](publish.go)、[applications.go](applications.go)、[verify.go](verify.go) | 文件检查、应用识别、域名与首页验证 |
 | [storage.go](storage.go)、[resources.go](resources.go)、[capacity.go](capacity.go)、[host_linux.go](host_linux.go) | 版本字节数、本地资源分析、容量计算及 Linux 资源和配额读取 |
 | [page_update.go](page_update.go)、[operations.go](operations.go) | 仅替换指定页面、操作记录、配置比对与静态网站备份 |
+| [monitor.go](monitor.go)、[monitor_api.go](monitor_api.go)、[web/monitor.js](web/monitor.js) | 服务器采样、鉴权查询、曲线和日志筛选 |
+| [access_config.go](access_config.go)、[traffic.go](traffic.go)、[ledger.go](ledger.go)、[cli_monitor.go](cli_monitor.go) | Caddy 日志生成、按站统计、重启和轮转处理、终端访问 |
 | [cli.go](cli.go)、[cli_operations.go](cli_operations.go)、[credentials.go](credentials.go)、[cli_language.go](cli_language.go) | 命令、运维、数字菜单、令牌轮换和语言选择 |
 | [web](web)、[locales](locales) | 浏览器界面、估算器和十种语言 |
 | [packaging](packaging)、[build.py](build.py) | systemd 单元、安装脚本、双架构构建 |
 | [测试目录](tests)、[实测方法](docs/benchmarks.md) | Ubuntu 安装升级、浏览器、CLI、路由及容量试验 |
 
-**测试隔离**。`tests/ubuntu.py` 会操作站点和重启服务，`tests/cli_ubuntu.py` 和 `tests/rotate_live.py` 会更改令牌，`tests/upgrade.py` 会执行升级，`tests/capacity.py` 会创建大量网站。`tests/tunnel.py` 可启动真实发布和巡检测试。只在一次性空白测试机使用 `SITEPILOT_DISPOSABLE=yes` 执行。不要在生产服务器上运行。
+**测试隔离**。`tests/ubuntu.py` 会操作站点和重启服务，`tests/cli_ubuntu.py` 和 `tests/rotate_live.py` 会更改令牌，`tests/upgrade.py` 会执行升级，`tests/capacity.py` 会创建大量网站。`tests/monitor_guest.py`、`tests/rotation_guest.py` 会产生受控流量并重启管理服务。`tests/tunnel.py` 可启动真实发布和巡检测试。只在一次性空白测试机使用 `SITEPILOT_DISPOSABLE=yes` 执行。不要在生产服务器上运行。
 
 [手工配置对照](examples/README.md)只用于理解 Caddy 原理。已安装 SitePilot 的服务器不要再启动第二个监听相同端口的 Caddy。
