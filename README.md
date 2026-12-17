@@ -2,7 +2,11 @@
 
 一台 Ubuntu 服务器，一个公网 IP，管理多个网站。用浏览器添加域名、发布 HTML 或 ZIP、连接本机后端、停用网站、回退文件。每个站点可以绑定多个域名。
 
-[下载 v1.0.0 安装包](https://github.com/windchaser-OS/sitepilot-ubuntu/releases/tag/v1.0.0) · [查看 Git 提交](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+[下载 v1.1.0 安装包](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.1.0) · [查看 Git 提交](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+
+在上方下载页选择对应文件，再点击 GitHub 文件页右侧的 **Download raw file**。普通 x64 Windows 用户下载 SitePilot-1.1.0-WSL.zip。已有 Ubuntu 的用户下载对应的 deb。旧版用户可直接通过 APT 安装新版，现有配置会保留。
+
+![Ubuntu 实测面板](docs/dashboard.png)
 
 **先选一条安装路线。** 如果在这台 Windows 电脑上练习，从第一节开始。如果已经有 Ubuntu 服务器，直接看第二节。安装一次即可，两条路线不需要重复执行。面板为单管理员设计，所有持有管理令牌的人都能控制全部网站。
 
@@ -26,7 +30,7 @@ wsl --install --no-distribution
 
 ### 2. 启动图形界面前的安装向导
 
-打开项目目录，或解压 Releases 中的 SitePilot-1.0.0-WSL.zip，双击 **Install-WSL.cmd**。请不要在压缩包里面直接运行。向导检查 Ubuntu-24.04 是否已经存在，已存在时保留原系统。此向导针对 x64 Windows。
+打开项目目录，或解压安装包分支中的 SitePilot-1.1.0-WSL.zip，双击 **Install-WSL.cmd**。请不要在压缩包里面直接运行。向导检查 Ubuntu-24.04 是否已经存在，已存在时保留原系统。此向导针对 x64 Windows。
 
 1. 若下载文件夹已有 ubuntu-24.04.5-wsl-amd64.wsl，向导先校验 SHA-256，再调用 WSL 注册。没有镜像时通过 WSL 联网安装。
 2. 出现 Create a default Unix user account 或类似提示时，输入英文小写用户名，如 peter，按回车。可自行选择名字。
@@ -81,7 +85,7 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 在 Windows 的下载目录打开 PowerShell。下面以 amd64 为例。把 user 和 server.example.com 换成实际 SSH 用户名和服务器地址。首次连接请核对主机指纹。已有文件在 Ubuntu 上可跳过。
 
 ~~~powershell
-scp .\sitepilot_1.0.0_amd64.deb user@server.example.com:/tmp/
+scp .\sitepilot_1.1.0_amd64.deb user@server.example.com:/tmp/
 ssh user@server.example.com
 ~~~
 
@@ -92,12 +96,12 @@ SSH 使用自定义端口时，scp 增加 -P 端口号，ssh 增加 -p 端口号
 ~~~bash
 cd /tmp
 sudo apt update
-sudo apt install ./sitepilot_1.0.0_$(dpkg --print-architecture).deb
+sudo apt install ./sitepilot_1.1.0_$(dpkg --print-architecture).deb
 sitepilot doctor
 sudo sitepilot token
 ~~~
 
-保留文件名前的 ./。这里使用本地 deb 文件，APT 负责系统依赖。没有添加第三方软件源。已有依赖齐全时可跳过 apt update 离线安装。发布页附带 SHA256SUMS，将它与下载的包放同一目录，可执行 sha256sum --ignore-missing -c SHA256SUMS，比对输出中对应文件为 OK。
+保留文件名前的 ./。这里使用本地 deb 文件，APT 负责系统依赖。没有添加第三方软件源。依赖齐全时可跳过 apt update 离线安装。发布页附带 SHA256SUMS，将它与下载的包放同一目录，可执行 sha256sum --ignore-missing -c SHA256SUMS，比对输出中对应文件为 OK。
 
 自检预期看到 systemd、网站入口、面板进程、未登录请求拦截共四项通过。最后一条显示管理令牌。
 
@@ -119,13 +123,39 @@ ssh -N -L 127.0.0.1:9180:127.0.0.1:9180 user@server.example.com
 
 ![登录界面](docs/login.png)
 
-### 2. 第一个网站
+### 2. 直接上传网页
+
+1. 首页选择 **上传网页**。输入域名或根网址，例如 example.com 或 https://example.com/。这里绑定整个网站，不支持将单个路径、查询参数、IP 或自定义端口当作域名。
+2. 拖入或选择一个 HTML 文件，程序将它作为首页。多个文件请压缩成 ZIP。可以直接压缩整个 dist 文件夹，确保只有这个一级文件夹，且里面有 index.html。大小不超过 32 MiB。
+3. 点击 **一键发布**。如果是已有静态站，按钮显示“更新网页”。确认前检查所有受影响的域名。更新会替换整套网页，保持原有别名和路由设置，并保留上一版。
+4. 程序生成、校验和加载 Caddy 配置，通过本机入口按域名请求首页并比对内容。绿色通过代表本机返回的首页一致。解析结果来自服务器的 DNS 解析器，仍需在外网确认访问。若正在签发证书，稍后点“重新检测”。
+5. 使用裸域名时，新建站默认 HTTPS，.test 测试域名默认 HTTP。显式的 http:// 会发布为不加密 HTTP。编辑已有站点时，裸域名沿用原协议。若要切换协议或绑定别名，使用“编辑”或“高级建站”。
+
+![快速上传](docs/quick.png)
+
+![本机首页验证](docs/verified.png)
+
+### 3. 自动配置反向代理
+
+已有后端服务时，在首页选择 **连接应用**。静态文件上传后直接由 Caddy 托管，不需要单独启动后端。
+
+1. 在同一台 Ubuntu 上启动自己的 HTTP 应用。以端口 3001 为例，运行 curl -i http://127.0.0.1:3001/ 确认能收到响应。容器应用需把端口映射到宿主机的 127.0.0.1。
+2. 输入要绑定的域名。面板只向本机允许的端口发送 HEAD / 请求。默认检查 3000、3001、8000、8080，应用没有启动时请启动后点击“重新识别”。一个候选自动选中，多个候选需选择目标。应用返回 404 或 405 也说明端口有 HTTP 响应，不代表业务健康。
+3. 点击 **配置代理**。检查目标端口及受影响的域名，确认可以对外发布后点击“确认配置代理”。不要公开数据库或没有访问控制的管理后台。发布后该域名的所有路径和查询参数都会转发到所选应用。
+4. 程序会再次检查本机应用，生成反向代理规则，校验并热加载配置。若要切换端口，在“连接应用”中填入同一个代理域名，选择新的目标后点击“更新代理”。同一端口以后若换成私人应用，请先停用原网站。
+5. 发布后会自动检查代理入口。若出现 404 或 405，访问后端实际提供的路径。若出现 502，检查后端进程与端口。自动代理不部署、启动或维护你的应用进程。
+
+![自动识别应用](docs/proxy.png)
+
+![反向代理验证](docs/proxy-check.png)
+
+### 4. 没有域名时使用示例
 
 空列表点击“试用示例网站”。会填入 hello.test、静态网站、index.html 和仅 HTTP。保持默认，点击“保存配置”。即使没有域名也能完成该步骤。示例只含公开内容，HTTP 不加密。若 80 端口对外可达，其他人也可以用对应 Host 请求它。
 
 ![示例站点四步表单](docs/editor.png)
 
-### 3. 确认访问成功
+### 5. 确认访问成功
 
 保存后会弹出验证命令。回到 **Ubuntu 终端** 执行。若已在 PowerShell，先执行 wsl -d Ubuntu-24.04 进入 Ubuntu。
 
@@ -135,9 +165,9 @@ curl -H "Host: hello.test" http://127.0.0.1/
 
 看到 SitePilot OK 即代表网站入口已按域名找到正确内容。hello.test 是测试域名，直接点击域名通常不会解析。如果提示 curl 未安装，先执行 sudo apt install curl。
 
-![访问验证](docs/check.png)
 
-### 4. 再建一个不同网站
+
+### 6. 再建一个不同网站
 
 在电脑上用记事本编写以下内容，另存为 second.html，文件类型选“所有文件”，编码 UTF-8。确认没有额外 .txt 后缀。
 
@@ -147,7 +177,7 @@ curl -H "Host: hello.test" http://127.0.0.1/
 <h1>第二个网站</h1>
 ~~~
 
-点击“新建网站”，填 second.test，类型选静态网站，选择刚保存的文件，协议选仅 HTTP。保存后依次执行以下两条。两次返回不同网页，说明两个域名已共用同一服务器。
+点击“高级建站”，填 second.test，类型选静态网站，选择刚保存的文件，协议选仅 HTTP。保存后依次执行以下两条。两次返回不同网页，说明两个域名已共用同一服务器。
 
 ~~~bash
 curl -H "Host: hello.test" http://127.0.0.1/
@@ -174,7 +204,7 @@ curl -H "Host: second.test" http://127.0.0.1/
 ### 2. 选择发布方式
 
 - 同一份内容绑定多个域名时，在同一个网站中填 example.com, www.example.com。浏览器地址栏保持原域名。内容不同则分别建站。
-- 单页网站可直接上传 HTML。带 CSS、图片或脚本时，选中构建目录内的文件一起压缩，ZIP 打开后第一层应直接看到 index.html。不要打包外层文件夹、.env、.git、密钥和后台源码。限 32 MiB 上传、100 MiB 解压、3000 个条目。单页应用路由回退只对需要此功能的前端开启。
+- 单页网站可直接上传 HTML。带 CSS、图片或脚本时，选中构建目录内的文件一起压缩，ZIP 内允许一层外部文件夹。不要打包.env、.git、密钥和后台源码。限 32 MiB 上传、100 MiB 解压、3000 个条目。单页应用路由回退只对需要此功能的前端开启。
 - 反向代理需要先启动自己的本机 HTTP 应用。假设端口为 3001，先执行 curl -i http://127.0.0.1:3001/ 检查，再新建 api.example.com，选择反向代理和 3001。默认端口为 3000、3001、8000、8080。这里只允许转发应当公开的服务，切勿选择数据库或管理端口。
 - 若需添加可选端口，运行 sudo nano /etc/sitepilot/ports，使用空格分隔数字，保存后运行 sudo systemctl restart sitepilot 并刷新面板。范围为 1024 至 65535，排除 2019、9180。修改列表不会撤销已发布路由，撤销前请先停用相应网站。
 
@@ -236,6 +266,8 @@ sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz
 **卸载**会中断所有托管站点。确认需要卸载后才运行 sudo apt remove sitepilot。站点数据与令牌保留，重新安装后会重新启用旧站。sudo apt purge sitepilot 还会移除令牌和端口配置，仍保留 /var/lib/sitepilot 内的网站和证书。重新安装前检查保留的路由配置。
 
 ## 六、开发与验证
+
+安装包分支 packages/v1.1.0 存放二进制文件。运行 python3 guide.py 可重新生成离线指南和 WSL 套件，需要 Python Markdown。
 
 项目使用 Go 标准库、嵌入式网页和独立 Caddy。发布版用 Go 1.27.5 构建。下载源码后，使用 Go、Python 3 和网络连接执行以下命令。运行时无需 Python 或 Docker。
 

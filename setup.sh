@@ -6,7 +6,7 @@ arch=$(dpkg --print-architecture)
 pkg="sitepilot_1.1.0_${arch}.deb"
 if [ ! -f "./$pkg" ] && [ -f "./dist/$pkg" ]; then cd dist; fi
 if [ ! -f "./$pkg" ]; then
-    echo "缺少 $pkg。请从 Releases 下载对应架构的安装包，放在脚本旁或 dist 目录中。"
+    echo "缺少 $pkg。请从 GitHub 安装包分支下载对应架构的安装包，放在脚本旁或 dist 目录中。"
     exit 1
 fi
 if [ ! -d /run/systemd/system ]; then
