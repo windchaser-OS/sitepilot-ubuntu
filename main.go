@@ -1,0 +1,159 @@
+package main
+
+import (
+	"crypto/subtle"
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+)
+
+//go:embed web
+var assets embed.FS
+
+const addr = "127.0.0.1:9180"
+
+func main() {
+	if len(os.Args) != 2 {
+		log.Fatal("usage: sitepilot serve|init|token|keygen")
+	}
+	switch os.Args[1] {
+	case "init":
+		if err := initialize(base); err != nil {
+			log.Fatal(err)
+		}
+	case "keygen":
+		fmt.Println(newID() + newID())
+	case "token":
+		token, err := os.ReadFile("/etc/sitepilot/token")
+		if err != nil {
+			log.Fatal("请使用 sudo sitepilot token")
+		}
+		fmt.Print(string(token))
+	case "serve":
+		key, err := os.ReadFile(filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "token"))
+		token := strings.TrimSpace(string(key))
+		if err != nil || len(token) != 48 {
+			log.Fatal("令牌读取失败，请检查服务配置")
+		}
+		list, err := os.ReadFile("/etc/sitepilot/ports")
+		if err != nil {
+			log.Fatal(err)
+		}
+		m := &Manager{dir: base, load: reload}
+		for _, v := range strings.Fields(string(list)) {
+			p, e := strconv.Atoi(v)
+			if e != nil || p < 1024 || p > 65535 || p == 2019 || p == panelPort {
+				log.Fatal("invalid port: ", v)
+			}
+			m.ports = append(m.ports, p)
+		}
+		if _, err = m.read(); err != nil {
+			log.Fatal(err)
+		}
+		server := &http.Server{Addr: addr, Handler: handler(m, token), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 4 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
+		log.Fatal(server.ListenAndServe())
+	default:
+		log.Fatal("unknown command")
+	}
+}
+
+func edgeReady() bool {
+	c, e := net.DialTimeout("unix", strings.TrimPrefix(socket, "unix/"), time.Second)
+	if e != nil {
+		return false
+	}
+	c.Close()
+	return true
+}
+
+func handler(m *Manager, token string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		host, _, err := net.SplitHostPort(r.Host)
+		if err != nil || (host != "127.0.0.1" && host != "localhost") {
+			http.Error(w, "请使用 127.0.0.1 访问", 403)
+			return
+		}
+		if r.URL.Path != "/api" {
+			path := r.URL.Path
+			if path == "/" {
+				path = "/index.html"
+			}
+			if path != "/index.html" && path != "/app.js" && path != "/style.css" {
+				http.NotFound(w, r)
+				return
+			}
+			http.ServeFileFS(w, r, assets, "web"+path)
+			return
+		}
+		if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+r.Host {
+			http.Error(w, "来源无效", 403)
+			return
+		}
+		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+token)) != 1 {
+			http.Error(w, "令牌无效，请运行 sudo sitepilot token 查看", 401)
+			return
+		}
+		var st State
+		switch r.Method {
+		case "GET":
+			st, err = m.read()
+		case "POST":
+			var c Change
+			var u Upload
+			c, u, err = parse(w, r)
+			if err == nil {
+				st, err = m.change(c, u)
+			}
+		default:
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(struct {
+			State
+			Ports []int
+			Edge  bool
+		}{st, m.ports, edgeReady()})
+	})
+}
+
+func parse(w http.ResponseWriter, r *http.Request) (Change, Upload, error) {
+	var c Change
+	var u Upload
+	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+(128<<10))
+	if err := r.ParseMultipartForm(2 << 20); err != nil {
+		return c, u, errors.New("表单无效或超过 32 MiB 上传限制")
+	}
+	if err := json.Unmarshal([]byte(r.PostForm.Get("change")), &c); err != nil {
+		return c, u, errors.New("参数无效")
+	}
+	f, h, err := r.FormFile("file")
+	if errors.Is(err, http.ErrMissingFile) {
+		return c, u, nil
+	}
+	if err != nil {
+		return c, u, err
+	}
+	defer f.Close()
+	u.Name = h.Filename
+	u.Data, err = io.ReadAll(f)
+	return c, u, err
+}
