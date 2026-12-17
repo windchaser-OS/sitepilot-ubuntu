@@ -23,10 +23,9 @@ var assets embed.FS
 const addr = "127.0.0.1:9180"
 
 func main() {
-	if len(os.Args) != 2 {
-		log.Fatal("运行 sitepilot doctor 检查服务，sudo sitepilot token 查看令牌")
-	}
-	switch os.Args[1] {
+	action:=""
+	if len(os.Args)==2{action=os.Args[1]}
+	switch action {
 	case "doctor":
 		if !doctor() {
 			os.Exit(1)
@@ -67,7 +66,7 @@ func main() {
 		server := &http.Server{Addr: addr, Handler: handler(m, token), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 4 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
 		log.Fatal(server.ListenAndServe())
 	default:
-		log.Fatal("unknown command")
+		if err:=runCLI(os.Args[1:]);err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
 	}
 }
 
