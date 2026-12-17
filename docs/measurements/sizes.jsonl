@@ -1,0 +1,4 @@
+{"pageMiB": 0.25, "siteMiB": 1, "uploads": 3, "retainedMiB": 2.0, "bodyBytes": 262144, "zipBytes": 4931}
+{"pageMiB": 1, "siteMiB": 10, "uploads": 3, "retainedMiB": 20.0, "bodyBytes": 1048576, "zipBytes": 46109}
+{"pageMiB": 5, "siteMiB": 50, "uploads": 3, "retainedMiB": 100.0, "bodyBytes": 5242880, "zipBytes": 229135}
+{"pageMiB": 20, "siteMiB": 99, "uploads": 3, "retainedMiB": 198.0, "bodyBytes": 20971520, "zipBytes": 453323}

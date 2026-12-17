@@ -1,0 +1,6 @@
+{"kind": "proxy", "sites": 1, "domains": 1, "passed": 100, "seconds": 1.29, "panelMiB": 12.15, "edgeMiB": 54.64, "totalMiB": 66.79, "panelPeakMiB": 21.61, "edgePeakMiB": 55.15, "configBytes": 393}
+{"kind": "proxy", "sites": 1, "domains": 20, "passed": 100, "seconds": 1.221, "panelMiB": 12.41, "edgeMiB": 55.81, "totalMiB": 68.21, "panelPeakMiB": 21.61, "edgePeakMiB": 56.31, "configBytes": 1151}
+{"kind": "proxy", "sites": 10, "domains": 10, "passed": 100, "seconds": 0.669, "panelMiB": 14.02, "edgeMiB": 57.38, "totalMiB": 71.39, "panelPeakMiB": 23.66, "edgePeakMiB": 57.89, "configBytes": 3086}
+{"kind": "proxy", "sites": 50, "domains": 50, "passed": 100, "seconds": 0.709, "panelMiB": 16.45, "edgeMiB": 60.54, "totalMiB": 77.0, "panelPeakMiB": 28.21, "edgePeakMiB": 61.06, "configBytes": 15141}
+{"kind": "proxy", "sites": 100, "domains": 100, "passed": 100, "seconds": 0.772, "panelMiB": 16.77, "edgeMiB": 66.62, "totalMiB": 83.39, "panelPeakMiB": 29.82, "edgePeakMiB": 67.12, "configBytes": 30210}
+{"kind": "proxy", "sites": 200, "domains": 200, "passed": 200, "seconds": 1.562, "panelMiB": 16.94, "edgeMiB": 72.16, "totalMiB": 89.11, "panelPeakMiB": 32.42, "edgePeakMiB": 75.45, "configBytes": 60576}

@@ -1,0 +1,6 @@
+{"kind": "static", "sites": 1, "domains": 1, "passed": 100, "seconds": 0.375, "panelMiB": 12.16, "edgeMiB": 55.36, "totalMiB": 67.52, "panelPeakMiB": 21.25, "edgePeakMiB": 55.86, "configBytes": 485}
+{"kind": "static", "sites": 1, "domains": 20, "passed": 100, "seconds": 0.241, "panelMiB": 12.35, "edgeMiB": 56.1, "totalMiB": 68.45, "panelPeakMiB": 21.66, "edgePeakMiB": 56.62, "configBytes": 1243}
+{"kind": "static", "sites": 10, "domains": 10, "passed": 100, "seconds": 0.19, "panelMiB": 14.25, "edgeMiB": 57.84, "totalMiB": 72.09, "panelPeakMiB": 24.22, "edgePeakMiB": 58.37, "configBytes": 4006}
+{"kind": "static", "sites": 50, "domains": 50, "passed": 100, "seconds": 0.228, "panelMiB": 17.09, "edgeMiB": 60.03, "totalMiB": 77.11, "panelPeakMiB": 28.56, "edgePeakMiB": 60.56, "configBytes": 19741}
+{"kind": "static", "sites": 100, "domains": 100, "passed": 100, "seconds": 0.218, "panelMiB": 18.68, "edgeMiB": 60.96, "totalMiB": 79.64, "panelPeakMiB": 31.6, "edgePeakMiB": 61.49, "configBytes": 39410}
+{"kind": "static", "sites": 200, "domains": 200, "passed": 200, "seconds": 0.513, "panelMiB": 20.52, "edgeMiB": 64.25, "totalMiB": 84.77, "panelPeakMiB": 36.59, "edgePeakMiB": 65.34, "configBytes": 78976}

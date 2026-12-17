@@ -20,7 +20,7 @@
 | 101–200 | 2 vCPU / 4 GiB | 100 MiB | 5 MiB | 4 页/秒 | 77 GiB | 2929.69 GiB | ≥ 218.10 Mbps |
 
 - **小型起步**。已有精简 Ubuntu 云镜像、只有几个轻量静态站可从 1 GiB 评估。全新安装或希望给更新和后台任务留空间，优先考虑 2 GiB 以上，并核对 [Ubuntu 系统要求](https://ubuntu.com/server/docs/reference/installation/system-requirements/)。表中的 CPU 和内存是规划值，不能据此保证吞吐量或响应时间。
-- **反向代理**。先按表估算入口，再加后端进程、缓存和数据库的实际峰值内存、CPU 与持久化磁盘。十个域名共用一个应用时不要把该进程计十遍。十个独立应用则要分别计。若应用合计需要 2 GiB，入口按 2 GiB 算，总计先按 4 GiB 评估。
+- **反向代理**。先按表估算入口，再加后端进程、缓存和数据库的实际峰值内存、CPU 与持久化磁盘。十个域名共用一个应用时不要把该进程计十遍。十个独立应用要分别统计。若应用合计需要 2 GiB，入口按 2 GiB 算，总计先按 4 GiB 评估。
 - **软件限制**。最多 200 个网站，含停用站。每个网站 1–20 个域名。每次上传最大 32 MiB，ZIP 解压后最大 100 MiB，至多 3000 个条目。图片、视频难以压缩，大站可改用反向代理或外部对象存储。
 - **实测范围**。用独立的 Ubuntu 虚拟机分别验证 200 个静态网站和 200 条通向同一应用的代理路由。逐站检查内容，第 201 个站点被拒绝。另测一个站点绑定 20 个域名。详见[测试记录与原始数据](docs/benchmarks.md)。没有测试 4000 个域名同时使用公网证书。
 
@@ -255,3 +255,149 @@ curl -i https://example.com/
 ~~~
 
 检查解析地址、HTTP 跳转与 HTTPS 实际响应。若使用 CDN，查询到的 IP 可能是边缘节点。初次排查可单独验证源站。浏览器显示证书错误时不要跳过警告。面板中的“已启用”仅表示路由写入生效。
+
+## 数字菜单和命令速查
+
+在 Ubuntu 上执行 `sudo sitepilot` 或 `sudo sitepilot menu`。输入数字后按回车，带路径的上传操作读取**服务器上的文件**。想直接选自己电脑的文件，使用网页上传即可。
+
+| 数字 | 作用 | 在 Ubuntu 直接运行 |
+|---|---|---|
+| 1 | 查看网站、域名和当前配置版本 | `sudo sitepilot list` |
+| 2 | 新建或更新静态网页 | `sudo sitepilot publish blog.test /tmp/index.html` |
+| 3 | 配置反向代理 | `sudo sitepilot proxy api.test 3001` |
+| 4 | 识别允许端口上有响应的应用 | `sudo sitepilot apps` |
+| 5 | 核对访问与 DNS，打印进一步验证命令 | `sudo sitepilot verify blog.test` |
+| 6 | 启用已停用的网站 | `sudo sitepilot enable blog.test` |
+| 7 | 停用网站的全部域名 | `sudo sitepilot disable blog.test` |
+| 8 | 交换当前版和上一版网页文件 | `sudo sitepilot rollback blog.test` |
+| 9 | 移除所有域名绑定，保留磁盘文件 | `sudo sitepilot remove blog.test` |
+| 10 | 服务自检 | `sitepilot doctor` |
+| 11 | 查看当前令牌 | `sudo sitepilot token` |
+| 12 | 生成新令牌，需确认 | `sudo sitepilot reset-token` |
+| 13 | 查看电脑端 SSH 转发步骤 | `sitepilot tunnel` |
+| 14 | 选择并保存 CLI 语言 | `sudo sitepilot --lang en menu` 可临时用英语启动 |
+| 0 | 离开菜单，不停网站 | `sitepilot --help` 查看命令帮助 |
+
+**终端试跑**。在测试服务器上新建一个临时目录，写两份网页并分别发布。`mktemp` 避免覆盖原有文件。以下假定两个测试域名空闲。
+
+~~~bash
+work=$(mktemp -d)
+printf '<h1>Hello from A</h1>\n' > "$work/a.html"
+printf '<h1>Hello from B</h1>\n' > "$work/b.html"
+sudo sitepilot publish a.test "$work/a.html"
+sudo sitepilot publish b.test "$work/b.html"
+curl -H 'Host: a.test' http://127.0.0.1/
+curl -H 'Host: b.test' http://127.0.0.1/
+~~~
+
+两次请求都连到 127.0.0.1，预期分别出现 A 和 B。更新、代理发布、启停和回退时，核对域名后输入 `y` 执行。移除需完整输入主域名。代理命令省略端口时会先探测，多个目标会提示你选择。CLI 保留已有站点的别名与路由设置。首次添加多个别名、编辑协议和单页应用回退选项可在网页里操作。
+
+### 十种语言
+
+浏览器记住本机选择。CLI 的第 14 项将服务器默认语言保存在 `/etc/sitepilot/language`。临时覆盖优先级为 `--lang`、`SITEPILOT_LANG`、已保存偏好，默认中文。命令名、`y` 和 `RESET` 不随语言改变。阿拉伯语界面从右向左排列，命令、域名和端口保持从左向右。内置的语言包覆盖面板、验证提示及 CLI；APT、操作系统和外部软件的输出使用各自语言设置。
+
+| 代码 | 界面语言 | 代码 | 界面语言 |
+|---|---|---|---|
+| zh | 简体中文 | en | English |
+| es | Español | fr | Français |
+| de | Deutsch | pt | Português |
+| ru | Русский | ja | 日本語 |
+| ko | 한국어 | ar | العربية |
+
+~~~bash
+sitepilot --lang en --help
+sudo sitepilot --lang ja menu
+sitepilot --lang es tunnel
+~~~
+
+## 维护、升级和排错
+
+### 数据与权限
+
+| 位置 | 作用 |
+|---|---|
+| `sitepilot.service` | 以受限的 `sitepilot` 账户运行管理进程，只监听 `127.0.0.1:9180` |
+| `sitepilot-edge.service` | 独立的 Caddy 进程，按路由监听网站入口，管理接口使用 `/run/sitepilot-edge/admin.sock` |
+| `/etc/sitepilot/token` | root 专用令牌文件，权限 0600，服务由 systemd 的 LoadCredential 读取副本 |
+| `/etc/sitepilot/ports` | 允许发布的本机 HTTP 端口 |
+| `/var/lib/sitepilot/Caddyfile` | 同时保存站点状态、版本号和生成的路由，禁止手改或只恢复其中一部分 |
+| `/var/lib/sitepilot/www/` | 按网站标识和版本分目录存放的静态文件 |
+| `/var/lib/sitepilot/data/` | 证书、密钥和 Caddy 运行数据，备份时按敏感数据保护 |
+| `/usr/bin/sitepilot`、`/usr/lib/sitepilot/caddy` | 管理程序和随包提供的 Caddy 2.11.9 |
+
+网页令牌保存在当前标签页的 sessionStorage，使用共享设备时请主动退出。发布内容应全部允许公开。管理令牌、私钥、备份文件不能放进网站 ZIP 或 Git。删除站点不会自动删除 DNS、证书或磁盘文件。若反复移除和重建网站，请额外检查留存文件的磁盘用量。单服务器故障会影响全部站点，重要业务应安排异机备份和恢复演练。
+
+### 日常检查
+
+~~~bash
+sitepilot doctor
+sudo sitepilot list
+sudo systemctl status sitepilot sitepilot-edge --no-pager
+sudo journalctl -u sitepilot -n 40 --no-pager
+sudo journalctl -u sitepilot-edge -n 60 --no-pager
+sudo du -sh /var/lib/sitepilot/www /var/lib/sitepilot/data
+df -h /var/lib/sitepilot
+df -i /var/lib/sitepilot
+~~~
+
+| 现象 | 排查顺序 |
+|---|---|
+| SSH 窗口无输出 | `-N` 不启动远程命令，保持终端运行，打开本地 19180。出现 bind 错误时更换本机端口 |
+| 浏览器连接失败或 403 | 确认隧道还在，使用 `http://127.0.0.1:19180/`。检查 SSH 服务允许转发、服务器运行 `sitepilot doctor` |
+| 登录出现 401 | 用菜单 11 核对令牌，确认无空格。怀疑泄露时菜单 12 重置，所有浏览器重新登录 |
+| 网站入口未连接 | 检查 80/443 是否冲突，查看 `sitepilot-edge` 日志。排除原因后再恢复服务 |
+| 域名解析错误 | 对照域名服务商的 A/AAAA、TTL、本地缓存、CDN 设置与外网查询结果 |
+| 首页 404 或静态资源缺失 | 检查实际请求域名、ZIP 结构、大小写和前端构建路径。用 `curl -H` 只适合本机 HTTP 测试 |
+| 证书未就绪 | 确认公网 IP、端口转发、系统时间和 ACME 日志。不要不断重复申请 |
+| 代理 502 或未发现应用 | 先在服务器访问 `127.0.0.1:应用端口`，检查监听地址和允许列表，再确认后端真实路径 |
+| 上传失败 | 检查压缩前后大小、文件数、首页、隐藏路径、符号链接与磁盘空间。不能把整个源代码目录当成网页 |
+| 数据已更新 | 另一窗口或 CLI 已提交修改，刷新后重新确认，避免覆盖他人的变更 |
+
+如果服务被停用且已排除端口冲突，可执行 `sudo systemctl enable --now sitepilot-edge sitepilot` 后再次运行 `sitepilot doctor`。
+
+### 备份、恢复和升级
+
+先暂停发布操作。在 Ubuntu 上创建仅 root 可访问的归档，确认校验和并将备份加密后另存到其他设备。
+
+~~~bash
+sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz etc/sitepilot var/lib/sitepilot'
+sudo ls -lh /root/sitepilot-*.tar.gz
+~~~
+
+- **升级**。备份后，按前文校验新版本 deb，执行 `sudo apt install ./sitepilot_1.2.0_amd64.deb`（依架构调整）。升级会重启相关服务，建议安排维护窗口。随后用 `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify 域名` 和外网访问核对结果。常规 `apt upgrade` 不会从 GitHub 拉取此包或其中 Caddy 的更新。
+- **恢复**。优先在隔离的空白 Ubuntu 实例中安装兼容版本，停止面板与入口，列出备份目录确认内容，再将可信归档中的 `etc/sitepilot` 与 `var/lib/sitepilot` 一起恢复。核对令牌属主 root、权限 0600，站点目录由 sitepilot 账户拥有。按入口、面板顺序启动服务，逐站验证并重置旧令牌。恢复覆盖前应保留当前数据。
+- **卸载**。`sudo apt remove sitepilot` 会停掉托管站点并保留数据与令牌。`sudo apt purge sitepilot` 另移除令牌、CLI 语言与端口配置，仍保留 `/var/lib/sitepilot` 下的网站和证书。重装会读回保留的路由，请先核对哪些网站应该恢复。
+
+## 开发与复测
+
+主分支保留源码和操作图，`packages/v1.2.0` 只放可分发文件。Go 管理服务使用标准库，网页、样式和语言资源嵌入可执行文件。构建需要 Go、Python 3 与网络，构建脚本按架构核对 Caddy 归档的 SHA-256。当前构建使用 Go 1.27.5。安装包内包含第三方组件的许可文件。
+
+~~~bash
+go test -count=1 ./...
+go vet ./...
+python3 build.py
+python3 -m pip install Markdown
+python3 guide.py
+~~~
+
+在有 Python 虚拟环境的开发机中执行 Python 依赖安装。`build.py` 生成两种架构的 deb，`guide.py` 生成指南、交互式演示、估算器与校验清单。浏览器测试需在 PATH 中提供 `python`。可通过 `CHROME_PATH` 指定已安装的 Chrome。
+
+~~~bash
+python -m pip install playwright
+python -m playwright install chromium
+SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m
+python tests/offline.py
+~~~
+
+| 代码 | 负责范围 |
+|---|---|
+| [main.go](main.go)、[manager.go](manager.go)、[sites.go](sites.go) | 本机 API、并发控制、站点状态和配置生成 |
+| [publish.go](publish.go)、[applications.go](applications.go)、[verify.go](verify.go) | 文件检查、应用识别、域名与首页验证 |
+| [cli.go](cli.go)、[credentials.go](credentials.go)、[cli_language.go](cli_language.go) | 命令、数字菜单、令牌轮换和语言选择 |
+| [web](web)、[locales](locales) | 浏览器界面、估算器和十种语言 |
+| [packaging](packaging)、[build.py](build.py) | systemd 单元、安装脚本、双架构构建 |
+| [测试目录](tests)、[实测方法](docs/benchmarks.md) | Ubuntu 安装升级、浏览器、CLI、路由及容量试验 |
+
+**测试隔离**。`tests/ubuntu.py` 会操作站点和重启服务，`tests/cli_ubuntu.py` 会更改令牌和语言，`tests/upgrade.py` 会执行升级，`tests/capacity.py` 会创建大量网站。只在一次性空白测试机使用 `SITEPILOT_DISPOSABLE=yes` 执行。不要在生产服务器上运行。
+
+[手工配置对照](examples/README.md)只用于理解 Caddy 原理。已安装 SitePilot 的服务器不要再启动第二个监听相同端口的 Caddy。
