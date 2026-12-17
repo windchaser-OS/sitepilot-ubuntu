@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" preserveAspectRatio="xMidYMid slice" width="1600" height="1100">
+  <defs>
+    <linearGradient id="sky" x2=".96" y2=".34" y1="0">
+      <stop offset="0" stop-color="#6696f6"/><stop offset="0.33" stop-color="#9cbcff"/><stop offset="0.67" stop-color="#fac3dc"/><stop offset="1" stop-color="#ffd5bd"/>
+    </linearGradient>
+    <linearGradient id="rose" x2=".94" y2=".1" y1="1">
+      <stop offset="0" stop-color="#4033ce"/><stop offset="0.33" stop-color="#9f63ef"/><stop offset="0.67" stop-color="#ef88d6"/><stop offset="1" stop-color="#ffb8ad"/>
+    </linearGradient>
+    <linearGradient id="haze" x2=".86" y2=".42" y1="0">
+      <stop offset="0" stop-color="#d1ddff"/><stop offset="0.5" stop-color="#7bc7f9"/><stop offset="1" stop-color="#9875fd"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2=".92" y2=".25" y1="1">
+      <stop offset="0" stop-color="#2b319e"/><stop offset="0.33" stop-color="#3f69e6"/><stop offset="0.67" stop-color="#627cfe"/><stop offset="1" stop-color="#8071fd"/>
+    </linearGradient>
+    <linearGradient id="ocean" x2=".85" y2=".58" y1="0">
+      <stop offset="0" stop-color="#9fdffa"/><stop offset="0.5" stop-color="#289af3"/><stop offset="1" stop-color="#3222ae"/>
+    </linearGradient>
+    <linearGradient id="coast" x2=".75" y2=".5" y1="0">
+      <stop offset="0" stop-color="#3862cc"/><stop offset="0.5" stop-color="#2438af"/><stop offset="1" stop-color="#121679"/>
+    </linearGradient>
+    <linearGradient id="flare" x2=".90" y2=".04" y1="1">
+      <stop offset="0" stop-color="#544be6"/><stop offset="0.5" stop-color="#886cf6"/><stop offset="1" stop-color="#ffb4ea"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1100H0z"/>
+  <path fill="url(#rose)" d="M0 760C450 300 928 680 1241 277Q1449 20 1600 92V1100H0Z"/>
+  <path fill="url(#haze)" d="M0 97C411 619 647 76 998 538Q1299 910 1600 1000V1100H0Z"/>
+  <path fill="url(#ridge)" d="M0 728C380 720 536 296 905 406C1250 517 1295 290 1600 237V1100H0Z"/>
+  <path fill="url(#ocean)" d="M0 313C241 695 356 256 705 526C921 699 1118 678 1378 580Q1517 527 1600 560V1100H0Z"/>
+  <path fill="url(#coast)" d="M0 712C344 331 756 728 916 740C1132 768 1373 673 1600 444V1100H0Z"/>
+  <path fill="url(#flare)" d="M307 1100C917 590 1160 1012 1600 577V1100Z"/>
+  <path fill="url(#ridge)" d="M0 974C495 690 823 880 1138 958Q1428 1037 1600 886V1100H0Z"/>
+  <path fill="url(#ocean)" d="M0 853C384 658 597 957 825 1003Q1111 1064 1327 1100H0Z"/>
+</svg>

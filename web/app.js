@@ -6,6 +6,27 @@ const el = (tag, text, cls = '') => {
   node.className = cls;
   return node;
 };
+const themes = {auto:'跟随系统',light:'浅色外观',dark:'深色外观'};
+let appearance = localStorage.getItem('sitepilot-theme') || 'auto';
+function applyTheme() {
+  if (!Object.hasOwn(themes, appearance)) appearance = 'auto';
+  document.documentElement.dataset.theme = appearance === 'auto'
+    ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : appearance;
+  $('theme').querySelector('span').textContent = themes[appearance];
+  $('theme').title = '当前' + themes[appearance] + '，点击切换外观';
+  $('theme').setAttribute('aria-label',$('theme').title);
+}
+applyTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+$('theme').onclick = () => {
+  const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (appearance === 'auto') appearance = system === 'light' ? 'dark' : 'light';
+  else if (appearance !== system) appearance = system;
+  else appearance = 'auto';
+  localStorage.setItem('sitepilot-theme', appearance);
+  applyTheme();
+};
+$('terminal').onclick = () => $('commands').showModal();
 let token = sessionStorage.getItem('sitepilot') || '';
 let state, editing, pending, timer, busy = false, tab = 'all';
 
@@ -16,6 +37,12 @@ function notify(text) {
   timer = setTimeout(() => $('notice').hidden = true, 3600);
 }
 function logout() {
+  probe?.abort();
+  pending = editing = state = null;
+  tab = 'all';
+  $('query').value = '';
+  $('notice').hidden = true;
+  $('editForm').reset();
   $('quick').reset();
   setMode(false);
   $('quickError').textContent = $('quickStatus').textContent = '';
@@ -102,6 +129,11 @@ async function verify(name) {
     const response = await fetch('/api?verify=' + encodeURIComponent(name), {
       headers:{Authorization:'Bearer ' + token}, signal:controller.signal
     });
+    if (response.status === 401 && !controller.signal.aborted) {
+      logout();
+      $('loginError').textContent = '令牌已失效，请使用服务器上的新令牌登录。';
+      return;
+    }
     if (!response.ok) throw Error(await response.text());
     const result = await response.json();
     if (probe !== controller) return;
@@ -139,7 +171,14 @@ function render() {
   const filtered = sites.filter(s =>
     (tab === 'all' || tab === (s.Port ? 'proxy' : 'static')) &&
     (s.Domains.some(d => d.includes(q)) || (s.Port && String(s.Port).includes(q))));
-  $('tabs').querySelectorAll('button').forEach(b => b.classList.toggle('selected', tab === b.dataset.tab));
+  $('allCount').textContent = sites.length;
+  $('staticCount').textContent = sites.filter(s => !s.Port).length;
+  $('proxyCount').textContent = $('proxies').textContent;
+  $('heading').textContent = {all:'全部网站',static:'静态网站',proxy:'反向代理'}[tab];
+  $('tabs').querySelectorAll('button').forEach(b => {
+    b.classList.toggle('selected', tab === b.dataset.tab);
+    b.setAttribute('aria-pressed', String(tab === b.dataset.tab));
+  });
   $('rows').replaceChildren();
   for (const s of filtered.reverse()) {
     const row = el('div','','row');
@@ -153,7 +192,17 @@ function render() {
       }
       names.append(link);
     }
-    const service = el('div',s.Port ? '反向代理' : '静态网站');
+    const mark = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    mark.setAttribute('class','icon');
+    mark.setAttribute('aria-hidden','true');
+    const use = document.createElementNS(mark.namespaceURI,'use');
+    use.setAttribute('href',s.Port ? '#i-proxy' : '#i-doc');
+    mark.append(use);
+    const icon = el('i','',s.Port ? 'siteIcon proxyIcon' : 'siteIcon');
+    icon.append(mark);
+    const siteName = el('div','','siteName');
+    siteName.append(icon, names);
+    const service = el('div',s.Port ? '反向代理' : '静态网站','service');
     service.append(el('small',s.Port ? '127.0.0.1:' + s.Port : s.SPA ? '单页应用' : 'HTML'));
     const protocol = el('span',s.HTTP ? 'HTTP' : 'HTTPS','protocol');
     const status = el('span',s.Enabled ? '已启用' : '已停用',s.Enabled ? 'running' : 'paused');
@@ -168,7 +217,7 @@ function render() {
     action(s.Enabled ? '停用' : '启用',() => confirmSite(s,'toggle'));
     if (s.Previous) action('回退',() => confirmSite(s,'rollback'));
     action('移除',() => confirmSite(s,'delete'),'danger');
-    row.append(names,service,protocol,status,actions);
+    row.append(siteName,service,protocol,status,actions);
     $('rows').append(row);
   }
   $('empty').hidden = sites.length > 0;
@@ -264,6 +313,11 @@ async function detectApps() {
     const response = await fetch('/api?applications=1', {
       headers:{Authorization:'Bearer ' + token},signal:controller.signal
     });
+    if (response.status === 401 && !controller.signal.aborted) {
+      logout();
+      $('loginError').textContent = '令牌已失效，请使用服务器上的新令牌登录。';
+      return;
+    }
     if (!response.ok) throw Error(await response.text());
     const ports = await response.json();
     if (controller.signal.aborted) return;

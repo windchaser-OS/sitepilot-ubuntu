@@ -8,34 +8,78 @@
 <script defer src="/app.js"></script>
 </head>
 <body>
-<header><div class="wrap bar">
-<div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path fill="#5fe1c0" d="M2 12 20 2l18 10-18 10Z"/><path fill="none" stroke="#5fe1c0" stroke-width="4" stroke-linejoin="round" d="m3 20 17 10 17-10"/><path fill="none" stroke="#439787" stroke-width="3" d="m3 27 17 10 17-10"/></svg>SitePilot</div>
-<div id="tools" hidden><button id="help">使用指南</button><button id="logout">退出</button></div>
-</div></header>
-<main class="wrap">
-<section id="auth" class="card">
-<div class="eyebrow">SITEPILOT &nbsp; / &nbsp; 本机管理</div>
-<h1>登录站点管理器</h1>
-<p>在 Ubuntu 终端运行以下命令，获取本机的管理令牌。</p>
-<code>sudo sitepilot token</code>
-<small>输入 sudo 密码时终端不会显示字符。复制命令输出的整行令牌，只在此页面使用。</small>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-logo" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 2-10 5.7 10 5.6 10-5.6Z"/><path d="m2 12 10 5.6L22 12M2 16.7 12 22l10-5.3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2.5h8L20 9v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v6h5M8.5 13H16M8.5 17H14"/></symbol>
+<symbol id="i-proxy" viewBox="0 0 24 24"><path d="M3 7h18l-4-4m4 14H3l4 4M17 11l4-4M7 13l-4 4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.2.7-1.5 1.3-1.5 2.4M12 17.4v.1"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5m5-5H9"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12.1 2.8 2.9 5.6-6"/></symbol>
+<symbol id="i-world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 9a8 8 0 1 0-.5 7M20 3.8V9h-5.2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="m8 13 4-4 4 4m-4-4v12M6 17a5 5 0 0 1-1-9.8 7.6 7.6 0 0 1 14.1 1.5A4.3 4.3 0 0 1 18 17"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="m12 12 9-9m-3 3 3 3m-6 0 2 2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<div class="wallpaper" aria-hidden="true"></div>
+<main>
+<section id="auth" class="window">
+<div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+<span class="appIcon"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>
+<h1>SitePilot</h1>
+<p>使用服务器的管理令牌登录</p>
 <form id="login">
-<label>管理令牌<input id="key" type="password" required autocomplete="current-password" placeholder="粘贴 48 位令牌" maxlength="48"></label>
+<label class="keyField"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg><input id="key" type="password" required autocomplete="current-password" placeholder="粘贴 48 位管理令牌" aria-label="管理令牌" maxlength="48"></label>
 <p class="error" role="alert" id="loginError"></p>
-<button class="primary wide">进入管理器 →</button>
+<button class="primary wide">登录</button>
 </form>
+<details><summary>如何获取令牌？<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary>
+<p>在 Ubuntu 服务器终端运行以下命令。首次进入会显示随机令牌，请存到密码管理器。</p>
+<code>sudo sitepilot menu</code>
+<p>选 11 查看，选 12 重新生成。远程连接时选 13 查看 SSH 隧道步骤。</p>
+</details>
 </section>
-<section id="dashboard" hidden>
-<div class="pagehead"><div><h1>网站管理</h1><span id="edge"></span></div><button id="add">高级建站</button></div>
+<section id="dashboard" class="window" hidden>
+<aside id="tools" hidden>
+<div class="sideTop"><div class="lights" aria-hidden="true"><i></i><i></i><i></i></div><div class="brand"><span class="appIcon"><svg class="icon" aria-hidden="true"><use href="#i-logo"/></svg></span>SitePilot</div></div>
+<h3>网站</h3>
+<nav id="tabs" aria-label="筛选网站">
+<button data-tab="all" class="selected"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>全部网站<span id="allCount">0</span></button>
+<button data-tab="static"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>静态网站<span id="staticCount">0</span></button>
+<button data-tab="proxy"><svg class="icon" aria-hidden="true"><use href="#i-proxy"/></svg>反向代理<span id="proxyCount">0</span></button>
+</nav>
+<h3>工具</h3>
+<div class="resources">
+<button id="terminal" aria-label="SSH 与命令行" title="SSH 与命令行"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span>SSH 与命令行</span></button>
+<button id="help" aria-label="使用指南" title="使用指南"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span>使用指南</span></button>
+</div>
+<div class="account">
+<button id="theme" aria-label="外观" title="切换外观"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>跟随系统</span></button>
+<button id="logout" aria-label="退出登录" title="退出登录"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span>退出登录</span></button>
+</div>
+</aside>
+<div class="workspace">
+<header class="pagehead"><div><h1 id="heading">全部网站</h1><span id="edge"></span></div><button id="add"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>高级建站</button></header>
+<div id="stats">
+<div><i><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></i><span>网站总数</span><strong id="total">0</strong></div>
+<div><i><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></i><span>已启用</span><strong id="active">0</strong></div>
+<div><i><svg class="icon" aria-hidden="true"><use href="#i-world"/></svg></i><span>绑定域名</span><strong id="domains">0</strong></div>
+<div><i><svg class="icon" aria-hidden="true"><use href="#i-proxy"/></svg></i><span>反向代理</span><strong id="proxies">0</strong></div>
+</div>
 <form class="card" id="quick">
 <div class="publishHead"><h2>发布网站</h2><div class="switcher">
 <button id="staticMode" type="button" aria-pressed="true">上传网页</button>
 <button id="proxyMode" type="button" aria-pressed="false">连接应用</button></div></div>
 <div class="quickFields">
 <label for="address"><b>1</b> 网站地址
-<input id="address" required maxlength="320" autocomplete="off" spellcheck="false" placeholder="example.com 或 https://example.com/" aria-describedby="addressHint"></label>
+<input id="address" required maxlength="320" autocomplete="off" spellcheck="false" placeholder="example.com 或网站根网址" aria-describedby="addressHint"></label>
 <label for="pageFile" id="fileLabel"><b>2</b> 网页文件
-<span id="fileBox"><span>选择文件</span><span id="filename">或将文件拖放至此</span>
+<span id="fileBox"><svg class="icon" aria-hidden="true"><use href="#i-cloud"/></svg><span>选择文件</span><span id="filename">或将文件拖放至此</span>
 <input type="file" id="pageFile" required accept=".html,.htm,.zip" aria-label="选择网页文件" aria-describedby="fileHint"></span></label>
 <div id="appField" hidden><label for="appPort"><b>2</b> 本机应用</label>
 <div class="appSelect"><select id="appPort" aria-describedby="fileHint" disabled></select>
@@ -47,21 +91,17 @@
 <div id="quickError" class="error" role="alert"></div>
 <div id="quickStatus" role="status"></div>
 </form>
-<div id="stats">
-<div><span>网站总数</span><strong id="total">0</strong></div>
-<div><span>已启用</span><strong id="active">0</strong></div>
-<div><span>已绑定域名</span><strong id="domains">0</strong></div>
-<div><span>反向代理</span><strong id="proxies">0</strong></div>
-</div>
 <section class="card table">
-<div class="filter"><div id="tabs"><button data-tab="all" class="selected">全部</button><button data-tab="static">静态网站</button><button data-tab="proxy">反向代理</button></div>
-<div class="search"><input id="query" type="search" placeholder="搜索域名或端口" aria-label="搜索域名或端口"><button id="refresh" title="刷新列表">刷新</button></div></div>
+<div class="filter"><h2>网站列表</h2>
+<div class="search"><label><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="query" type="search" placeholder="搜索域名或端口" aria-label="搜索域名或端口"></label>
+<button id="refresh" title="刷新列表" aria-label="刷新列表"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div></div>
 <div class="row headings"><span>域名</span><span>服务</span><span>协议</span><span>状态</span><span>操作</span></div>
 <div id="rows"></div>
 <div id="empty" hidden><h2>还没有网站</h2><p>可以在上方直接发布。没有域名？用示例在本机体验。</p><button id="demo">试用示例网站</button> <button id="first">绑定多个域名</button></div>
 <div id="noMatch" hidden>没有匹配的网站，请更换关键词或筛选条件。</div>
 </section>
 <p id="summary"></p>
+</div>
 </section>
 </main>
 <dialog id="editor"><form id="editForm">
@@ -98,6 +138,15 @@
 <p id="confirmError" class="error" role="alert"></p>
 <div class="actions"><button type="button" class="close">取消</button><button id="proceed" class="primary">确定</button></div>
 </form></dialog>
+<dialog id="commands"><div class="bar"><h2>SSH 与命令行</h2><button class="close" aria-label="关闭">×</button></div>
+<h3>在 Ubuntu 服务器上</h3>
+<p>输入数字选择功能。首次显示随机令牌时请立即保存。选 11 查看，选 12 并输入 RESET 重新生成。重置后请用新令牌重新登录。</p>
+<code>sudo sitepilot menu</code>
+<h3>在自己的电脑上</h3>
+<p>将 USER、SERVER 和 22 换成 SSH 用户、地址和端口。执行命令后请核对服务器指纹并保持终端打开。</p>
+<code>ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:19180:127.0.0.1:9180 -p 22 USER@SERVER</code>
+<p>打开 http://127.0.0.1:19180/ 登录。按 Ctrl+C 关闭隧道。管理端口 9180 只需监听本机。</p>
+</dialog>
 <dialog id="guide"><div class="bar"><h2>使用指南</h2><button class="close" aria-label="关闭">×</button></div>
 <h3>快速发布</h3><p>HTML 或 ZIP 选择「上传网页」。后端已在 Ubuntu 运行时选择「连接应用」，系统会查找允许公开的本机 HTTP 服务。只有一个会自动选中，多个时请选择正确的端口。确认应用可以公开后点击「配置代理」。</p>
 <h3>本机试用</h3><p>空列表中点击「试用示例网站」，保持预填设置，点击保存。在 Ubuntu 终端执行以下命令，出现 SitePilot OK 代表访问成功。此域名没有公网解析。</p>
