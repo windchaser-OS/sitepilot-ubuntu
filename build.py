@@ -1,4 +1,4 @@
-"""Reproducible local deb builder for Linux or Windows, using stock Go and Python."""
+"""Build Linux deb packages from Windows or Linux with stock Go and Python."""
 import gzip
 import hashlib
 import io
@@ -90,8 +90,11 @@ Description: Local multi-domain website manager for Ubuntu
     pkg.write_bytes(b"!<arch>\n" + member("debian-binary", b"2.0\n")
                     + member("control.tar.gz", archive(control)) + member("data.tar.gz", archive(data)))
     print(pkg, hashlib.sha256(pkg.read_bytes()).hexdigest())
+    return pkg
 
 
 if __name__ == "__main__":
-    for target in sys.argv[1:] or list(DIGEST):
-        build(target)
+    packages = [build(target) for target in sys.argv[1:] or list(DIGEST)]
+    with (OUT / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as stream:
+        for pkg in packages:
+            print(hashlib.sha256(pkg.read_bytes()).hexdigest(), pkg.name, sep="  ", file=stream)
