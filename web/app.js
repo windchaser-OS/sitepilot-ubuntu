@@ -17,7 +17,7 @@ function notify(text) {
 }
 function logout() {
   $('quick').reset();
-  quickHint();
+  setMode(false);
   $('quickError').textContent = $('quickStatus').textContent = '';
   token = '';
   sessionStorage.removeItem('sitepilot');
@@ -36,7 +36,7 @@ async function request(change, file, quickName) {
     dialog === $('confirm') ? $('confirmError') : quickName ? $('quickError') : $('auth').hidden ? null : $('loginError');
   if (quickName) {
     $('address').disabled = $('pageFile').disabled = true;
-    $('quickStatus').textContent = '正在上传网页、校验并加载服务器配置…';
+    $('quickStatus').textContent = change.Port ? '正在复查应用并配置反向代理…' : '正在上传网页、校验并加载服务器配置…';
   }
   if (error) error.textContent = '';
   if (change) notify('正在检查并应用配置，请稍候…');
@@ -71,7 +71,7 @@ async function request(change, file, quickName) {
       $('notice').hidden = true;
       if (quickName) {
         $('quick').reset();
-        quickHint();
+        setMode(false);
         checkSite(state.Sites.find(s => s.Domains.includes(quickName)), quickName);
       } else if (change.Action === 'create') checkSite(state.Sites.at(-1));
       else notify(change.Action === 'delete' ? '已移除路由，原文件保留在服务器上' : '网站配置已保存');
@@ -95,7 +95,7 @@ async function verify(name) {
   const controller = new AbortController();
   probe = controller;
   $('autoCheck').className = '';
-  $('autoCheck').textContent = '正在访问本机网站入口，比对首页并检查解析…';
+  $('autoCheck').textContent = '正在验证本机网站入口并检查域名解析…';
   $('dns').textContent = '';
   try {
     const response = await fetch('/api?verify=' + encodeURIComponent(name), {
@@ -113,18 +113,16 @@ async function verify(name) {
 }
 $('check').onclose = () => probe?.abort();
 function checkSite(site, name = site.Domains[0]) {
-  $('siteAddress').textContent = (site.HTTP ? 'http://' : 'https://') + name;
-  $('autoCheck').hidden = $('dns').hidden = $('retry').hidden = !!site.Port;
-  if (!site.Port) {
-    $('retry').onclick = () => verify(name);
-    verify(name);
-  }
+  $('siteAddress').textContent = (site.HTTP ? 'http://' : 'https://') + name +
+    (site.Port ? ' → 127.0.0.1:' + site.Port : '');
+  $('retry').onclick = () => verify(name);
+  verify(name);
   $('nextStep').textContent = site.HTTP ? '配置已保存。在 Ubuntu 终端执行下面的命令，直接检查本机分流。' :
     '配置已保存。解析生效、证书签发后，在外网终端执行下面的命令。';
   $('checkCmd').textContent = site.HTTP ? 'curl -H "Host: ' + name + '" http://127.0.0.1/' :
     'curl -i https://' + name + '/';
-  $('expected').textContent = name.endsWith('.test') && site.HTTP ? '应显示上传的网页源码。内置示例含 SitePilot OK。浏览器直接打开 .test 域名需要另行设置 hosts。' :
-    site.Port ? '检查后端返回内容。出现 502 时请先确认本机服务可用。' :
+  $('expected').textContent = site.Port ? '检查后端返回内容。出现 502 时请先确认本机服务可用。' :
+    name.endsWith('.test') && site.HTTP ? '应显示上传的网页源码。内置示例含 SitePilot OK。浏览器直接打开 .test 域名需要另行设置 hosts。' :
     '应显示刚上传的网页源码。若访问失败，请在使用指南中查看排查方法。';
   $('check').showModal();
 }
@@ -239,6 +237,52 @@ $('confirmForm').onsubmit = e => {
   request({...pending,Domains:$('verify').value.trim()});
 };
 
+let connecting = false, discovery;
+function setMode(proxy) {
+  connecting = proxy;
+  discovery?.abort();
+  $('staticMode').setAttribute('aria-pressed',String(!proxy));
+  $('proxyMode').setAttribute('aria-pressed',String(proxy));
+  $('fileLabel').hidden = $('pageFile').disabled = proxy;
+  $('appField').hidden = !proxy;
+  $('appPort').disabled = !proxy;
+  $('appPort').required = proxy;
+  $('fileHint').textContent = '单个 HTML 或含 index.html 的 ZIP，最大 32 MiB。';
+  quickHint();
+  if (proxy) detectApps();
+}
+async function detectApps() {
+  discovery?.abort();
+  const controller = new AbortController();
+  discovery = controller;
+  const sel = $('appPort');
+  $('quickError').textContent = '';
+  sel.replaceChildren(new Option('正在识别…',''));
+  $('fileHint').textContent = '正在检查已允许的本机 HTTP 端口…';
+  try {
+    const response = await fetch('/api?applications=1', {
+      headers:{Authorization:'Bearer ' + token},signal:controller.signal
+    });
+    if (!response.ok) throw Error(await response.text());
+    const ports = await response.json();
+    if (controller.signal.aborted) return;
+    sel.replaceChildren(...ports.map(p => new Option('127.0.0.1:' + p, p)));
+    if (ports.length !== 1) {
+      sel.prepend(new Option(ports.length ? '请选择要公开的应用' : '未发现运行中的应用',''));
+      sel.value = '';
+    }
+    $('fileHint').textContent = ports.length ?
+      (ports.length === 1 ? '已自动选中。' : '发现多个应用。') + '请核对端口，仅发布允许外部访问的应用。' :
+      '请在本机启动 HTTP 应用后重新识别。允许端口 ' + (state.Ports || []).join('、') + '。';
+  } catch (e) {
+    if (controller.signal.aborted) return;
+    sel.replaceChildren(new Option('未能读取应用列表',''));
+    $('fileHint').textContent = '请确认已登录且面板连接正常，再点击重新识别。';
+  }
+}
+$('staticMode').onclick = () => setMode(false);
+$('proxyMode').onclick = () => setMode(true);
+$('detect').onclick = detectApps;
 function addressInfo() {
   const raw = $('address').value.trim();
   const match = /^(?:(https?):\/\/)?([^\s:/?#@\\,，%]+)\/?$/i.exec(raw);
@@ -251,7 +295,7 @@ function addressInfo() {
   }
   const protocol = match[1]?.toLowerCase();
   const site = state.Sites.find(s => s.Domains.includes(name));
-  if (site?.Port) throw Error('此域名正在代理后端服务，不能直接覆盖。请选择其他域名。');
+  if (site && !!site.Port !== connecting) throw Error('此域名已绑定其他类型的网站。请先核对站点列表。');
   if (site && !site.Enabled) throw Error('网站已停用。请先启用，或通过编辑更新文件并保持停用。');
   const http = protocol ? protocol === 'http' : site?.HTTP ?? name.endsWith('.test');
   if (site && http !== site.HTTP) throw Error('网址协议与现有网站不同，请仅填写域名。要更改协议，请使用编辑。');
@@ -263,13 +307,13 @@ function quickHint() {
   $('quickError').textContent = '';
   const hint = $('addressHint');
   hint.textContent = '默认使用 HTTPS。请先把域名的 A 记录指向服务器公网 IPv4。';
-  $('deploy').textContent = '一键发布';
+  $('deploy').textContent = connecting ? '配置代理' : '一键发布';
   if (!$('address').value.trim()) return;
   try {
     const {name,http,site} = addressInfo();
     hint.textContent = (http ? 'http://' : 'https://') + name + ' · ' +
       (http ? 'HTTP 不加密。' : '自动申请证书，请先完成 DNS 解析。');
-    if (site) $('deploy').textContent = '更新网页';
+    if (site) $('deploy').textContent = connecting ? '更新代理' : '更新网页';
   } catch (err) { hint.textContent = err.message; }
 }
 $('address').oninput = quickHint;
@@ -278,22 +322,29 @@ $('quick').onsubmit = e => {
   e.preventDefault();
   try {
     const {name,http,site} = addressInfo();
-    const file = $('pageFile').files[0];
-    if (!file || !file.size || file.size > 32*1024*1024 || !/\.(html?|zip)$/i.test(file.name))
+    const file = connecting ? undefined : $('pageFile').files[0];
+    const port = connecting ? Number($('appPort').value) : 0;
+    if (connecting && !port) throw Error('请先识别并选择本机应用。');
+    if (!connecting && (!file || !file.size || file.size > 32*1024*1024 || !/\.(html?|zip)$/i.test(file.name)))
       throw Error('请选择非空的 HTML 或 ZIP 文件，最大 32 MiB。');
-    if (!site) {
+    if (!site && !connecting) {
       request({Action:'create',Domains:name,HTTP:http},file,name);
       return;
     }
-    pending = {quick:name,file,change:{Action:'edit',ID:site.ID,Domains:site.Domains.join(' '),SPA:site.SPA,HTTP:http}};
-    $('confirmTitle').textContent = '更新已有网站？';
-    $('details').textContent = '将用 ' + file.name + ' 替换整个网站。以下域名都会同步更新：' +
-      site.Domains.join('、') + '。保留当前版供回退。';
+    const domains = site?.Domains || [name];
+    pending = {quick:name,file,change:{Action:site ? 'edit' : 'create',ID:site?.ID,Domains:domains.join(' '),
+      SPA:!!site?.SPA,HTTP:http,Port:port,AutoProxy:connecting}};
+    $('confirmTitle').textContent = connecting ? '公开此应用？' : '更新已有网站？';
+    $('details').textContent = connecting ?
+      '将 ' + domains.join('、') + ' 的全部请求转发到 http://127.0.0.1:' + port +
+      '。请确认应用允许公开访问，且没有未受保护的管理页面。' :
+      '将用 ' + file.name + ' 替换整个网站。以下域名都会同步更新：' +
+      domains.join('、') + '。保留当前版供回退。';
     $('verifyLabel').hidden = true;
     $('verify').required = false;
     $('confirmError').textContent = '';
     $('proceed').className = 'primary';
-    $('proceed').textContent = '确认更新';
+    $('proceed').textContent = connecting ? '确认配置代理' : '确认更新';
     $('confirm').showModal();
   } catch (err) { $('quickError').textContent = err.message; }
 };

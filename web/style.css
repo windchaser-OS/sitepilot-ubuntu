@@ -107,6 +107,15 @@ dialog::backdrop{background:#0e263975;backdrop-filter:blur(3px)}
 
 #quick{padding:22px 26px;margin-bottom:22px;border-top:3px solid #0a987e}
 #quick h2{font-size:19px}
+.publishHead,.switcher,.appSelect{display:flex;align-items:center;gap:6px}
+.publishHead{justify-content:space-between;flex-wrap:wrap}
+.switcher{padding:3px;background:#eff4f5;border-radius:9px}
+.switcher button{border:none;padding:7px 13px;background:transparent;color:#566775}
+.switcher [aria-pressed=true]{background:white;color:#006750;box-shadow:0 1px 4px #173a4126}
+#appField{min-width:0}
+.appSelect{margin-top:6px}
+.appSelect select,.appSelect button{height:48px}
+.appSelect button{font-size:13px}
 .quickFields,.quickNotes{display:grid;grid-template-columns:1fr 1fr 120px;gap:20px;align-items:end}
 .quickFields label{min-width:0;margin:14px 0 0}
 .quickFields b{display:inline-grid;place-items:center;background:#e0f5ee;color:#086651;border-radius:50%;width:21px;height:21px;margin-right:4px;font-size:12px}
@@ -132,6 +141,7 @@ dialog::backdrop{background:#0e263975;backdrop-filter:blur(3px)}
  .quickFields label:first-child{grid-row:2}
  #addressHint{grid-row:3}
  .quickFields label:nth-child(2){grid-row:4}
+ #appField{grid-row:4}
  #fileHint{grid-row:5}
  #deploy{grid-row:6;margin-top:16px}
 }
