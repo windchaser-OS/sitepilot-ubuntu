@@ -35,7 +35,11 @@ func localHomepage(ctx context.Context, domain string, plain bool, path string) 
 		},
 	}
 	client := http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, scheme+"://"+domain+"/", nil)
+	method := http.MethodGet
+	if path == "" {
+		method = http.MethodHead
+	}
+	req, err := http.NewRequestWithContext(ctx, method, scheme+"://"+domain+"/", nil)
 	if err != nil {
 		return Check{Message: "网址无效"}
 	}
@@ -47,6 +51,12 @@ func localHomepage(ctx context.Context, domain string, plain bool, path string) 
 		return Check{Message: "本机 HTTP 暂不可达，请检查网站入口和 80 端口。"}
 	}
 	defer res.Body.Close()
+	if path == "" {
+		if res.StatusCode >= 400 {
+			return Check{Message: "代理入口 HEAD / 返回 " + res.Status + "。请检查后端端口，或访问应用实际提供的路径。"}
+		}
+		return Check{Match: true, Message: "本机代理入口已响应，HEAD / 返回 " + res.Status + "。请再核对应用内容。"}
+	}
 	if res.StatusCode != 200 {
 		return Check{Message: "首页返回 " + res.Status + "，请检查网站配置。"}
 	}
@@ -72,12 +82,16 @@ func compareIndex(path string, body io.Reader) Check {
 
 func (m *Manager) verify(ctx context.Context, st State, name string) (Check, bool) {
 	for _, s := range st.Sites {
-		if !s.Enabled || s.Port != 0 || !slices.Contains(s.Domains, name) {
+		if !s.Enabled || !slices.Contains(s.Domains, name) {
 			continue
 		}
 		ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 		defer cancel()
-		result := localHomepage(ctx, name, s.HTTP, filepath.Join(m.dir, "www", s.ID, s.Current, "index.html"))
+		path := ""
+		if s.Port == 0 {
+			path = filepath.Join(m.dir, "www", s.ID, s.Current, "index.html")
+		}
+		result := localHomepage(ctx, name, s.HTTP, path)
 		if strings.HasSuffix(name, ".test") {
 			result.DNS = "测试域名无需公网解析。可在 Ubuntu 上运行下方命令。"
 		} else {

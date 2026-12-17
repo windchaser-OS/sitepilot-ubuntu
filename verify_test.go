@@ -26,7 +26,7 @@ func TestCheckRestrictedToManagedSites(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := handler(m, "secret")
-	for _, host := range []string{"api.test", "unknown.test", "127.0.0.1:9180"} {
+	for _, host := range []string{"unknown.test", "127.0.0.1:9180"} {
 		req := httptest.NewRequest("GET", "http://"+addr+"/api?verify="+host, nil)
 		req.Header.Set("Authorization", "Bearer secret")
 		w := httptest.NewRecorder()

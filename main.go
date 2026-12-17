@@ -114,11 +114,16 @@ func handler(m *Manager, token string) http.Handler {
 		var st State
 		switch r.Method {
 		case "GET":
+			if r.URL.Query().Has("applications") {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(m.applications(r.Context()))
+				return
+			}
 			st, err = m.read()
 			if name := r.URL.Query().Get("verify"); name != "" && err == nil {
 				result, ok := m.verify(r.Context(), st, name)
 				if !ok {
-					http.Error(w, "只能验证已启用的静态网站，请刷新列表", 400)
+					http.Error(w, "只能验证已启用的网站，请刷新列表", 400)
 					return
 				}
 				w.Header().Set("Content-Type", "application/json")

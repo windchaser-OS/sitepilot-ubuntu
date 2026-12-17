@@ -24,9 +24,9 @@ type Manager struct {
 }
 
 type Change struct {
-	Action, ID, Domains string
-	Port, Revision      int
-	SPA, HTTP           bool
+	Action, ID, Domains  string
+	Port, Revision       int
+	SPA, HTTP, AutoProxy bool
 }
 type Upload struct {
 	Name string
@@ -131,6 +131,9 @@ func (m *Manager) change(c Change, u Upload) (State, error) {
 			}
 			if u.Name != "" {
 				return State{}, errors.New("反向代理不能上传文件")
+			}
+			if c.AutoProxy && !appResponds(context.Background(), s.Port) {
+				return State{}, errNoApp
 			}
 		} else if u.Name != "" {
 			if s.Previous != "" {
