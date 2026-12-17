@@ -16,10 +16,10 @@ elif scenario=="sample":
     scenario="live"
 elif scenario in ("static","proxy-down","proxy-up","sizes"):
     script="fleet_live.py"
-elif scenario=="refresh":
+elif scenario in ("refresh","rates"):
     script=None
 else:
-    raise SystemExit("Choose amd64, arm64, static, proxy-down, proxy-up, sizes, refresh or sample")
+    raise SystemExit("Choose amd64, arm64, static, proxy-down, proxy-up, sizes, refresh, rates or sample")
 port=int(sys.argv[2])
 if not 1024<=port<=65535:
     raise SystemExit("Use a high port forwarded to a local test guest")
@@ -47,7 +47,11 @@ with subprocess.Popen(["ssh","-NT","-o","ExitOnForwardFailure=yes",
             raise RuntimeError("SSH forward not ready")
         if tunnel.poll() is not None:
             raise RuntimeError("SSH forward closed")
-        if script is None:
+        if scenario=="rates":
+            from rates_live import check_rates
+            check_rates(opts,key)
+            sys.exit(0)
+        if scenario=="refresh":
             from refresh_live import check_auto_refresh
             check_auto_refresh(opts,key)
             sys.exit(0)

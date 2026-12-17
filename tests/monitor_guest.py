@@ -69,6 +69,7 @@ def report(count,**params):
             break
         time.sleep(.25)
     assert r["Ready"] and not r["Fault"] and r["Totals"]["Requests"]==count,r["Totals"]
+    assert not r["Skipped"] and not r["Partial"],(r["Skipped"],r["Partial"])
     return r
 
 

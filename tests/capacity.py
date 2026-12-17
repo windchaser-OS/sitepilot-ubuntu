@@ -34,6 +34,7 @@ class App(http.server.BaseHTTPRequestHandler):
     def reply(self):
         data = page(self.headers["Host"])
         self.send_response(200)
+        self.send_header("Content-Type","text/html")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         if self.command == "GET":
@@ -78,6 +79,24 @@ def visit(work):
         conn.close()
 
 
+expected_traffic={}
+def check_counters():
+    count=sum(row[0] for row in expected_traffic.values())
+    for _ in range(40):
+        report=api(query="?monitor=1&period=week&logs=1")
+        if report["Ready"] and report["Totals"]["Requests"]>=count:
+            break
+        time.sleep(.4)
+    totals=report["Totals"]
+    assert not report["Fault"] and not report["Partial"] and report["Skipped"]==0,report["Skipped"]
+    assert totals==dict(Requests=count,Views=sum(v[1] for v in expected_traffic.values()),Errors=0,
+                        Received=0,Sent=sum(v[2] for v in expected_traffic.values())),totals
+    assert len(report["Logs"])==min(100,count)
+    for row in report["Sites"]:
+        assert [row["Requests"],row["Views"],row["Sent"]]==expected_traffic[row["Name"]],row
+    return totals
+
+
 def measure(sites):
     capacity=api(query="?capacity=1")
     assert capacity["Used"]==len(sites) and capacity["Static"]==(0 if proxy else len(sites))
@@ -95,7 +114,15 @@ def measure(sites):
     mib = lambda value: round(value / 1048576, 2)
     current = [int((u / "memory.current").read_text()) for u in units]
     peak = [int((u / "memory.peak").read_text()) for u in units]
+    primary={name:s["Domains"][0] for s in sites for name in s["Domains"]}
+    for domain,_ in requests:
+        row=expected_traffic.setdefault(primary[domain],[0,0,0])
+        row[0]+=1
+        row[1]+=1
+        row[2]+=8192
+    totals=check_counters()
     print(json.dumps(dict(kind=kind, sites=len(sites), domains=len(domains), passed=count,
+                          loggedRequests=totals["Requests"], loggedSent=totals["Sent"],
                           estimatedMore=capacity["Remaining"], limiting=capacity["Reason"],
                           seconds=round(elapsed, 3), panelMiB=mib(current[0]), edgeMiB=mib(current[1]),
                           totalMiB=mib(sum(current)), panelPeakMiB=mib(peak[0]), edgePeakMiB=mib(peak[1]),
@@ -138,7 +165,10 @@ def size_trials(state):
         measured=capacity["Sizes"][site["ID"]]
         assert measured["Current"]["Bytes"]==measured["Previous"]["Bytes"]==size*mib
         assert measured["Current"]["Pages"]==1 and measured["Current"]["Files"]==3
+        expected_traffic[domain]=[2,1,traffic]
+        totals=check_counters()
         print(json.dumps(dict(pageMiB=transfer, siteMiB=size, uploads=3, retainedMiB=stored/mib,
+                              loggedRequests=totals["Requests"], loggedSent=totals["Sent"],
                               bodyBytes=traffic, zipBytes=len(package.getvalue()),
                               diskFreeMiB=round(capacity["Host"]["Free"]/mib,2),
                               sampleMiB=capacity["Sample"]["Bytes"]/mib, estimatedMore=capacity["Remaining"],
