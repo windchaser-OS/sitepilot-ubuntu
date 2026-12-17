@@ -24,9 +24,13 @@ const addr = "127.0.0.1:9180"
 
 func main() {
 	if len(os.Args) != 2 {
-		log.Fatal("usage: sitepilot serve|init|token|keygen")
+		log.Fatal("运行 sitepilot doctor 检查服务，sudo sitepilot token 查看令牌")
 	}
 	switch os.Args[1] {
+	case "doctor":
+		if !doctor() {
+			os.Exit(1)
+		}
 	case "init":
 		if err := initialize(base); err != nil {
 			log.Fatal(err)

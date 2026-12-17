@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 [ "$1" = configure ] || exit 0
+echo '[1/4] 检查 SitePilot 独立服务账号…'
 if ! getent passwd sitepilot >/dev/null; then
     adduser --quiet --system --group --home /var/lib/sitepilot --no-create-home --shell /usr/sbin/nologin sitepilot
 fi
@@ -9,6 +10,7 @@ if [ "$(id -u sitepilot)" = 0 ] || [ "$(id -gn sitepilot)" != sitepilot ] || [ "
     exit 1
 fi
 umask 077
+echo '[2/4] 准备管理令牌、站点目录与配置，保留已有站点…'
 if [ ! -s /etc/sitepilot/token ]; then
     /usr/bin/sitepilot keygen > /etc/sitepilot/token
 fi
@@ -16,6 +18,7 @@ chmod 600 /etc/sitepilot/token
 install -d -m 0750 -o sitepilot -g sitepilot /var/lib/sitepilot /var/lib/sitepilot/www /var/lib/sitepilot/data /var/lib/sitepilot/config
 runuser -u sitepilot -- /usr/bin/sitepilot init
 if [ -d /run/systemd/system ]; then
+    echo '[3/4] 配置 systemd 网站入口和本机管理面板…'
     systemctl daemon-reload
     if [ -z "${2:-}" ]; then
         systemctl enable sitepilot-edge.service sitepilot.service
@@ -23,5 +26,10 @@ if [ -d /run/systemd/system ]; then
     else
         deb-systemd-invoke restart sitepilot-edge.service sitepilot.service
     fi
+else
+    echo '[3/4] 未检测到 systemd，服务尚未启动。请按安装指南启用 systemd。'
 fi
-echo "SitePilot: http://127.0.0.1:9180/  |  sudo sitepilot token"
+echo '[4/4] 软件文件已安装。接下来请在 Ubuntu 中依次执行'
+echo '  sitepilot doctor       检查服务，预期看到 4 项通过'
+echo '  sudo sitepilot token   获取管理令牌，请勿分享'
+echo '本机打开 http://127.0.0.1:9180/ ，远程访问请先建立 SSH 隧道。'
