@@ -43,6 +43,8 @@
 
 ![实测四个网站的磁盘余量和剩余站数](disk-limit.png)
 
+另用[自动刷新测试](../tests/refresh_live.py)核对服务器上的其他文件变化。为比对已安装程序，先在同一测试机的临时目录解开安装包，此时剩余约 5.80 GiB，面板估计为 59 站。随后只在该机临时占用 192 MiB，保持管理页面可见，不点击刷新。第 59.9 秒面板降到 56 站。释放临时空间后，第 119.9 秒恢复到 59 站。这组数字随可用磁盘变化，复测应观察变化方向和能否恢复。
+
 这是合成文件测试，内容高度可压缩，实际图片、视频和字体的压缩率会不同。上传仍须符合 32 MiB 限制。所列磁盘数据是文件字节总和，不包括文件系统分配单元、目录、日志、证书和临时文件。流量不含 HTTP 头、重传、TLS 开销或应用其他请求。
 
 ## 浏览器更新和运维
@@ -84,6 +86,8 @@ export SITEPILOT_DISPOSABLE=yes
 python tests/tunnel.py static 22295 testkey known-static
 python tests/tunnel.py proxy-down 22296 testkey known-proxy
 python tests/tunnel.py sizes 22297 testkey known-sizes
+# 在同一测试机上保持面板可见，等待两轮自动刷新
+python tests/tunnel.py refresh 22297 testkey known-sizes
 # 在第二台机的 127.0.0.1:3001 恢复一个根路径正常响应的 HTTP 服务后执行
 python tests/tunnel.py proxy-up 22296 testkey known-proxy
 # 另两台空站点测试机，先在各自的 127.0.0.1:3001 启动测试服务
