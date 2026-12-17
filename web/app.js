@@ -83,7 +83,8 @@ async function request(change, file, quickName) {
     if (error) error.textContent = text;
     else notify(text);
   } finally {
-    $('address').disabled = $('pageFile').disabled = false;
+    $('address').disabled = false;
+    $('pageFile').disabled = connecting;
     $('quickStatus').textContent = '';
     busy = false;
     document.querySelectorAll('button').forEach(b => b.disabled = false);
