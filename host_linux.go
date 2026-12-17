@@ -6,12 +6,14 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 )
 
 // Ask the filesystem containing the actual www directory, not necessarily /.
 // Bavail excludes blocks reserved for root; SitePilot is unprivileged.
-func inspectHost(dir string) hostResources {
+func readHostTotals(dir string) (hostResources, int64) {
 	h := defaultHost()
+	var free int64
 	target := filepath.Join(dir, "www")
 	if _, err := os.Lstat(target); os.IsNotExist(err) {
 		target = dir
@@ -25,11 +27,35 @@ func inspectHost(dir string) hostResources {
 		}
 		h.Disk = int64(st.Blocks) * unit
 		h.Free = int64(st.Bavail) * unit
+		free = int64(st.Bfree) * unit
 		h.Inodes = int64(st.Files)
 		h.FreeInodes = int64(st.Ffree)
 	}
 	raw, _ := os.ReadFile("/proc/meminfo")
 	parseMemory(&h, raw)
+	return h, free
+}
+
+func readHostSample(dir string) hostReading {
+	h, free := readHostTotals(dir)
+	cpu, _ := os.ReadFile("/proc/stat")
+	net, _ := os.ReadFile("/proc/net/dev")
+	// Avoid counting both sides of local bridges, container links and tunnels.
+	// A network namespace without device links can still expose a veth.
+	devices := map[string]bool{}
+	paths, _ := filepath.Glob("/sys/class/net/*/device")
+	for _, path := range paths {
+		name := filepath.Base(filepath.Dir(path))
+		if name != "lo" {
+			devices[name] = true
+		}
+	}
+	return hostReading{at: time.Now(), cpu: parseCPUCounters(cpu), links: parseLinkCounters(net, devices),
+		memory: h.Memory, available: h.Available, disk: h.Disk, diskFree: free, diskAvailable: h.Free}
+}
+
+func inspectHost(dir string) hostResources {
+	h, _ := readHostTotals(dir)
 	groups, _ := os.ReadFile("/proc/self/cgroup")
 	for _, line := range strings.Split(string(groups), "\n") {
 		if path, ok := strings.CutPrefix(line, "0::"); ok && filepath.IsAbs(path) {
