@@ -11,7 +11,7 @@ if not errorlevel 1 goto installed
 echo [2/4] 准备注册 Ubuntu 24.04。不会删除现有发行版。
 if not exist "%IMAGE%" goto online
 echo 正在验证 Ubuntu 离线镜像，请稍候。
-powershell.exe -NoProfile -Command "if ((Get-FileHash -LiteralPath $env:IMAGE).Hash -ne 'bb415d824822c4b878125729af451a5d18fb13d1cf5cbed9a7393ad64ac6039e') {exit 1}"
+certutil.exe -hashfile "%IMAGE%" SHA256 | findstr.exe /i /x "bb415d824822c4b878125729af451a5d18fb13d1cf5cbed9a7393ad64ac6039e"
 if errorlevel 1 goto badimage
 wsl.exe --install --from-file "%IMAGE%" --name Ubuntu-24.04 --no-launch
 if errorlevel 1 goto wslerror
