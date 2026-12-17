@@ -19,7 +19,8 @@ with zipfile.ZipFile(archive, "w") as z:
     z.writestr("dist/site.css", "body{color:teal}")
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH") or None)
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH") or None,
+        args=["--host-resolver-rules=MAP ordinary.test 127.0.0.1, MAP www.ordinary.test 127.0.0.1"])
     page = browser.new_page(viewport={"width": 1240, "height": 960})
     page.set_default_timeout(25000)
     page.goto("http://127.0.0.1:19180/")

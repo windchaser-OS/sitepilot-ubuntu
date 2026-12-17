@@ -44,6 +44,10 @@ def try_update(page, live=False):
         expect(loc("#autoCheck")).to_contain_text("本机验证通过")
     loc("#check .primary").click()
     visit({"/":old})
+    if live:
+        visitor=page.context.browser.new_page()
+        visitor.goto("http://ordinary.test:19080/")
+        expect(visitor.locator("h1")).to_have_text("version A")
     loc("#address").fill(alias)
     loc("#pageFile").set_input_files({"name":"new.html","mimeType":"text/html","buffer":new})
     expect(loc("#deploy")).to_have_text("更新网页")
@@ -60,6 +64,9 @@ def try_update(page, live=False):
     expect(loc("#total")).to_have_text("1")
     expect(loc("#domains")).to_have_text("2")
     visit({"/":new})
+    if live:
+        visitor.reload()
+        expect(visitor.locator("h1")).to_have_text("version B")
     # Invalid replacement must leave the last known good website online.
     loc("#address").fill(host)
     loc("#pageFile").set_input_files(bundle({"styles/site.css":"bad"}))
@@ -93,6 +100,9 @@ def try_update(page, live=False):
     loc("#proceed").click()
     expect(loc("#confirm")).not_to_be_visible()
     visit({"/":old})
+    if live:
+        visitor.reload()
+        expect(visitor.locator("h1")).to_have_text("version A")
     loc("#maintenance").click()
     backup(".backupCurrent",{"index.html":old})
     loc("#ops .siteUpdate").click()
@@ -127,6 +137,14 @@ def try_update(page, live=False):
         expect(loc("#autoCheck")).to_contain_text("docs/index.html 与上传内容一致")
     loc("#check .primary").click()
     visit({"/":page_v3,"/main.css":assets["main.css"],"/docs/":b"new article"})
+    if live:
+        visitor.reload()
+        expect(visitor.locator("h1")).to_have_text("third")
+        expect(visitor.locator("body")).to_have_css("color","rgb(0, 0, 128)")
+        visitor.goto("http://www.ordinary.test:19080/docs/")
+        expect(visitor.locator("body")).to_have_text("new article")
+        visitor.close()
+        print("PASS independent visitor reload A -> B -> A, ZIP styles and single-page update via alias")
     loc("#maintenance").click()
     backup(".backupPrevious",assets)
     backup(".backupCurrent",{**assets,"docs/index.html":b"new article"})
