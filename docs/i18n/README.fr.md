@@ -118,10 +118,10 @@ Navigateur du visiteur
                                    ├── example.org                    →  Site B
                                    └── api.example.com                →  Application locale sur 3001
 
-Navigateur d’administration → poste local 127.0.0.1:19180 → tunnel SSH chiffré → serveur 127.0.0.1:9180
-        │
-        ▼
-   SitePilot  ── validation et rechargement ──▶  Caddy
+Navigateur d’administration → poste local 127.0.0.1:19180
+    │  tunnel SSH chiffré
+    ▼
+serveur 127.0.0.1:9180 → SitePilot ── validation et rechargement ──▶ Caddy
 ~~~
 
 1. **DNS trouve l’adresse.** Plusieurs [enregistrements A](https://www.cloudflare.com/learning/dns/dns-records/dns-a-record/) peuvent pointer vers une IPv4. Saisissez uniquement l’IP dans le champ A. L’URL et le protocole déterminent le chemin et le port.

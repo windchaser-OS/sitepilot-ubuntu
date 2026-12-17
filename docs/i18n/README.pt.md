@@ -118,10 +118,10 @@ Navegador do visitante
                                    ├── example.org                    →  Site B
                                    └── api.example.com                →  Aplicativo local em 3001
 
-Navegador do administrador → local 127.0.0.1:19180 → túnel SSH criptografado → servidor 127.0.0.1:9180
-        │
-        ▼
-   SitePilot  ── validar e recarregar ──▶  Caddy
+Navegador do administrador → local 127.0.0.1:19180
+    │  túnel SSH criptografado
+    ▼
+servidor 127.0.0.1:9180 → SitePilot ── validar e recarregar ──▶ Caddy
 ~~~
 
 1. **O DNS localiza o endereço.** Vários [registros DNS do tipo A](https://www.cloudflare.com/learning/dns/dns-records/dns-a-record/) podem apontar para um único IPv4. Informe só o IP no registro A. A URL e o protocolo determinam o caminho e a porta.

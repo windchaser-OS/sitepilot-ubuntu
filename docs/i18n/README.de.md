@@ -118,10 +118,10 @@ Browser des Besuchers
                                    ├── example.org                    →  Website B
                                    └── api.example.com                →  Lokale Anwendung auf Port 3001
 
-Admin-Browser → lokal 127.0.0.1:19180 → verschlüsselter SSH-Tunnel → Server 127.0.0.1:9180
-        │
-        ▼
-   SitePilot  ── prüfen und neu laden ──▶  Caddy
+Admin-Browser → lokal 127.0.0.1:19180
+    │  verschlüsselter SSH-Tunnel
+    ▼
+Server 127.0.0.1:9180 → SitePilot ── prüfen und neu laden ──▶ Caddy
 ~~~
 
 1. **DNS ermittelt die Adresse.** Mehrere [A-Einträge im DNS](https://www.cloudflare.com/learning/dns/dns-records/dns-a-record/) können auf dieselbe IPv4-Adresse verweisen. In den A-Eintrag gehört nur die IP-Adresse. URL und Protokoll bestimmen Pfad und Port.

@@ -118,10 +118,10 @@ Visitor’s browser
                                    ├── example.org                    →  Site B
                                    └── api.example.com                →  Local app on 3001
 
-Admin browser → local 127.0.0.1:19180 → encrypted SSH tunnel → server 127.0.0.1:9180
-        │
-        ▼
-   SitePilot  ── validate and reload ──▶  Caddy
+Admin browser → local 127.0.0.1:19180
+    │  encrypted SSH tunnel
+    ▼
+server 127.0.0.1:9180 → SitePilot ── validate and reload ──▶ Caddy
 ~~~
 
 1. **DNS finds the address.** Several [DNS A records](https://www.cloudflare.com/learning/dns/dns-records/dns-a-record/) can point to one IPv4. Enter just the IP address in the A record. The URL and protocol determine path and port.
