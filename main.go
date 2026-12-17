@@ -23,9 +23,14 @@ var assets embed.FS
 const addr = "127.0.0.1:9180"
 
 func main() {
+	args, err := cliArgs(os.Args[1:])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	action := ""
-	if len(os.Args) == 2 {
-		action = os.Args[1]
+	if len(args) == 1 {
+		action = args[0]
 	}
 	switch action {
 	case "doctor":
@@ -41,9 +46,13 @@ func main() {
 	case "token":
 		token, err := os.ReadFile("/etc/sitepilot/token")
 		if err != nil {
-			log.Fatal("请使用 sudo sitepilot token")
+			log.Fatal(tr("sudoHint"))
 		}
-		fmt.Print(string(token))
+		if interactive() {
+			(&console{token: strings.TrimSpace(string(token)), out: os.Stdout}).showKey()
+		} else {
+			fmt.Print(string(token))
+		}
 	case "serve":
 		key, err := os.ReadFile(filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "token"))
 		token := strings.TrimSpace(string(key))
@@ -68,7 +77,7 @@ func main() {
 		server := &http.Server{Addr: addr, Handler: handler(m, token), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 2 * time.Minute, WriteTimeout: 4 * time.Minute, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16384}
 		log.Fatal(server.ListenAndServe())
 	default:
-		if err := runCLI(os.Args[1:]); err != nil {
+		if err := runCLI(args); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

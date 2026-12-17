@@ -11,21 +11,21 @@ func doctor() bool {
 	ok := true
 	check := func(name string, pass bool, guide string) {
 		if pass {
-			fmt.Println("[通过]", name)
+			fmt.Println(tr("pass"), name)
 			return
 		}
 		ok = false
-		fmt.Println("[检查]", name, "。", guide)
+		fmt.Println(tr("inspect"), name, " · ", guide)
 	}
-	check("systemd 正在管理服务", exec.Command("systemctl", "show", "--property=Version", "--value").Run() == nil, "请使用启用了 systemd 的 Ubuntu Server。")
+	check(tr("systemd"), exec.Command("systemctl", "show", "--property=Version", "--value").Run() == nil, tr("needSystemd"))
 	for _, s := range []string{"sitepilot-edge", "sitepilot"} {
-		check(s+" 服务运行中", exec.Command("systemctl", "is-active", "--quiet", s).Run() == nil, "查看日志 sudo journalctl -u "+s+" -n 30 --no-pager")
+		check(s+" · "+tr("serviceUp"), exec.Command("systemctl", "is-active", "--quiet", s).Run() == nil, "sudo journalctl -u "+s+" -n 30 --no-pager")
 	}
-	check("本机面板可达且要求登录", panelReady(5*time.Second), "检查端口 sudo ss -lntp | grep :9180")
+	check(tr("authCheck"), panelReady(5*time.Second), "sudo ss -lntp | grep :9180")
 	if ok {
-		fmt.Println("4 项通过。运行 sudo sitepilot menu 管理网站，或用 sitepilot tunnel 查看远程访问步骤。")
+		fmt.Println(tr("allPassed"), " · sudo sitepilot menu · sitepilot tunnel")
 	}
-	fmt.Println("自检范围为本机服务。网站解析、证书和后端请点击站点旁的「验证」。")
+	fmt.Println(tr("doctorScope"))
 	return ok
 }
 

@@ -75,12 +75,22 @@ assert old not in tty("0\n", "menu")
 assert old in tty("11\n0\n", "menu")
 assert "已取消" in tty("12\nno\n0\n") and run("token").strip() == old
 print("PASS first login, menu, SSH instructions, token disclosure and cancellation", flush=True)
+for code in "zh en es fr de pt ru ja ko ar".split():
+    assert "--lang" in run("--lang",code,"--help")
+    assert "127.0.0.1:19180:127.0.0.1:9180" in run("--lang",code,"tunnel")
+assert "Site manager" in tty("14\n2\n0\n")
+assert "Site manager" in run("--help")
+assert "站点管理" in run("--lang","zh","--help")
+assert "Site manager" in run("--help")
+assert "站点管理" in tty("14\n1\n0\n")
 assert "cli.test" not in run("list")
+print("PASS ten CLI locales, persistent choice and temporary override", flush=True)
 with tempfile.TemporaryDirectory() as d:
     page = Path(d) / "index.html"
     page.write_text("v1")
     run("publish", "cli.test", str(page))
     assert visit() == b"v1"
+    assert "Local check passed" in run("--lang","en","verify","cli.test")
     before = pid()
     reset = tty("12\nRESET\n1\n0\n")
     key = run("token").strip()

@@ -53,3 +53,20 @@ func TestPerRequestLanguage(t *testing.T) {
 		t.Fatal("format")
 	}
 }
+
+func TestCLILocales(t *testing.T) {
+	old := cliLocale
+	defer func() { cliLocale = old }()
+	for _, code := range languages {
+		args, err := cliArgs([]string{"--lang", code, "menu"})
+		if err != nil || !slices.Equal(args, []string{"menu"}) || cliLocale != locale(code) {
+			t.Fatal(code, args, err)
+		}
+		if !strings.Contains(helpText(), catalogs[cliLocale]["newKey"]) || !strings.Contains(tunnelHelp(), "127.0.0.1:19180:127.0.0.1:9180") {
+			t.Fatal(code)
+		}
+	}
+	if _, err := cliArgs([]string{"--lang", "invalid"}); err == nil {
+		t.Fatal("invalid language")
+	}
+}
