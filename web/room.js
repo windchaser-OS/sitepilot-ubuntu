@@ -110,7 +110,7 @@ const room=(() => {
     $('roomBasis').textContent=r&&!r.Incomplete?t(basis,bytes(r.Sample.Bytes)):t(loadError||(!r?'roomPending':'roomUnknown'));
     $('roomCount').textContent=number(r?.Remaining);
     $('roomCount').classList.toggle('low',r?.Remaining===0);
-    $('roomReason').textContent=r?note({count:r.Remaining,reason:r.Reason}):'';
+    $('roomReason').textContent=r?(r.Demo?t('roomDemo')+' · ':'')+note({count:r.Remaining,reason:r.Reason}):'';
     $('roomCPU').textContent=h.CPUs?number(h.CPUs)+' vCPU':'—';
     meter('roomDisk','diskBar',h.Free,h.Disk);
     meter('roomMemory','ramBar',h.Available,h.Memory);

@@ -73,7 +73,7 @@ def build():
               symbols+'<div class="wallpaper"></div><main>'+budget+'</main>', scripts)
     body = source.split("<body>", 1)[1].split("</body>", 1)[0].replace('id="auth"', 'id="auth" hidden')
     body = body.replace('id="key" type="password"', 'id="key" disabled type="hidden"')
-    app = read("app.js").replace("fetch(", "previewRequest(")
+    app = (read("inspection.js") + "\n" + read("room.js") + "\n" + read("app.js")).replace("fetch(", "previewRequest(")
     app = app.replace("let token = session.get('sitepilot') || '';", "let token = '';")
     app = app.replace("session.set('sitepilot', token);", "").replace("session.remove('sitepilot');", "")
     app = app.replace("if (token) request();", "request();")
