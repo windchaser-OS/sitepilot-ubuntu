@@ -93,6 +93,8 @@ python tests/tunnel.py proxy-up 22296 testkey known-proxy
 # 另两台空站点测试机，先在各自的 127.0.0.1:3001 启动测试服务
 python tests/tunnel.py amd64 22293 testkey known-amd64
 python tests/tunnel.py arm64 22294 testkey known-arm64
+# 先生成离线手册，以下命令要求 garden.test 尚未绑定
+python tests/tunnel.py sample 22293 testkey known-amd64
 ~~~
 
 ## 其他验证
@@ -106,5 +108,6 @@ Ubuntu Server 24.04.5 的 amd64 和 arm64 两个架构均测试了安装、自�
 - `tests/live.py` 使用真实浏览器连接本地 SSH 转发的 `127.0.0.1:19180`，发布 HTML、ZIP 和反向代理，核对页面返回的实际验证结果。
 - `tests/upgrade.py` 验证从 1.2.0 升级到 1.3.0 后原配置、令牌、主域名与别名响应一致，旧站无需重新上传即可读取大小。
 - `tests/offline.py` 检查离线预览、分组估算、语言切换和刷新还原，并监听是否有 HTTP 网络请求。
+- `tests/sample.py` 从生成的手册实际下载示例站和新版文章，分别在离线面板和 amd64 的 Ubuntu 上发布、更新子页、回退。独立访客窗口在真实测试机上看到周六、周日、周六三次内容变化。
 - `tests/rotate_live.py` 仅针对本地虚拟机的 SSH 转发端口和测试密钥。使用单独的浏览器会话确认旧令牌返回 401、自动注销，以及新令牌登录后原有站点仍在。
 - `tests/distribution.py` 核对本地压缩包字节、SHA-256、原始记录、说明链接、手册目录、内嵌截图与小屏布局。

@@ -11,12 +11,15 @@ if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or len(sys.argv)!=5:
 scenario=sys.argv[1]
 if scenario in ("amd64","arm64"):
     script="live.py"
+elif scenario=="sample":
+    script="sample.py"
+    scenario="live"
 elif scenario in ("static","proxy-down","proxy-up","sizes"):
     script="fleet_live.py"
 elif scenario=="refresh":
     script=None
 else:
-    raise SystemExit("Choose amd64, arm64, static, proxy-down, proxy-up, sizes or refresh")
+    raise SystemExit("Choose amd64, arm64, static, proxy-down, proxy-up, sizes, refresh or sample")
 port=int(sys.argv[2])
 if not 1024<=port<=65535:
     raise SystemExit("Use a high port forwarded to a local test guest")

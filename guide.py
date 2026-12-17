@@ -1,6 +1,7 @@
 """Build the offline guide, preview, sizing page and optional local server bundle."""
 import base64
 import hashlib
+import io
 from pathlib import Path
 import re
 import zipfile
@@ -18,6 +19,22 @@ doc = markdown.Markdown(extensions=["fenced_code", "tables", "toc", "sane_lists"
     "toc": {"toc_depth": "2-2", "slugify": slugify_unicode}
 })
 source = (root / "README.md").read_text(encoding="utf-8")
+# Keep the two practice files available even when only the guide was saved.
+practice = root / "examples" / "update"
+archive = io.BytesIO()
+with zipfile.ZipFile(archive, "w") as z:
+    for name in ("index.html", "news/index.html", "site.css"):
+        z.writestr(zipfile.ZipInfo(name), (practice/"site"/name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+downloads = []
+for name, mime, data in [
+    ("garden-v1.zip", "application/zip", archive.getvalue()),
+    ("news-v2.html", "text/html", (practice/"news-v2.html").read_bytes()),
+]:
+    (dist/name).write_bytes(data)
+    encoded = base64.b64encode(data).decode("ascii")
+    downloads.append(f'<a download="{name}" href="data:{mime};base64,{encoded}">保存 {name}</a>')
+heading = "### 先用示例练一次"
+source = source.replace(heading, heading+'\n\n<div class="samples">'+" ".join(downloads)+'</div>', 1)
 measurements = (root / "docs" / "benchmarks.md").read_text(encoding="utf-8")
 measurements = re.sub(r'(!\[[^\]]*\]\()([^/)]+\.png\))', r'\1docs/\2', measurements)
 # Include the benchmark report in the local document, even when disconnected.
@@ -35,7 +52,7 @@ for path in (root / "docs").glob("*.png"):
 
 def repo_link(match):
     value = match.group(1)
-    if value.startswith(("https://", "http://", "#")):
+    if value.startswith(("https://", "http://", "#", "data:application/zip;base64,", "data:text/html;base64,")):
         return match.group(0)
     path = root / value
     if not path.exists():
@@ -70,6 +87,9 @@ nav a:hover{background:#e7f0ff}
 .local a{background:#eaf2ff;font-size:14px;font-weight:600;margin:0 0 6px;text-align:center}
 .local a:first-child{background:#096ad9;color:white}.local a:first-child:hover{background:#075fc2}
 .local small{display:block;font-size:12px;line-height:1.55;color:#596272}
+.samples{display:flex;flex-wrap:wrap;gap:9px}
+.samples a{border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;background:#eaf2ff;text-decoration:none}
+.samples a:hover{background:#dbeaff}
 h1,h2,h3{line-height:1.48}h1{margin-top:0;font-size:28px}
 h2{border-top:1px solid #e3e6ee;padding-top:23px;margin-top:38px;font-size:23px;letter-spacing:-.3px}
 h3{margin-top:26px;font-size:18px}li{margin:8px 0}

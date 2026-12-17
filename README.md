@@ -302,6 +302,18 @@ curl -i https://example.com/
 
 不需要重建网站或改 DNS。在**网站列表**找到域名，点击「更新网页」。也可以从「运维中心」进入，或者在发布框中输入已绑定的主域名或别名。建议先备份，尤其是准备替换多个文件时。
 
+### 先用示例练一次
+
+打开离线手册中的「普通更新、备份和回退」，保存示例站 `garden-v1.zip` 和新版文章 `news-v2.html`。文件已嵌入手册，也可以查看[示例源文件](examples/update)。不要上传服务器安装套件 ZIP。
+
+1. 点手册里的「打开离线面板」，输入 `garden.test`，选择 **garden-v1.zip**。展开大小预览，看到两个页面和三个文件后点「一键发布」。
+2. 在网站列表找到 `garden.test`，点「更新网页」。选 **news-v2.html**，在「更新范围」选 `news/index.html`，确认更新。保留首页和共用样式。
+3. 打开「运维中心」查看记录，再点「回退」。离线面板只模拟站点状态，不执行上传的网页。真实 Ubuntu 测试时，在访客端打开 `/news/` 可看到通知从周六改为周日，回退后恢复周六。`.test` 在访客端需要本地解析。
+
+![在 Ubuntu 上只更新文章后，访客刷新能看到周日的通知](docs/garden-preview.png)
+
+### 选择更新范围
+
 | 想做的事 | 选什么文件 | 在面板中如何确认 |
 |---|---|---|
 | 只换首页 | 新的 HTML | 多文件站默认「仅替换 index.html，保留其他文件」。单文件站直接替换首页 |
@@ -473,6 +485,7 @@ python -m pip install playwright
 python -m playwright install chromium
 SITEPILOT_BROWSER=1 go test -count=1 -run TestBrowser -timeout 2m
 python tests/offline.py
+python tests/sample.py
 python tests/distribution.py
 ~~~
 
