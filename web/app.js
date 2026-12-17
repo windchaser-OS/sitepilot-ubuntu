@@ -39,9 +39,9 @@ function notify(text) {
 }
 function logout() {
   probe?.abort();
+  pending = editing = state = null;
   opsCenter.clear();
   room.clear();
-  pending = editing = state = null;
   tab = 'all';
   $('query').value = '';
   $('notice').hidden = true;

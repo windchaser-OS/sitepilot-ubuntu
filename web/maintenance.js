@@ -5,6 +5,7 @@ const opsCenter=(()=>{
   let session,scan,downloading=false;
   const actions={create:'newSite',edit:'editSite',enable:'enable',disable:'disable',rollback:'rollback',delete:'remove',reload:'reloadRoutes'};
   function cancel() {
+    liveMonitor.close();
     session?.abort();
     scan?.abort();
     scan=null;
@@ -12,6 +13,7 @@ const opsCenter=(()=>{
   }
   function clear() {
     cancel();
+    liveMonitor.clear();
     for (const id of ['opsHealth','opsEvents','opsSites','opsError','opsRevision','scanProgress']) $(id).replaceChildren();
   }
   async function get(query,ctrl) {
@@ -81,6 +83,7 @@ const opsCenter=(()=>{
     name.dir='ltr';
     info.append(name,el('small',site.Enabled?(site.Port?t('proxy'):t('staticSite')):t('disabled'),'siteResult'));
     const tools=el('div','','opsTools');
+    info.append(el('small','','siteUsage'));
     function button(key,cls,run) {
       const b=el('button',t(key),cls);
       b.onclick=()=>run(b);
@@ -98,6 +101,7 @@ const opsCenter=(()=>{
       }
       if (site.Previous) button('rollback','siteRollback',()=>action('rollback'));
     }
+    button('accessLogs','openLogs',()=>liveMonitor.logsFor(site.ID));
     button('edit','siteEdit',()=>{$('ops').close();edit(site);});
     button(site.Enabled?'disable':'enable','siteToggle',()=>action('toggle'));
     const details=el('div','','opsChecks');
@@ -187,6 +191,7 @@ const opsCenter=(()=>{
       if (ctrl.signal.aborted) return;
       if (info.Revision!==state.Revision) throw Error(t('stale'));
       draw(info);
+      liveMonitor.open();
     } catch (e) {
       if (ctrl.signal.aborted) return;
       $('opsRevision').textContent='';
@@ -194,6 +199,7 @@ const opsCenter=(()=>{
     }
   }
   function init() {
+    liveMonitor.init();
     $('maintenance').onclick=open;
     $('ops').onclose=()=>{if (!$('ops').open) cancel();};
     $('reloadRoutes').onclick=confirmReload;

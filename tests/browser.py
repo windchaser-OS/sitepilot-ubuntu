@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         expect(loc("#login button")).to_have_text(page.evaluate("t('signIn')"))
     page.reload()
     loc("#auth summary").click()
-    expect(loc("details")).to_contain_text("sudo sitepilot menu")
+    expect(loc("#auth details")).to_contain_text("sudo sitepilot menu")
     loc("#auth summary").click()
     loc("#key").fill("wrong")
     loc("#login button").click()
@@ -157,6 +157,14 @@ with sync_playwright() as pw:
                 expect(loc("#opsSites .opsSite")).to_have_count(2)
                 expect(loc("#opsEvents .event").first).to_be_visible()
                 expect(loc("#scanSites")).to_have_text(page.evaluate("t('scanSites')"))
+                for tab in ["#tabTraffic","#tabLogs","#tabSites"]:
+                    loc(tab).click()
+                    if tab=="#tabTraffic":
+                        expect(loc("#trafficRows .trafficRow")).to_have_count(2)
+                    for width in [1240, 735, 375, 320]:
+                        page.set_viewport_size({"width":width,"height":860})
+                        assert loc("#ops").evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (lang,tab,width)
+                    page.set_viewport_size({"width":1240,"height":860})
             for width in [1240, 375, 320]:
                 page.set_viewport_size({"width":width,"height":860})
                 assert loc(modal).evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (lang,modal,width)

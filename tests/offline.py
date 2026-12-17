@@ -1,6 +1,7 @@
 """Run after python offline.py. Fail if a preview tries any HTTP request."""
 import os
 from size_panel import example
+from monitor_panel import panel_checks
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -31,6 +32,7 @@ with sync_playwright() as pw:
     expect(loc("#roomReason")).to_contain_text("演示服务器")
     expect(loc("#roomCount")).to_have_text("197")
     page.screenshot(path=str(dist / "preview.png"))
+    panel_checks(page)
     loc("#address").fill("preview.test")
     loc("#pageFile").set_input_files(example())
     expect(loc("#quickSize")).to_contain_text("2 MiB")

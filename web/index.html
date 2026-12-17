@@ -10,6 +10,7 @@
 <script defer src="/capacity.js"></script>
 <script defer src="/inspection.js"></script>
 <script defer src="/room.js"></script>
+<script defer src="/monitor.js"></script>
 <script defer src="/maintenance.js"></script>
 <script defer src="/app.js"></script>
 </head>
@@ -173,16 +174,76 @@
 <p data-msg="sshOpen">打开 http://127.0.0.1:19180/ 登录。按 Ctrl+C 关闭隧道。管理端口 9180 只需监听本机。</p>
 </dialog>
 <dialog id="ops" aria-labelledby="opsTitle">
-<div class="bar"><h2 id="opsTitle" data-msg="maintenance">运维中心</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>
+<div class="bar monitorBar">
+<h2 id="opsTitle" data-msg="maintenance">运维中心</h2>
+<small id="monitorStamp"></small>
+<button id="pauseMonitor" data-msg="pauseMonitor">暂停刷新</button>
+<button class="close" data-aria-label="close" aria-label="关闭">×</button>
+</div>
+<div id="monitorCards">
+<div class="gauge cpu"><h3>CPU</h3><strong id="metricCPU">—</strong><small data-msg="sampleRate">近 60 秒 · 每 3 秒采样</small><svg class="trend" viewBox="0 0 204 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="gauge ram"><h3 data-msg="ramLimit">内存</h3><strong id="metricRAM">—</strong><small id="ramSize">—</small><svg class="trend" viewBox="0 0 204 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="gauge disk"><h3 data-msg="diskUsage">站点所在磁盘</h3><strong id="metricDisk">—</strong><small id="diskSize">—</small><svg class="trend" viewBox="0 0 204 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<div class="gauge network"><h3 data-msg="bandwidth">网络带宽</h3>
+<strong class="tx" dir="ltr" data-title="outbound">↑ <span id="metricTX">—</span></strong><small class="rx" dir="ltr" data-title="inbound">↓ <span id="metricRX">—</span></small>
+<svg class="trend" viewBox="0 0 204 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+</div>
+<details id="monitorInfo">
+<summary><span data-msg="linkLimit">带宽上限与占用率</span> <bdi id="loadPercent"></bdi></summary>
+<div class="limitForm">
+<label><span data-msg="outbound">上行</span> · Mbps<input id="upLimit" inputmode="decimal" type="number" step="any" min="0" max="10000000" placeholder="100"></label>
+<label><span data-msg="inbound">下行</span> · Mbps<input id="downLimit" inputmode="decimal" type="number" step="any" min="0" max="10000000" placeholder="100"></label>
+<small data-msg="linkNote">速率包含整机网络流量。填入运营商提供的上限可查看占用率，仅在本次会话有效。</small>
+</div>
+</details>
+<small id="monitorWarning" role="status" class="issue"></small>
+<div class="monitorNav">
+<div id="opsTabs" role="group" data-aria-label="maintenance" aria-label="运维中心">
+<button id="tabSites" aria-pressed="true" aria-controls="managePane" data-msg="manageSites">网站运维</button>
+<button id="tabTraffic" aria-pressed="false" aria-controls="trafficPane" data-msg="traffic">访问统计</button>
+<button id="tabLogs" aria-pressed="false" aria-controls="logsPane" data-msg="accessLogs">访问日志</button>
+</div>
+<select id="trafficPeriod" data-aria-label="period" aria-label="统计时段">
+<option value="hour" data-msg="thisHour">本小时</option><option value="day" data-msg="today" selected>今天</option><option value="week" data-msg="lastWeek">近 7 天</option>
+</select>
+</div>
+<small id="periodHint"></small>
+<p class="error" id="opsError" role="alert"></p>
+<div id="managePane">
 <div id="opsHealth"></div>
 <div class="opsBar"><small id="opsRevision"></small><button id="opsRefresh" data-msg="refresh">刷新列表</button>
 <button id="reloadRoutes" data-msg="reloadRoutes">校验并重载配置</button></div>
-<p class="error" id="opsError" role="alert"></p>
 <div class="opsBar"><h3 data-msg="siteList">网站列表</h3><small id="scanProgress" role="status"></small><button id="scanSites" class="primary" data-msg="scanSites">全站巡检</button></div>
 <div id="opsSites"></div>
 <small id="backupNotice" data-msg="backupNote">备份仅含所选静态版本的文件。请妥善保存。</small>
 <h3 data-msg="history">近期操作</h3>
 <div id="opsEvents"></div>
+</div>
+<div id="trafficPane" hidden>
+<div id="trafficTotals"></div>
+<div class="trafficBar"><h3 data-msg="siteList">网站列表</h3>
+<label for="sortTraffic" data-msg="sortBy">排序</label>
+<select id="sortTraffic"><option value="Sent" data-msg="sentBytes">出站流量</option><option value="Received" data-msg="recvBytes">入站流量</option><option value="Views" data-msg="views">浏览</option><option value="Requests" data-msg="requests">请求</option><option value="Errors" data-msg="errors">错误</option></select></div>
+<div class="sheetTable">
+<div class="trafficRow tableHead" id="trafficHeader"><span data-msg="domain">域名</span><span data-msg="views">浏览</span><span data-msg="requests">请求</span><span data-msg="errors">错误</span><span data-msg="recvBytes">入站流量</span><span data-msg="sentBytes">出站流量</span><span></span></div>
+<div id="trafficRows"></div>
+</div>
+<small data-msg="countNote">浏览统计成功返回 HTML 的 GET 请求，包含爬虫。别名合并。错误含 4xx 与 5xx。流量仅计 HTTP 正文。</small>
+</div>
+<div id="logsPane" hidden>
+<div id="logFilter">
+<select id="logSite" data-aria-label="domain" aria-label="域名"></select>
+<select id="logCode" data-aria-label="status" aria-label="状态"><option value="" data-msg="anyStatus">全部状态</option><option value="2">2xx</option><option value="3">3xx</option><option value="4">4xx</option><option value="5">5xx</option><option value="1">1xx</option></select>
+<input id="logSearch" type="search" maxlength="60" data-placeholder="findPath" data-aria-label="findPath" placeholder="搜索域名或路径" aria-label="搜索域名或路径">
+<button id="logReset" data-msg="resetFilter">清除筛选</button>
+</div>
+<div class="sheetTable">
+<div class="logRow tableHead"><span data-msg="localTime">本地时间</span><span data-msg="status">状态</span><span data-msg="requestPath">请求路径</span><span data-msg="clientIP">来源网段</span><span data-msg="duration">耗时</span><span data-msg="logBytes">入站 / 出站</span></div>
+<div id="accessRows"></div><div id="logEmpty" hidden data-msg="noHits">此范围内没有访问记录</div>
+</div>
+<small id="logCount"></small>
+<small data-msg="logNote">每站从最近 100 条记录中筛选，最多展示 100 条。隐藏查询参数和请求头，来源 IP 已脱敏。</small>
+</div>
 </dialog>
 <dialog id="roomSheet" aria-labelledby="roomTitle">
 <div class="bar"><h2 id="roomTitle" data-msg="roomDetails">容量详情</h2><button class="close" data-aria-label="close" aria-label="关闭">×</button></div>

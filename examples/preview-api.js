@@ -46,8 +46,46 @@ function previewRoom() {
   const result=siteFiles.project(info,sample);
   return {...info,Reason:result.reason,Remaining:result.count};
 }
+// Deterministic examples, updated in memory only. The report carries a Demo flag.
+function previewMonitor(q) {
+  const period=q.get('period'),Now=Math.floor(Date.now()/1000);
+  const Start=period==='hour'?Now-Now%3600:Now-Now%86400-(period==='week'?6*86400:0);
+  const Host=previewRoom().Host;
+  const Samples=Array.from({length:21},(_,i)=>{
+    const At=Math.floor(Now/3)*3-(20-i)*3,v=At/3;
+    return {At,CPU:34+17*Math.sin(v*.71)+12*Math.cos(v*1.77),RAM:Host.Memory,
+      UsedRAM:Host.Memory-Host.Available+40000000*Math.sin(v*.47),Disk:Host.Disk,
+      UsedDisk:Host.Disk-Host.Free,RX:630000+480000*Math.sin(v*.81),TX:2800000+1760000*Math.cos(v*.55)+800000*Math.sin(v*1.61)};
+  });
+  const base={home:[1640,7480,18,4096000,1731264100],blog:[731,2300,4,2097152,493210098],app:[0,2819,5,9456000,98304000]};
+  const scale=period==='hour'?.11:period==='week'?6.4:1;
+  const Totals={Views:0,Requests:0,Errors:0,Received:0,Sent:0};
+  const Sites=previewState.Sites.map(s=>{
+    const row={ID:s.ID,Name:s.Domains[0]};
+    Object.keys(Totals).forEach((key,i)=>{
+      row[key]=Math.round((base[s.ID]?.[i]||0)*scale);
+      Totals[key]+=row[key];
+    });
+    return row;
+  });
+  const Logs=[];
+  for (const [i,[ID,Path,Status,Sent,MS]] of [
+    ['home','/',200,28836,4.9],['app','/api/articles',200,1283,18.2],
+    ['home','/missing',404,0,.8],['blog','/posts/first',200,18230,3.9],
+    ['home','/theme.css',200,3150,2.7],['app','/api/status',502,0,3.1],
+    ['home','/about',200,9703,2.3],['blog','/favicon.ico',304,0,.8]
+  ].entries()) {
+    const site=previewState.Sites.find(s=>s.ID===ID);
+    const Host=site?.Domains[i===4&&site.Domains.length>1?1:0];
+    if (!site || (q.get('site') && q.get('site')!==ID) || !String(Status).startsWith(q.get('code')||'') ||
+        !(Host+' '+Path).toLowerCase().includes((q.get('q')||'').toLowerCase())) continue;
+    Logs.push({ID,Host,Method:'GET',Path,Status,Sent,MS,Received:0,Peer:['192.0.2.0/24','2001:db8:2::/48','198.51.100.0/24'][i%3],At:Math.max(Start,Now-4*i)*1000});
+  }
+  return {Demo:true,Ready:true,Revision:previewState.Revision,Since:Start,Start,Now,Updated:Now,Samples,Sites,Totals,Logs,Matches:Logs.length};
+}
 async function previewRequest(path, options) {
   const json = value => new Response(JSON.stringify(value), {status:200});
+  if (path.startsWith('/api?monitor=1')) return json(previewMonitor(new URLSearchParams(path.split('?')[1])));
   const reject = (key,...args) => new Response(t(key,...args), {status:400});
   if (path==='/api?operations=1') return json({Revision:previewState.Revision,Demo:true,Edge:true,ConfigOK:true,HistoryOK:true,Events:previewEvents});
   if (path==='/api?capacity=1') return json(previewRoom());

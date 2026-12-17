@@ -142,7 +142,7 @@ func handler(m *Manager, token string) http.Handler {
 				path = "/index.html"
 			}
 			switch path {
-			case "/index.html", "/app.js", "/language.js", "/capacity.js", "/inspection.js", "/room.js", "/maintenance.js", "/style.css", "/wallpaper.svg":
+			case "/index.html", "/app.js", "/language.js", "/capacity.js", "/inspection.js", "/room.js", "/monitor.js", "/maintenance.js", "/style.css", "/wallpaper.svg":
 			default:
 				http.NotFound(w, r)
 				return
