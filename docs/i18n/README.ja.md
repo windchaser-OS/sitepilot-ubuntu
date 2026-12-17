@@ -552,6 +552,8 @@ python tests/sample.py
 python tests/distribution.py
 ~~~
 
+**任意のオフライン閲覧版。** リポジトリのルートで `python3 -m pip install markdown-it-py beautifulsoup4`、続いて `python3 docs/reader/build.py` を実行します。`dist/SitePilot-README.html` をブラウザーで開くと、オフラインで 10 言語を切り替え、両方のガイドと埋め込み画像を閲覧できます。パッケージのダウンロードと外部リンクには接続が必要です。ブラウザーの準備後に `python tests/readme_browser.py` でテストします。
+
 | ソース | 役割 |
 |---|---|
 | [main.go](../../main.go), [manager.go](../../manager.go), [sites.go](../../sites.go) | ローカル API、同時アクセス、サイト状態、設定 |

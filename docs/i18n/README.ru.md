@@ -552,6 +552,8 @@ python tests/sample.py
 python tests/distribution.py
 ~~~
 
+**Автономное чтение по желанию.** В корне репозитория выполните `python3 -m pip install markdown-it-py beautifulsoup4`, затем `python3 docs/reader/build.py`. Откройте `dist/SitePilot-README.html` в браузере, чтобы читать обе инструкции на десяти языках со встроенными снимками экрана. Для скачивания пакетов и внешних ссылок нужна сеть. Настроив браузер, запустите тест `python tests/readme_browser.py`.
+
 | Исходный код | Назначение |
 |---|---|
 | [main.go](../../main.go), [manager.go](../../manager.go), [sites.go](../../sites.go) | Локальный API, одновременный доступ, состояние сайтов и конфигурация |

@@ -622,6 +622,8 @@ python tests/distribution.py
 
 </div>
 
+**قارئ اختياري دون اتصال.** من جذر المستودع نفّذ <span dir="ltr">`python3 -m pip install markdown-it-py beautifulsoup4`</span> ثم <span dir="ltr">`python3 docs/reader/build.py`</span>. افتح <span dir="ltr">`dist/SitePilot-README.html`</span> في المتصفح للتبديل بين عشر لغات وقراءة الدليلين مع لقطات الشاشة المضمّنة دون اتصال. يحتاج تنزيل الحزم وفتح الروابط الخارجية إلى اتصال بالإنترنت. بعد تجهيز المتصفح اختبر القارئ باستخدام <span dir="ltr">`python tests/readme_browser.py`</span>.
+
 | المصدر | المهمة |
 |---|---|
 | [main.go](../../main.go), [manager.go](../../manager.go), [sites.go](../../sites.go) | واجهة API المحلية والتزامن وحالة المواقع والإعدادات |

@@ -554,6 +554,8 @@ python tests/sample.py
 python tests/distribution.py
 ~~~
 
+**可选的离线多语版。** 在源码根目录运行 `python3 -m pip install markdown-it-py beautifulsoup4`，然后运行 `python3 docs/reader/build.py`。用浏览器打开 `dist/SitePilot-README.html` 即可离线切换十种语言、阅读两套说明和查看截图。下载软件包和访问外部链接需要网络。准备好浏览器测试环境后，用 `python tests/readme_browser.py` 复测。
+
 | 代码 | 负责范围 |
 |---|---|
 | [main.go](main.go)、[manager.go](manager.go)、[sites.go](sites.go) | 本机 API、并发控制、站点状态和配置生成 |

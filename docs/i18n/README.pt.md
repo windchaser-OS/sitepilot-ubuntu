@@ -552,6 +552,8 @@ python tests/sample.py
 python tests/distribution.py
 ~~~
 
+**Leitor offline opcional.** Na raiz do repositório, execute `python3 -m pip install markdown-it-py beautifulsoup4` e depois `python3 docs/reader/build.py`. Abra `dist/SitePilot-README.html` no navegador para ler os dois guias em dez idiomas com as capturas incluídas. Os downloads de pacotes e links externos requerem conexão. Após configurar o navegador, teste o leitor com `python tests/readme_browser.py`.
+
 | Código | Responsabilidade |
 |---|---|
 | [main.go](../../main.go), [manager.go](../../manager.go), [sites.go](../../sites.go) | API local, concorrência, estado dos sites e configuração |
