@@ -147,6 +147,20 @@ with sync_playwright() as pw:
         expect(loc("#filename")).to_have_text("demo.html")
         expect(loc("#heading")).to_have_text(page.evaluate("t('allSites')"))
         expect(loc("#deploy")).to_have_text(page.evaluate("t('deploy')"))
+        for trigger, modal, title, key in [
+            ("#maintenance", "#ops", "#opsTitle", "maintenance"),
+            ("#roomDetails", "#roomSheet", "#roomTitle", "roomDetails"),
+        ]:
+            loc(trigger).click()
+            expect(loc(title)).to_have_text(page.evaluate(f"t('{key}')"))
+            if modal == "#ops":
+                expect(loc("#opsSites .opsSite")).to_have_count(2)
+                expect(loc("#opsEvents .event").first).to_be_visible()
+                expect(loc("#scanSites")).to_have_text(page.evaluate("t('scanSites')"))
+            for width in [1240, 375, 320]:
+                page.set_viewport_size({"width":width,"height":860})
+                assert loc(modal).evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (lang,modal,width)
+            loc(modal+" .close").click()
         if lang not in ["zh","ja"]:
             assert not page.evaluate(r"/[\u4e00-\u9fff]/.test(document.querySelector('#dashboard').innerText.replace(document.querySelector('#appLanguage').innerText,''))"), lang
         for width in [1240, 991, 736, 375, 320]:

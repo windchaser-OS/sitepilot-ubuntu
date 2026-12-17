@@ -7,10 +7,16 @@ import sys
 import time
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or len(sys.argv)!=5:
-    raise SystemExit("Disposable VM required. Arguments: amd64|arm64 SSH_PORT TEST_KEY KNOWN_HOSTS")
-arch=sys.argv[1]
+    raise SystemExit("Disposable VM required. Arguments: SCENARIO SSH_PORT TEST_KEY KNOWN_HOSTS")
+scenario=sys.argv[1]
+if scenario in ("amd64","arm64"):
+    script="live.py"
+elif scenario in ("static","proxy-down","proxy-up","sizes"):
+    script="fleet_live.py"
+else:
+    raise SystemExit("Choose amd64, arm64, static, proxy-down, proxy-up or sizes")
 port=int(sys.argv[2])
-if arch not in ("amd64","arm64") or not 1024<=port<=65535:
+if not 1024<=port<=65535:
     raise SystemExit("Use a high port forwarded to a local test guest")
 identity,hosts=(str(Path(f).resolve(strict=True)) for f in sys.argv[3:])
 opts=["-o","BatchMode=yes","-o","IdentitiesOnly=yes","-o","StrictHostKeyChecking=yes",
@@ -36,7 +42,7 @@ with subprocess.Popen(["ssh","-NT","-o","ExitOnForwardFailure=yes",
             raise RuntimeError("SSH forward not ready")
         if tunnel.poll() is not None:
             raise RuntimeError("SSH forward closed")
-        sys.exit(subprocess.call([sys.executable,"-u",str(Path(__file__).with_name("live.py")),arch],
+        sys.exit(subprocess.call([sys.executable,"-u",str(Path(__file__).with_name(script)),scenario],
                    env={**os.environ,"SITEPILOT_TEST_TOKEN":key}))
     finally:
         tunnel.terminate()
