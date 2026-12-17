@@ -1,0 +1,45 @@
+"""Browser smoke test for the installed package in a disposable Ubuntu VM."""
+import io
+import os
+import zipfile
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+if os.getenv("SITEPILOT_DISPOSABLE") != "yes":
+    raise SystemExit("Use only with a disposable VM forwarded to 127.0.0.1:19180")
+
+out = Path("dist")
+out.mkdir(exist_ok=True)
+archive = io.BytesIO()
+with zipfile.ZipFile(archive, "w") as z:
+    z.writestr("dist/index.html", "<h1>Blog B</h1>")
+    z.writestr("dist/site.css", "body{color:teal}")
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME_PATH") or None)
+    page = browser.new_page(viewport={"width": 1240, "height": 960})
+    page.set_default_timeout(25000)
+    page.goto("http://127.0.0.1:19180/")
+    loc = page.locator
+    loc("#key").fill(os.environ["SITEPILOT_TEST_TOKEN"])
+    loc("#login button").click()
+    expect(loc("#edge")).to_have_text("网站入口已连接")
+    expect(loc("#empty")).to_be_visible()
+    for domain, filename, data in [
+        ("home.test", "home.html", b"<h1>Home A</h1>"),
+        ("http://blog.test/", "blog.zip", archive.getvalue()),
+        ("home.test", "new.html", b"<h1>Home A2</h1>"),
+    ]:
+        loc("#address").fill(domain)
+        loc("#pageFile").set_input_files({"name": filename, "mimeType": "application/octet-stream", "buffer": data})
+        loc("#deploy").click()
+        if filename == "new.html":
+            loc("#proceed").click()
+        expect(loc("#autoCheck")).to_contain_text("本机验证通过", timeout=25000)
+        loc("#check").screenshot(path=str(out / "verified.png"))
+        loc("#check .primary").click()
+    expect(loc("#total")).to_have_text("2")
+    page.screenshot(path=str(out / "dashboard.png"), full_page=True)
+    loc("#logout").click()
+    browser.close()
+print("PASS browser -> Ubuntu API -> Caddy -> verified content")
