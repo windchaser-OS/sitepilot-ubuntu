@@ -1,4 +1,4 @@
-"""Opt-in 1.3.0 -> 1.4.0 test. Run only on a dedicated VM."""
+"""Upgrade a disposable VM from 1.3.0 or 1.4.0 via a local deb or the signed APT feed."""
 import http.client
 import json
 import os
@@ -9,9 +9,17 @@ import time
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or os.getuid() != 0:
     raise SystemExit("Disposable VM and root required")
-package = Path(sys.argv[1]).resolve(strict=True)
-assert subprocess.check_output(["dpkg-query", "-W", "-f=${Version}", "sitepilot"]) == b"1.3.0"
-assert subprocess.check_output(["dpkg-deb", "-f", str(package), "Version"]).strip() == b"1.4.0"
+def installed():
+    return subprocess.check_output(["dpkg-query", "-W", "-f=${Version}", "sitepilot"], text=True)
+
+
+previous = installed()
+assert previous in ("1.3.0", "1.4.0"), previous
+target = "1.4.1"
+package = f"sitepilot={target}"
+if sys.argv[1:] != ["--apt"]:
+    package = str(Path(sys.argv[1]).resolve(strict=True))
+    assert subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip() == target
 key = Path("/etc/sitepilot/token").read_bytes()
 headers = {"Authorization": "Bearer " + key.decode().strip()}
 conn = http.client.HTTPConnection("127.0.0.1", 9180, timeout=60)
@@ -30,12 +38,17 @@ assert response.status == 200
 response.read()
 conn.close()
 config = Path("/var/lib/sitepilot/Caddyfile").read_bytes()
-subprocess.run(["apt-get", "install", "-y", str(package)], check=True, stdout=subprocess.DEVNULL)
+subprocess.run(["apt-get", "install", "-y", package], check=True, stdout=subprocess.DEVNULL)
+assert installed() == target
 subprocess.run(["sitepilot", "doctor"], check=True)
 assert Path("/etc/sitepilot/token").read_bytes() == key
 generated=Path("/var/lib/sitepilot/Caddyfile").read_bytes()
 assert config.splitlines()[0]==generated.splitlines()[0]
-assert b"log_append <site_id" not in config and b"log_append <site_id" in generated
+assert b"log_append <site_id" in generated
+if previous == "1.3.0":
+    assert b"log_append <site_id" not in config
+else:
+    assert config == generated
 conn = http.client.HTTPConnection("127.0.0.1",9180,timeout=30)
 conn.request("GET","/api?capacity=1",headers=headers)
 room=json.loads(conn.getresponse().read())
@@ -60,4 +73,4 @@ for _ in range(30):
 assert stats["Totals"]["Requests"] == stats["Totals"]["Views"] == 2,stats["Totals"]
 assert {r["Host"] for r in stats["Logs"]}=={"upgrade.test","www.upgrade.test"}
 subprocess.run(["sitepilot", "remove", "upgrade.test"], input=b"upgrade.test\n", check=True)
-print("PASS 1.3.0 -> 1.4.0 retains routes, aliases, files, metadata and token, adds traffic logs")
+print(f"PASS {previous} -> {target} retains routes, aliases, files, metadata and token, verifies traffic logs")

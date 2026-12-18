@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 os.chdir(ROOT)
 OUT = ROOT / "dist"
 OUT.mkdir(exist_ok=True)
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 CADDY = "2.11.9"
 DIGEST = {
     "amd64": "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb",
