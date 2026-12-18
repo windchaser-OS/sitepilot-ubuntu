@@ -1,0 +1,31 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Origin: SitePilot
+Label: SitePilot
+Suite: stable
+Codename: stable
+Date: Fri, 18 Dec 2026 02:25:45 GMT
+Architectures: amd64 arm64
+Components: main
+Acquire-By-Hash: yes
+SHA256:
+ 72de4db535bb60150bc0851f818dcf0324db66837a9678a49bb0bc59646de981 596 main/binary-amd64/Packages
+ 5163b8af3142b25da1e6909bc1b22204faa77a0f7fd1a82c8332a19e2e5993fc 423 main/binary-amd64/Packages.gz
+ 46cee71cc411c77d49a6f8c8514c5ee29641c1db53b48b42bd810d7d2cfaa910 596 main/binary-arm64/Packages
+ 8b0a815390183b40caf4a61ba45588d636b275f25fed27d1ce9814b8371558d6 420 main/binary-arm64/Packages.gz
+
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCAAdFiEES3ZyPCNQR76/ZhfAUd3CbkjDJkAFAmskmakACgkQUd3CbkjD
+JkDjoQv9EW0+EB0pAjR9y0yYWs0HrICHTxFpEnSRscFAVzbkqDFDocTOCItpvy8b
+sG7kPooppeeQbTRd6aABOITE+UHY3X3QADdLqN7kHjGZ9QbeuDtCLsXOcKThxzug
+b7uknr1TK8VILFPejMSijAYD/PAtWuqwRJKYaxjr3dJS4OEqf8aK5+qTcmw31vXN
+RZiLBU3LPMl/7cHg+pENo0LFMo+nid+y0S+oNjNbym2M2QdIydTrvXM/EH1ZkkMu
+MHCI5Stvnqg7YXXi1gkT9/0HdGhqSHadsVVdt8Zje0k0BFpEIakxfEZCIrZub2Eg
+8ER5imiXXOQAOiKPE1uEG9X7ZS8gzoiQeRVKehMIy4dUNDOzfp/4C1YKTVJpjcGM
+Sf8zmcYQdtzObszdx905uR7uwoVUpY83OPJ/yDwPqUo6tPF69hQrcKOPZNYdni/7
+vVl9HF1IZr9m+YGPJTmVvoKk8MEoFjuRX79v7NSFIC5U2zGldNQQs+mvMYu8M9p+
+8rc8ONGm
+=iItm
+-----END PGP SIGNATURE-----

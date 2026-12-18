@@ -1,0 +1,15 @@
+Package: sitepilot
+Version: 1.4.1
+Architecture: amd64
+Maintainer: SitePilot <windchaser-OS@users.noreply.github.com>
+Section: web
+Priority: optional
+Installed-Size: 58219
+Depends: adduser, ca-certificates, systemd (>= 249), init-system-helpers, util-linux
+Homepage: https://github.com/windchaser-OS/sitepilot-ubuntu
+Description: Local multi-domain website manager for Ubuntu
+ Includes a loopback-only admin UI and Caddy 2.11.9 for serving websites.
+Filename: pool/main/s/sitepilot/sitepilot_1.4.1_amd64.deb
+Size: 21909328
+SHA256: 6e73971f280654b8b64bec4cc6e1ee733322268ff02dff3827e25865cb77ac27
+

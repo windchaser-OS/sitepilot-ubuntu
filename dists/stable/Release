@@ -1,0 +1,13 @@
+Origin: SitePilot
+Label: SitePilot
+Suite: stable
+Codename: stable
+Date: Fri, 18 Dec 2026 02:25:45 GMT
+Architectures: amd64 arm64
+Components: main
+Acquire-By-Hash: yes
+SHA256:
+ 72de4db535bb60150bc0851f818dcf0324db66837a9678a49bb0bc59646de981 596 main/binary-amd64/Packages
+ 5163b8af3142b25da1e6909bc1b22204faa77a0f7fd1a82c8332a19e2e5993fc 423 main/binary-amd64/Packages.gz
+ 46cee71cc411c77d49a6f8c8514c5ee29641c1db53b48b42bd810d7d2cfaa910 596 main/binary-arm64/Packages
+ 8b0a815390183b40caf4a61ba45588d636b275f25fed27d1ce9814b8371558d6 420 main/binary-arm64/Packages.gz
