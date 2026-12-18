@@ -4,6 +4,8 @@ import hashlib
 import io
 from pathlib import Path
 import re
+import subprocess
+import sys
 import zipfile
 
 import markdown
@@ -15,6 +17,7 @@ root = Path(__file__).resolve().parent
 dist = root / "dist"
 repository = "https://github.com/windchaser-OS/sitepilot-ubuntu"
 offline.build()
+subprocess.run([sys.executable, str(root / "docs" / "reader" / "build.py")], check=True)
 doc = markdown.Markdown(extensions=["fenced_code", "tables", "toc", "sane_lists"], extension_configs={
     "toc": {"toc_depth": "2-2", "slugify": slugify_unicode}
 })
@@ -109,12 +112,13 @@ th,td{border:1px solid #dce2eb;text-align:start;padding:10px}th{background:#edf3
 <a href="SitePilot-Preview.html" target="_blank" rel="noopener">打开离线面板 ↗</a>
 <a href="SitePilot-Preview.html#traffic" target="_blank" rel="noopener">试用实时监控与访问日志 ↗</a>
 <a href="SitePilot-Capacity.html" target="_blank" rel="noopener">打开配置估算器 ↗</a>
-<small>解压后请将三个 HTML 放在同一目录。缺少文件时，可从正文的 GitHub 链接下载。</small>
+<a href="SitePilot-README.html" target="_blank" rel="noopener">十语手册 · Languages ↗</a>
+<small>解压后请将四个 HTML 放在同一目录。缺少文件时，可从正文的 GitHub 链接下载。</small>
 </div><strong>目录</strong>""" + doc.toc + "</nav><article>" + content + "</article></main></body></html>"
 guide = dist / "SitePilot-Guide.html"
 guide.write_text(html, encoding="utf-8")
 files = [dist / f"sitepilot_{VERSION}_{arch}.deb" for arch in ("amd64","arm64")]
-files += [guide, dist / "SitePilot-Preview.html", dist / "SitePilot-Capacity.html"]
+files += [guide, dist / "SitePilot-Preview.html", dist / "SitePilot-Capacity.html", dist / "SitePilot-README.html"]
 manifest = dist / "SHA256SUMS"
 with manifest.open("w", encoding="ascii", newline="\n") as stream:
     for path in files:

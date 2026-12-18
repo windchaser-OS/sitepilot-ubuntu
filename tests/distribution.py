@@ -13,7 +13,7 @@ version = re.search(r'^VERSION = "([0-9.]+)"', (root/"build.py").read_text(encod
 manifest=(dist/"SHA256SUMS").read_text(encoding="ascii").splitlines()
 entries={v:k for line in manifest for k,v in [line.split("  ")]}
 assert set(entries)=={f"sitepilot_{version}_{arch}.deb" for arch in ("amd64","arm64")} | {
-    "SitePilot-Guide.html","SitePilot-Preview.html","SitePilot-Capacity.html"}
+    "SitePilot-Guide.html","SitePilot-Preview.html","SitePilot-Capacity.html","SitePilot-README.html"}
 for name, digest in entries.items():
     assert hashlib.sha256((dist/name).read_bytes()).hexdigest()==digest
 with zipfile.ZipFile(dist/f"SitePilot-{version}-Server.zip") as bundle:
@@ -73,12 +73,15 @@ with sync_playwright() as pw:
     monitor.locator("#tabLogs").click()
     monitor.locator("#accessRows .logRow").first.wait_for(timeout=6000)
     monitor.close()
-    for sibling, ready in [("SitePilot-Preview.html","#roomCount"), ("SitePilot-Capacity.html","#monthly")]:
+    for sibling, ready in [("SitePilot-Preview.html","#roomCount"), ("SitePilot-Capacity.html","#monthly"),
+                           ("SitePilot-README.html","article h1")]:
         with page.expect_popup() as opening:
             page.locator(f'nav a[href="{sibling}"]').click(timeout=3500)
         linked=opening.value
         linked.locator(ready).wait_for(state="visible",timeout=6000)
         assert linked.url==(dist/sibling).as_uri()
+        if sibling == "SitePilot-README.html":
+            assert linked.locator("#language option").count() == 10
         linked.close()
     page.screenshot(path=str(dist/"guide-view.png"))
     for width in (1440,1024,820,390,320):
