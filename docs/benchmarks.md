@@ -1,6 +1,35 @@
-# SitePilot 1.4.0 容量、网页更新与运维实测
+# SitePilot 安装、容量、网页更新与运维实测
 
-本页记录 1.4.0 安装包的隔离测试。配置选型和预算公式见[仓库首页](../README.md)。[静态原始记录](measurements/static.jsonl) · [代理原始记录](measurements/proxy.jsonl) · [体积原始记录](measurements/sizes.jsonl) · [测试源码](../tests/capacity.py)
+## 1.4.1 发布校验
+
+[APT 下载与安装说明](apt.md) · [签名软件源](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/apt) · [校验程序](../tests/apt_archive.py)
+
+1.4.1 更新安装来源、离线文件与文档。和 1.4.0 的同架构包比对，两种架构的 `data.tar.gz` 均逐字节相同，控制归档中的安装脚本也相同。以下容量和负载数据保留原始测量版本。
+
+| 安装包 | SHA-256 |
+|---|---|
+| `sitepilot_1.4.1_amd64.deb` | `6e73971f280654b8b64bec4cc6e1ee733322268ff02dff3827e25865cb77ac27` |
+| `sitepilot_1.4.1_arm64.deb` | `2d10e70a1fdbebade3fb6ea7fcdb82e9becdbcfe8adb84f09c515e0ef89b417c` |
+
+- 从公开分支重新下载 15 个文件，与本地已签名的发行目录逐字节一致。复验了独立公钥、嵌入软件源文件的公钥、两种 Release 签名、按哈希访问的索引、压缩索引和安装包校验值。测试中被改动的 Release 文件未通过签名验证。
+- 十语主手册和示例手册共 20 页，离线阅读版使用 21 张内嵌截图。浏览器复测覆盖 320、390、820、1024 和 1440 像素宽度。
+
+### Ubuntu 24.04.5 LTS 验证结果
+
+本次使用四台隔离的 QEMU 虚拟机，每台 2 vCPU、2 GiB 内存、8 GiB 虚拟磁盘。主机只向回环地址转发测试机 SSH。下载软件包使用 GitHub 公共地址，站点访问通过本地测试域名和 SSH 隧道完成。
+
+| 测试 | 结果 |
+|---|---|
+| amd64 和 arm64 全新安装 | 两台均从公开源执行 `apt update`、`apt download sitepilot` 和 `apt install sitepilot`。下载包 SHA-256 与上表相符，两项服务正常，`sitepilot doctor` 四项通过，面板仅监听 `127.0.0.1:9180`。 |
+| 1.3.0 与 1.4.0 分别升级到 1.4.1 | 使用 APT 单包升级。两个旧版的站点、主域名、别名、文件和令牌均保留。1.3.0 的默认路由自动补入日志配置。1.4.0 的路由逐字节不变，升级前的访问记录与升级后的新记录统计一致。 |
+| APT 签名 | 在独立目录里改动一份 InRelease 的 Origin 字段，Ubuntu APT 报告 BADSIG 并拒绝更新测试索引。 |
+| 两个架构的 CLI、面板与 Caddy | 测了首次令牌、十种语言、重置、HTML 与 ZIP、单页更新、别名、备份、回退、配置失败恢复、反向代理、访问日志、站点统计和本地 TLS。浏览器通过 SSH 转发验证访客实际看到的页面改变。未申请公网证书。 |
+| 容量估算 | 空站时按每站 10 MiB 的默认样本，在 arm64 上将管理服务的 cgroup 内存上限由系统可用的约 1.91 GiB 收紧至 1 GiB，预计可新增数由 100 调整为 10。实际能承受的访问量仍取决于负载。 |
+| 令牌与日志 | 在 amd64 测试机上由 CLI 重置令牌，旧浏览器会话自动退出、清除日志并能用新令牌登录。升级后的另一台机器用 3000 个测试请求触发约 8 MiB 的日志轮转，重启后总数仍为 3000，最近 100 条匹配。 |
+
+## 1.4.0 容量与运维实测
+
+本节记录 1.4.0 安装包的隔离测试。配置选型和预算公式见[仓库首页](../README.md)。[静态原始记录](measurements/static.jsonl) · [代理原始记录](measurements/proxy.jsonl) · [体积原始记录](measurements/sizes.jsonl) · [测试源码](../tests/capacity.py)
 
 ## 测试条件
 

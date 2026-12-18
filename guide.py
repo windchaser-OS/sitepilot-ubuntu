@@ -42,6 +42,7 @@ measurements = (root / "docs" / "benchmarks.md").read_text(encoding="utf-8")
 measurements = re.sub(r'(!\[[^\]]*\]\()([^/)]+\.png\))', r'\1docs/\2', measurements)
 # Include the benchmark report in the local document, even when disconnected.
 source = source.replace("](docs/benchmarks.md)", "](#measurements)")
+measurements = measurements.replace("](apt.md)", "](docs/apt.md)")
 source += "\n\n<div id=\"measurements\"></div>\n\n"
 source += re.sub(r"^#", "##", measurements, flags=re.M).replace("](../README.md)", "](#top)")
 source = source.replace("](measurements/", "](docs/measurements/").replace("](../tests/", "](tests/")
