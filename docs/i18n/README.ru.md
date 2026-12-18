@@ -170,6 +170,8 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 Выполните команды в Ubuntu. Если curl отсутствует, сначала выполните `sudo apt update && sudo apt install ca-certificates curl`. Команды проверят файл источника и ограничат действие ключа этим репозиторием. APT выберет и проверит пакет для вашей архитектуры. При ошибке контрольной суммы или подписи остановитесь.
 
+Чтобы скачать deb в текущий каталог без установки, замените `sudo apt install sitepilot` и все последующие строки блока на `apt download sitepilot`.
+
 ~~~bash
 src=$(mktemp) &&
 curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&

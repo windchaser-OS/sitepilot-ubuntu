@@ -170,6 +170,8 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 Ubuntu에서 실행하세요. curl이 없다면 먼저 `sudo apt update && sudo apt install ca-certificates curl`을 실행합니다. 아래 명령은 소스 파일을 검증하고 이 저장소에만 키를 적용합니다. APT가 아키텍처에 맞는 패키지를 선택하고 검증합니다. 체크섬 또는 서명 오류가 발생하면 중단하세요.
 
+설치하지 않고 현재 디렉터리에 deb만 받으려면 아래 명령의 `sudo apt install sitepilot`부터 마지막 줄까지를 `apt download sitepilot`으로 바꾸세요.
+
 ~~~bash
 src=$(mktemp) &&
 curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&

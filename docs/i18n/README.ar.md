@@ -188,6 +188,8 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 نفّذ الأوامر في Ubuntu. إذا لم يكن curl مثبتًا فنفّذ أولًا <span dir="ltr">`sudo apt update && sudo apt install ca-certificates curl`</span>. تتحقق الأوامر من ملف المصدر وتقيّد المفتاح بهذا المستودع. يختار APT الحزمة الموافقة لمعمارية جهازك ويتحقق منها. توقف عند أي خطأ في التوقيع أو المجموع الاختباري.
 
+لتنزيل حزمة deb إلى المجلد الحالي دون تثبيتها، استبدل <span dir="ltr">`sudo apt install sitepilot`</span> وكل الأسطر التالية في المقطع بالأمر <span dir="ltr">`apt download sitepilot`</span>.
+
 <div dir="ltr">
 
 ~~~bash

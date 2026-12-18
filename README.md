@@ -172,6 +172,8 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 在 Ubuntu 终端执行。缺少 curl 时先运行 `sudo apt update && sudo apt install ca-certificates curl`。下面的命令校验软件源文件，加入仅供此源使用的公钥，再由 APT 选择架构并验证软件包。看到校验失败或签名错误时请停止。
 
+只下载、不安装时，在下方命令中把 `sudo apt install sitepilot` 及其后的内容改成 `apt download sitepilot`。文件会保存在当前目录。
+
 ~~~bash
 src=$(mktemp) &&
 curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&

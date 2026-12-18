@@ -170,6 +170,8 @@ Erwarten Sie `amd64` oder `arm64` und dann `systemd`. Sind alle drei Ports frei,
 
 Führen Sie die Befehle unter Ubuntu aus. Fehlt curl, installieren Sie es zuerst mit `sudo apt update && sudo apt install ca-certificates curl`. Die Befehle prüfen die Quelldatei und beschränken den Schlüssel auf dieses Repository. APT wählt und prüft das Paket für Ihre Architektur. Brechen Sie bei einem Prüfsummen- oder Signaturfehler ab.
 
+Für einen reinen Download ins aktuelle Verzeichnis ersetzen Sie `sudo apt install sitepilot` und alle folgenden Zeilen in diesem Block durch `apt download sitepilot`.
+
 ~~~bash
 src=$(mktemp) &&
 curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&

@@ -170,6 +170,8 @@ La première doit afficher `amd64` ou `arm64`, la seconde `systemd`. Si les port
 
 Exécutez ces commandes sous Ubuntu. Si curl manque, lancez d’abord `sudo apt update && sudo apt install ca-certificates curl`. Les commandes vérifient le fichier source et limitent la clé à ce dépôt. APT choisit et vérifie le paquet adapté à votre architecture. Arrêtez-vous en cas d’erreur de somme de contrôle ou de signature.
 
+Pour télécharger le deb dans le répertoire courant sans l’installer, remplacez `sudo apt install sitepilot` et les lignes suivantes du bloc par `apt download sitepilot`.
+
 ~~~bash
 src=$(mktemp) &&
 curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&
