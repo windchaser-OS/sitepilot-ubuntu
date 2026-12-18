@@ -102,6 +102,8 @@ def inspect(lang, group):
         assert len(setup) == 1, page
         checksum = re.search(r'^SOURCE_SHA256 = "([a-f0-9]{64})"',
                              (ROOT / "tests/apt_archive.py").read_text("utf-8"), re.M)[1]
+        download = setup[0].split("sudo apt install sitepilot", 1)[0] + "apt download sitepilot"
+        assert download in (ROOT / "docs/apt.md").read_text("utf-8"), page
         assert checksum in setup[0] and setup[0].index("sha256sum -c -") < setup[0].index("sudo install "), page
         assert "sudo apt install sitepilot &&" in setup[0] and "apt-key" not in setup[0], page
         assert "apt download sitepilot" in source and "sudo apt install --only-upgrade sitepilot" in source, page

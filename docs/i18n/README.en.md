@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Caddy logs, counters, restarts, rotation and terminal reporting |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | Commands, operations, menus, token rotation and languages |
 | [web](../../web), [locales](../../locales) | Panel, calculator and ten languages |
-| [packaging](../../packaging), [build.py](../../build.py) | systemd units, installation and dual-architecture builds |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | systemd units, installation and dual-architecture builds |
 | [Tests](../../tests), [measurements](../benchmarks.md) | Ubuntu installation, upgrades, browsers, CLI, routing and capacity |
 
 **Use disposable VMs only.** `tests/ubuntu.py` changes sites and restarts services. `tests/cli_ubuntu.py` and `tests/rotate_live.py` rotate tokens. `tests/upgrade.py` installs upgrades. `tests/capacity.py` creates many sites. `tests/monitor_guest.py` and `tests/rotation_guest.py` generate controlled traffic and restart the panel. `tests/tunnel.py` can publish sites and run checks. Set `SITEPILOT_DISPOSABLE=yes` only in an empty throwaway environment. Never run these tests in production.

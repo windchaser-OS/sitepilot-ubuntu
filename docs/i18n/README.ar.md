@@ -660,7 +660,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | سجلات Caddy والعدادات وإعادة التشغيل والتدوير وتقارير الطرفية |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | الأوامر والتشغيل والقوائم وتغيير الرمز واللغات |
 | [web](../../web), [locales](../../locales) | اللوحة والحاسبة وعشر لغات |
-| [packaging](../../packaging), [build.py](../../build.py) | وحدات systemd والتثبيت والبناء لمعماريتين |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | وحدات systemd والتثبيت والبناء لمعماريتين |
 | [الاختبارات](../../tests)، [القياسات](../benchmarks.md) | تثبيت Ubuntu والترقيات والمتصفحات وسطر الأوامر والتوجيه والسعة |
 
 **استخدم أجهزة افتراضية قابلة للتخلص منها فقط.** يغير <span dir="ltr">`tests/ubuntu.py`</span> المواقع ويعيد تشغيل الخدمات. يبدّل <span dir="ltr">`tests/cli_ubuntu.py`</span> و<span dir="ltr">`tests/rotate_live.py`</span> الرموز. يثبّت <span dir="ltr">`tests/upgrade.py`</span> الترقيات. ينشئ <span dir="ltr">`tests/capacity.py`</span> مواقع كثيرة. يولّد <span dir="ltr">`tests/monitor_guest.py`</span> و<span dir="ltr">`tests/rotation_guest.py`</span> حركة مضبوطة ويعيدان تشغيل اللوحة. يستطيع <span dir="ltr">`tests/tunnel.py`</span> نشر مواقع وإجراء فحوص. لا تضبط <span dir="ltr">`SITEPILOT_DISPOSABLE=yes`</span> إلا في بيئة فارغة ومؤقتة. لا تشغّل هذه الاختبارات أبدًا في بيئة إنتاج.

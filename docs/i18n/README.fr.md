@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Journaux Caddy, compteurs, redémarrages, rotation et rapports du terminal |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | Commandes, opérations, menus, renouvellement du jeton et langues |
 | [web](../../web), [locales](../../locales) | Panneau, calculateur et dix langues |
-| [packaging](../../packaging), [build.py](../../build.py) | Unités systemd, installation et compilation pour deux architectures |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | Unités systemd, installation et compilation pour deux architectures |
 | [Tests](../../tests), [mesures](../benchmarks.md) | Installation sur Ubuntu, mises à niveau, navigateurs, terminal, routage et capacité |
 
 **Utilisez uniquement des machines virtuelles jetables.** `tests/ubuntu.py` modifie les sites et redémarre des services. `tests/cli_ubuntu.py` et `tests/rotate_live.py` renouvellent le jeton. `tests/upgrade.py` installe des mises à niveau. `tests/capacity.py` crée de nombreux sites. `tests/monitor_guest.py` et `tests/rotation_guest.py` produisent un trafic contrôlé et redémarrent le panneau. `tests/tunnel.py` peut publier des sites et effectuer des tests. Définissez `SITEPILOT_DISPOSABLE=yes` uniquement dans un environnement vide et jetable. N’exécutez jamais ces tests en production.

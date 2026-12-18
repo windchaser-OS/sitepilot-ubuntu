@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Caddy ログ、カウンター、再起動、ローテーション、端末レポート |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | コマンド、運用、メニュー、トークン再発行、言語 |
 | [web](../../web), [locales](../../locales) | 管理画面、計算ツール、10 言語 |
-| [packaging](../../packaging), [build.py](../../build.py) | systemd ユニット、インストール、2 アーキテクチャのビルド |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | systemd ユニット、インストール、2 アーキテクチャのビルド |
 | [テスト](../../tests)、[測定方法](../benchmarks.md) | Ubuntu への導入、アップグレード、ブラウザー、CLI、ルーティング、容量 |
 
 **破棄可能な仮想マシンでのみ実行してください。** `tests/ubuntu.py` はサイトの変更とサービスの再起動を行います。`tests/cli_ubuntu.py` と `tests/rotate_live.py` はトークンを再発行します。`tests/upgrade.py` はアップグレードを実施し、`tests/capacity.py` は大量のサイトを作ります。`tests/monitor_guest.py` と `tests/rotation_guest.py` は制御した通信を発生させ、管理画面を再起動します。`tests/tunnel.py` は公開や検証を行う場合があります。`SITEPILOT_DISPOSABLE=yes` は空の使い捨て環境だけで設定してください。本番環境では絶対に実行しないでください。

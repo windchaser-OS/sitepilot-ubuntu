@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Caddy-Protokolle, Zähler, Neustarts, Rotation und Terminalausgabe |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | Befehle, Betrieb, Menüs, Tokenwechsel und Sprachen |
 | [web](../../web), [locales](../../locales) | Oberfläche, Rechner und zehn Sprachen |
-| [packaging](../../packaging), [build.py](../../build.py) | systemd-Units, Installation und Builds für zwei Architekturen |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | systemd-Units, Installation und Builds für zwei Architekturen |
 | [Tests](../../tests), [Messungen](../benchmarks.md) | Ubuntu-Installation, Upgrades, Browser, Befehlszeile, Routing und Kapazität |
 
 **Nur auf entbehrlichen Test-VMs ausführen.** `tests/ubuntu.py` ändert Websites und startet Dienste neu. `tests/cli_ubuntu.py` und `tests/rotate_live.py` wechseln Tokens. `tests/upgrade.py` installiert Upgrades. `tests/capacity.py` erzeugt viele Websites. `tests/monitor_guest.py` und `tests/rotation_guest.py` erzeugen kontrollierten Verkehr und starten die Verwaltung neu. `tests/tunnel.py` kann Websites veröffentlichen und Prüfungen ausführen. Setzen Sie `SITEPILOT_DISPOSABLE=yes` nur in einer leeren, entbehrlichen Umgebung. Führen Sie diese Tests niemals in Produktion aus.

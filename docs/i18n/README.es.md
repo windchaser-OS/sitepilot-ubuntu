@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Registros de Caddy, contadores, reinicios, rotación y terminal |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | Comandos, mantenimiento, menús, tokens e idiomas |
 | [web](../../web), [locales](../../locales) | Interfaz, calculadora y diez idiomas |
-| [packaging](../../packaging), [build.py](../../build.py) | Unidades systemd, instalación y compilación para dos arquitecturas |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | Unidades systemd, instalación y compilación para dos arquitecturas |
 | [Pruebas](../../tests), [mediciones](../benchmarks.md) | Instalación, actualización, navegador, terminal, rutas y capacidad |
 
 **Aislamiento.** `tests/ubuntu.py` modifica sitios y reinicia servicios. `tests/cli_ubuntu.py` y `tests/rotate_live.py` renuevan tokens. `tests/upgrade.py` actualiza paquetes. `tests/capacity.py` crea muchos sitios. `tests/monitor_guest.py` y `tests/rotation_guest.py` generan tráfico controlado y reinician la gestión. `tests/tunnel.py` puede publicar y comprobar sitios reales. Usa `SITEPILOT_DISPOSABLE=yes` solo en máquinas vacías y desechables. Nunca ejecutes estas pruebas en producción.

@@ -588,7 +588,7 @@ python tests/distribution.py
 | [access_config.go](access_config.go)、[traffic.go](traffic.go)、[ledger.go](ledger.go)、[cli_monitor.go](cli_monitor.go) | Caddy 日志生成、按站统计、重启和轮转处理、终端访问 |
 | [cli.go](cli.go)、[cli_operations.go](cli_operations.go)、[credentials.go](credentials.go)、[cli_language.go](cli_language.go) | 命令、运维、数字菜单、令牌轮换和语言选择 |
 | [web](web)、[locales](locales) | 浏览器界面、估算器和十种语言 |
-| [packaging](packaging)、[build.py](build.py) | systemd 单元、安装脚本、双架构构建 |
+| [packaging](packaging)、[build.py](build.py) · [APT · 中文](docs/apt.md) | systemd 单元、安装脚本、双架构构建 |
 | [测试目录](tests)、[实测方法](docs/benchmarks.md) | Ubuntu 安装升级、浏览器、CLI、路由及容量试验 |
 
 **测试隔离**。`tests/ubuntu.py` 会操作站点和重启服务，`tests/cli_ubuntu.py` 和 `tests/rotate_live.py` 会更改令牌，`tests/upgrade.py` 会执行升级，`tests/capacity.py` 会创建大量网站。`tests/monitor_guest.py`、`tests/rotation_guest.py` 会产生受控流量并重启管理服务。`tests/tunnel.py` 可启动真实发布和巡检测试。只在一次性空白测试机使用 `SITEPILOT_DISPOSABLE=yes` 执行。不要在生产服务器上运行。

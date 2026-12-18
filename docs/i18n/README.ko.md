@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Caddy 로그, 카운터, 재시작, 로그 교체와 터미널 보고 |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | 명령, 운영, 메뉴, 토큰 갱신 및 언어 |
 | [web](../../web), [locales](../../locales) | 패널, 계산기 및 10개 언어 |
-| [packaging](../../packaging), [build.py](../../build.py) | systemd 유닛, 설치 및 두 아키텍처 빌드 |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | systemd 유닛, 설치 및 두 아키텍처 빌드 |
 | [테스트](../../tests), [측정 방법](../benchmarks.md) | Ubuntu 설치, 업그레이드, 브라우저, CLI, 경로 설정 및 용량 |
 
 **폐기 가능한 가상 머신에서만 실행하세요.** `tests/ubuntu.py` 는 사이트를 변경하고 서비스를 재시작합니다. `tests/cli_ubuntu.py` 와 `tests/rotate_live.py` 는 토큰을 교체합니다. `tests/upgrade.py` 는 업그레이드를 설치합니다. `tests/capacity.py` 는 사이트를 대량으로 만듭니다. `tests/monitor_guest.py` 와 `tests/rotation_guest.py` 는 제어된 트래픽을 만들고 패널을 재시작합니다. `tests/tunnel.py` 는 게시 및 검사를 실행할 수 있습니다. `SITEPILOT_DISPOSABLE=yes` 는 비어 있는 일회용 환경에서만 설정하세요. 운영 환경에서는 절대 실행하지 마세요.

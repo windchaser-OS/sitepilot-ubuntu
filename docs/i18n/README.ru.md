@@ -586,7 +586,7 @@ python tests/distribution.py
 | [access_config.go](../../access_config.go), [traffic.go](../../traffic.go), [ledger.go](../../ledger.go), [cli_monitor.go](../../cli_monitor.go) | Журналы Caddy, счётчики, перезапуски, ротация и отчёты в терминале |
 | [cli.go](../../cli.go), [cli_operations.go](../../cli_operations.go), [credentials.go](../../credentials.go), [cli_language.go](../../cli_language.go) | Команды, операции, меню, смена токена и языки |
 | [web](../../web), [locales](../../locales) | Панель, калькулятор и десять языков |
-| [packaging](../../packaging), [build.py](../../build.py) | Службы systemd, установка и сборка для двух архитектур |
+| [packaging](../../packaging), [build.py](../../build.py) · [APT · 中文](../apt.md) | Службы systemd, установка и сборка для двух архитектур |
 | [Тесты](../../tests), [замеры](../benchmarks.md) | Установка Ubuntu, обновления, браузеры, терминал, маршрутизация и ёмкость |
 
 **Используйте только одноразовые виртуальные машины.** `tests/ubuntu.py` меняет сайты и перезапускает службы. `tests/cli_ubuntu.py` и `tests/rotate_live.py` меняют токены. `tests/upgrade.py` устанавливает обновления. `tests/capacity.py` создаёт много сайтов. `tests/monitor_guest.py` и `tests/rotation_guest.py` создают контролируемую нагрузку и перезапускают панель. `tests/tunnel.py` может публиковать сайты и запускать проверки. Устанавливайте `SITEPILOT_DISPOSABLE=yes` только в пустой одноразовой среде. Никогда не запускайте эти тесты в рабочей системе.
