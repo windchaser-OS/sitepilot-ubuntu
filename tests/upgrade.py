@@ -9,6 +9,10 @@ import time
 
 if os.getenv("SITEPILOT_DISPOSABLE") != "yes" or os.getuid() != 0:
     raise SystemExit("Disposable VM and root required")
+if len(sys.argv) != 2:
+    raise SystemExit("Pass --apt or the new local deb path")
+
+
 def installed():
     return subprocess.check_output(["dpkg-query", "-W", "-f=${Version}", "sitepilot"], text=True)
 
@@ -16,12 +20,37 @@ def installed():
 previous = installed()
 assert previous in ("1.3.0", "1.4.0"), previous
 target = "1.4.1"
-package = f"sitepilot={target}"
-if sys.argv[1:] != ["--apt"]:
+install = ["--only-upgrade", "sitepilot"]
+if sys.argv[1] != "--apt":
     package = str(Path(sys.argv[1]).resolve(strict=True))
+    install = [package]
     assert subprocess.check_output(["dpkg-deb", "-f", package, "Version"], text=True).strip() == target
 key = Path("/etc/sitepilot/token").read_bytes()
 headers = {"Authorization": "Bearer " + key.decode().strip()}
+
+
+def visit(host):
+    conn = http.client.HTTPConnection("127.0.0.1", 80, timeout=15)
+    conn.request("GET", "/", headers={"Host": host})
+    response = conn.getresponse()
+    assert response.status == 200 and response.read() == b"upgrade retained"
+    conn.close()
+
+
+def check_traffic(expected):
+    for _ in range(60):
+        conn = http.client.HTTPConnection("127.0.0.1", 9180, timeout=15)
+        conn.request("GET", "/api?monitor=1&logs=1&period=week", headers=headers)
+        stats = json.loads(conn.getresponse().read())
+        conn.close()
+        if stats["Totals"]["Requests"] >= expected:
+            break
+        time.sleep(.3)
+    assert stats["Totals"]["Requests"] == stats["Totals"]["Views"] == expected, stats["Totals"]
+    assert len(stats["Logs"]) == expected
+    return [r["Host"] for r in stats["Logs"]]
+
+
 conn = http.client.HTTPConnection("127.0.0.1", 9180, timeout=60)
 conn.request("GET", "/api", headers=headers)
 st = json.loads(conn.getresponse().read())
@@ -38,7 +67,11 @@ assert response.status == 200
 response.read()
 conn.close()
 config = Path("/var/lib/sitepilot/Caddyfile").read_bytes()
-subprocess.run(["apt-get", "install", "-y", package], check=True, stdout=subprocess.DEVNULL)
+retained = int(previous == "1.4.0")
+if retained:
+    visit("www.upgrade.test")
+    assert check_traffic(1) == ["www.upgrade.test"]
+subprocess.run(["apt-get", "install", "-y", *install], check=True, stdout=subprocess.DEVNULL)
 assert installed() == target
 subprocess.run(["sitepilot", "doctor"], check=True)
 assert Path("/etc/sitepilot/token").read_bytes() == key
@@ -56,21 +89,10 @@ assert room["Static"]==room["Used"]==1 and room["Sample"]["Bytes"]==len(b"upgrad
 assert room["Remaining"] is not None and not room["Incomplete"]
 conn.close()
 assert b"upgrade.test" in subprocess.check_output(["sitepilot","capacity"])
-for host in ["upgrade.test", "www.upgrade.test"]:
-    conn = http.client.HTTPConnection("127.0.0.1", 80, timeout=8)
-    conn.request("GET", "/", headers={"Host":host})
-    assert conn.getresponse().read() == b"upgrade retained"
-    conn.close()
+visit("upgrade.test")
+visit("www.upgrade.test")
 subprocess.run(["sitepilot", "verify", "www.upgrade.test"], check=True)
-for _ in range(30):
-    conn=http.client.HTTPConnection("127.0.0.1",9180,timeout=10)
-    conn.request("GET","/api?monitor=1&logs=1&period=week",headers=headers)
-    stats=json.loads(conn.getresponse().read())
-    conn.close()
-    if stats["Totals"]["Requests"]>=2:
-        break
-    time.sleep(.3)
-assert stats["Totals"]["Requests"] == stats["Totals"]["Views"] == 2,stats["Totals"]
-assert {r["Host"] for r in stats["Logs"]}=={"upgrade.test","www.upgrade.test"}
+hosts = check_traffic(2 + retained)
+assert hosts.count("upgrade.test") == 1 and hosts.count("www.upgrade.test") == 1 + retained
 subprocess.run(["sitepilot", "remove", "upgrade.test"], input=b"upgrade.test\n", check=True)
 print(f"PASS {previous} -> {target} retains routes, aliases, files, metadata and token, verifies traffic logs")
