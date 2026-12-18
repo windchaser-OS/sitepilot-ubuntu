@@ -10,7 +10,7 @@
 
 **استضف عدة مواقع على خادم Ubuntu واحد باستخدام عنوان IPv4 عام واحد.** أدخل النطاق في المتصفح، ثم ارفع ملف HTML أو أرشيف ZIP أو اختر تطبيقًا محليًا. ينشئ SitePilot إعدادات Caddy ويتحقق منها ثم يطبقها. تستمع لوحة الإدارة على عنوان الاسترجاع المحلي فقط. للوصول عن بُعد، استخدم نفق SSH أو أدر المواقع من القائمة المرقمة في الطرفية.
 
-**1.4.0 · نسخة تجريبية** · [تجربة اللوحة دون اتصال](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [تنزيل حاسبة الموارد](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [الحزم والدليل المحلي](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [سجل التغييرات](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+**1.4.1 · نسخة تجريبية** · [تجربة اللوحة دون اتصال](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) · [تنزيل حاسبة الموارد](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) · [الحزم والدليل المحلي](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1) · [سجل التغييرات](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/) · [Release v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/releases/tag/v1.4.1)
 
 من صفحة الملف في GitHub اختر **Download raw file** وافتح ملف HTML المنزّل في المتصفح. تقرأ اللوحة التجريبية أحجام الملفات التي تختارها وتحاكي موارد الخادم والمواقع والفحوص. تبقى الملفات على جهازك. أعد تحميل الصفحة لإعادة ضبط التجربة. لتنزيل نسخ احتياطية فعلية، سجّل الدخول إلى لوحة Ubuntu. لا تحتاج إلى مشغّل في Windows. لقطات الشاشة والدليل المرفق بالصينية. يمكنك تغيير لغة اللوحة وسطر الأوامر.
 
@@ -166,11 +166,11 @@ api.example.com {
 
 ## التثبيت عندما تقرر تشغيل الخادم
 
-للتجربة دون تثبيت، نزّل [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) وافتحه. تفعّل الخطوات التالية خدمات systemd. انسخ المواقع القائمة احتياطيًا وخطط لاستخدام المنافذ أولًا.
+للتجربة دون تثبيت، نزّل [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) وافتحه. تفعّل الخطوات التالية خدمات systemd. انسخ المواقع القائمة احتياطيًا وخطط لاستخدام المنافذ أولًا.
 
 ### 1. التحقق من المعمارية والمنافذ في Ubuntu
 
-نوصي باستخدام Ubuntu Server 24.04 LTS مع systemd وصلاحيات sudo. نجحت اختبارات التثبيت عبر APT وسطر الأوامر والوكيل العكسي والمتصفح على أجهزة افتراضية مؤقتة بنظام Ubuntu 24.04.5 لمعمارية amd64 وarm64. قياسات السعة من amd64. نفّذ الأوامر بالترتيب.
+نوصي باستخدام Ubuntu Server 24.04 LTS مع systemd وصلاحيات sudo. تتوفر حزم لمعمارية amd64 وarm64. أُجريت قياسات السعة على amd64. نفّذ الأوامر بالترتيب.
 
 <div dir="ltr">
 
@@ -184,25 +184,48 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 من المتوقع أن ترى <span dir="ltr">`amd64`</span> أو <span dir="ltr">`arm64`</span> ثم <span dir="ltr">`systemd`</span>. إذا كانت المنافذ الثلاثة خالية فلن يعرض الأمر الأخير سوى العنوان. قبل أي تغيير، حدد إن كان Nginx أو Apache أو أي برنامج آخر يشغل 80 أو 443 أو 9180. يشغّل SitePilot خدمة Caddy مستقلة ولا يتولى إدارة الإعدادات الموجودة.
 
+### التثبيت من مستودع APT (موصى به)
+
+نفّذ الأوامر في Ubuntu. إذا لم يكن curl مثبتًا فنفّذ أولًا <span dir="ltr">`sudo apt update && sudo apt install ca-certificates curl`</span>. تتحقق الأوامر من ملف المصدر وتقيّد المفتاح بهذا المستودع. يختار APT الحزمة الموافقة لمعمارية جهازك ويتحقق منها. توقف عند أي خطأ في التوقيع أو المجموع الاختباري.
+
+<div dir="ltr">
+
+~~~bash
+src=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&
+echo "3b82454dbc115965ce89d70ee677311a59cba4b4ead419cd3f99f3847251b918  $src" | sha256sum -c - &&
+sudo install -m 0644 "$src" /etc/apt/sources.list.d/sitepilot.sources &&
+rm -f "$src" &&
+sudo apt update &&
+sudo apt install sitepilot &&
+sitepilot doctor &&
+sudo sitepilot menu
+~~~
+
+</div>
+
+بعد نجاح الفحص انتقل إلى الخطوة 4 واحفظ الرمز الأول. تكفي إضافة المستودع مرة واحدة. إن تعذّر على الخادم الوصول إلى GitHub فاتبع الخطوتين 2 و3.
+
 ### 2. تنزيل الحزمة ونسخها
 
-افتح [packages/v1.4.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0)، واختر الملف ثم **Download raw file**. إذا كان المستودع خاصًا فسجّل الدخول بحساب GitHub لديه صلاحية الوصول.
+افتح [packages/v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1)، واختر الملف ثم **Download raw file**.
 
 | الملف | الغرض |
 |---|---|
-| [sitepilot_1.4.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_amd64.deb) | خوادم Intel أو AMD بمعمارية x86-64 |
-| [sitepilot_1.4.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_arm64.deb) | خوادم ARM بمعمارية 64 بت |
-| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SHA256SUMS) | قيم SHA-256 للتحقق من التنزيلات |
-| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Guide.html) | دليل صيني دون اتصال يشمل الفهرس والأوامر ولقطات الشاشة |
-| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) | محاكاة محلية في المتصفح دون رمز الخادم |
-| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) | حاسبة مستقلة للموارد وعرض النطاق |
+| [sitepilot_1.4.1_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_amd64.deb) | خوادم Intel أو AMD بمعمارية x86-64 |
+| [sitepilot_1.4.1_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_arm64.deb) | خوادم ARM بمعمارية 64 بت |
+| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SHA256SUMS) | قيم SHA-256 للتحقق من التنزيلات |
+| [SitePilot-README.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-README.html) | أدلة وأمثلة دون اتصال بعشر لغات |
+| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Guide.html) | دليل صيني دون اتصال يشمل الفهرس والأوامر ولقطات الشاشة |
+| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) | محاكاة محلية في المتصفح دون رمز الخادم |
+| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) | حاسبة مستقلة للموارد وعرض النطاق |
 
 افتح PowerShell أو طرفية **في مجلد التنزيلات على حاسوبك**. استبدل <span dir="ltr">`USER`</span> و<span dir="ltr">`SERVER`</span> و<span dir="ltr">`22`</span> باسم مستخدم SSH وعنوان الخادم والمنفذ. في ARM استبدل <span dir="ltr">`amd64`</span> بـ <span dir="ltr">`arm64`</span>. تجاوز النسخ إذا كانت الملفات على الخادم أصلًا. طابق بصمة مفتاح مضيف SSH مع بيانات المزود عند أول اتصال.
 
 <div dir="ltr">
 
 ~~~bash
-scp -P 22 sitepilot_1.4.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
+scp -P 22 sitepilot_1.4.1_amd64.deb SHA256SUMS USER@SERVER:/tmp/
 ssh -p 22 USER@SERVER
 ~~~
 
@@ -216,7 +239,7 @@ ssh -p 22 USER@SERVER
 
 ~~~bash
 cd /tmp
-pkg="sitepilot_1.4.0_$(dpkg --print-architecture).deb"
+pkg="sitepilot_1.4.1_$(dpkg --print-architecture).deb"
 grep -F "  $pkg" SHA256SUMS | sha256sum -c -
 ~~~
 
@@ -585,14 +608,15 @@ sudo ls -lh /root/sitepilot-*.tar.gz
 
 </div>
 
-- **الترقية.** خذ نسخة احتياطية وتحقق من حزمة deb الجديدة بالطريقة السابقة. نفّذ <span dir="ltr">`sudo apt install ./sitepilot_1.4.0_amd64.deb`</span> بما يوافق المعمارية. خطط لإعادة تشغيل الخدمات ثم نفّذ <span dir="ltr">`sitepilot doctor`</span> و<span dir="ltr">`sudo sitepilot list`</span> و<span dir="ltr">`sudo sitepilot verify example.com`</span> واختبر الوصول خارجيًا. لا ينزّل الأمر المعتاد <span dir="ltr">`apt upgrade`</span> تحديثات SitePilot أو Caddy المرفق من GitHub.
+- **الترقية · APT** إذا كان المستودع مفعّلًا، أنشئ نسخة احتياطية ونفّذ <span dir="ltr">`sudo apt update && sudo apt install --only-upgrade sitepilot`</span>. إذا ثبّتّ حزمة deb محليًا فأضف المستودع أولًا أو تابع تنزيل التحديثات يدويًا.
+- **الترقية · .deb** خذ نسخة احتياطية وتحقق من حزمة deb الجديدة بالطريقة السابقة. نفّذ <span dir="ltr">`sudo apt install ./sitepilot_1.4.1_amd64.deb`</span> بما يوافق المعمارية. خطط لإعادة تشغيل الخدمات ثم نفّذ <span dir="ltr">`sitepilot doctor`</span> و<span dir="ltr">`sudo sitepilot list`</span> و<span dir="ltr">`sudo sitepilot verify example.com`</span> واختبر الوصول خارجيًا.
 - **من 1.3.0 إلى 1.4.0.** يضيف المثبّت التسجيل إلى المسارات المطابقة تمامًا للإعداد المولّد سابقًا فقط. يحافظ على المواقع والأسماء البديلة والإصدارات والرمز والمحتوى والتعديلات اليدوية. حدّث المتصفح وافحص الاتساق في **الصيانة** وزر العنوان العام ثم راجع السجلات بعد ثوانٍ.
 - **الاستعادة.** يفضّل استخدام بيئة Ubuntu نظيفة ومعزولة بإصدار متوافق. أوقف الخدمتين وافحص الأرشيف واستعد <span dir="ltr">`etc/sitepilot`</span> و<span dir="ltr">`var/lib/sitepilot`</span> معًا من نسخة موثوقة. احفظ البيانات الحالية قبل الكتابة فوقها. تأكد أن الرمز مملوك لـ root بصلاحيات 0600 وأن مجلدات المواقع مملوكة لـ sitepilot. شغّل Caddy ثم اللوحة. اختبر كل موقع واستبدل الرمز القديم.
 - **إلغاء التثبيت.** يوقف <span dir="ltr">`sudo apt remove sitepilot`</span> المواقع المستضافة مع الاحتفاظ بالبيانات والرمز. يحذف <span dir="ltr">`sudo apt purge sitepilot`</span> أيضًا الرمز ولغة الطرفية وإعدادات المنافذ. تبقى المواقع والشهادات في <span dir="ltr">`/var/lib/sitepilot`</span>. تقرأ إعادة التثبيت المسارات المحفوظة. راجع المواقع التي تريد إعادتها.
 
 ## التطوير والاختبار
 
-يحتوي الفرع الرئيسي على المصدر ولقطات الشاشة، ويحتوي <span dir="ltr">`packages/v1.4.0`</span> على ملفات التوزيع. تستخدم خدمة Go المكتبة القياسية و[golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 لمعالجة مراجع HTML المحلية. موارد الويب واللغات مضمّنة. يتطلب البناء Go 1.26 أو أحدث وPython 3 واتصالًا بالشبكة. يتحقق السكربت من SHA-256 لأرشيف Caddy لكل معمارية. بُني هذا الإصدار باستخدام Go 1.27.5. تتضمن الحزم تراخيص الأطراف الأخرى.
+يحتوي الفرع الرئيسي على المصدر ولقطات الشاشة، ويحتوي <span dir="ltr">`packages/v1.4.1`</span> على ملفات التوزيع. تستخدم خدمة Go المكتبة القياسية و[golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 لمعالجة مراجع HTML المحلية. موارد الويب واللغات مضمّنة. يتطلب البناء Go 1.26 أو أحدث وPython 3 واتصالًا بالشبكة. يتحقق السكربت من SHA-256 لأرشيف Caddy لكل معمارية. بُني هذا الإصدار باستخدام Go 1.27.5. تتضمن الحزم تراخيص الأطراف الأخرى.
 
 <div dir="ltr">
 
@@ -600,7 +624,7 @@ sudo ls -lh /root/sitepilot-*.tar.gz
 go test -count=1 ./...
 go vet ./...
 python3 build.py
-python3 -m pip install Markdown
+python3 -m pip install Markdown markdown-it-py beautifulsoup4
 python3 guide.py
 ~~~
 

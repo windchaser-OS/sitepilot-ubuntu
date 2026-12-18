@@ -4,7 +4,7 @@
 
 **1 台の Ubuntu サーバーと 1 つの公開 IPv4 アドレスで、複数のサイトを運営できます。** ブラウザーでドメイン名を入力し、HTML ファイルや ZIP をアップロードするか、ローカルアプリを選択します。SitePilot が Caddy の設定を生成し、検証して反映します。管理画面はループバックアドレスでのみ待ち受けます。リモートからは SSH トンネルで接続するか、端末の番号付きメニューで操作できます。
 
-**1.4.0 · プレビュー版** · [オフラインで管理画面を試す](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [構成計算ツールをダウンロード](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [パッケージとオフラインガイド](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [コミット履歴](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+**1.4.1 · プレビュー版** · [オフラインで管理画面を試す](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) · [構成計算ツールをダウンロード](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) · [パッケージとオフラインガイド](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1) · [コミット履歴](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/) · [Release v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/releases/tag/v1.4.1)
 
 GitHub のファイル画面で **Download raw file** を選び、ダウンロードした HTML をブラウザーで開きます。オフライン版は選択したファイルのサイズを読み取り、サーバーのリソースやサイト、検証をシミュレーションします。ファイルは端末内に残ります。再読み込みでデモを初期化できます。実際のバックアップをダウンロードするには Ubuntu の管理画面にログインします。Windows 用ランチャーは不要です。スクリーンショットと同梱ガイドは中国語です。管理画面と CLI の言語は変更できます。
 
@@ -152,11 +152,11 @@ api.example.com {
 
 ## サーバーに導入する場合の手順
 
-インストールせずに試すには [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) をダウンロードして開きます。次の手順では systemd サービスが有効になります。既存サイトがある場合は先にバックアップを取り、ポートの割り当てを確認します。
+インストールせずに試すには [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) をダウンロードして開きます。次の手順では systemd サービスが有効になります。既存サイトがある場合は先にバックアップを取り、ポートの割り当てを確認します。
 
 ### 1. Ubuntu でアーキテクチャとポートを確認
 
-systemd と sudo が使える Ubuntu Server 24.04 LTS を推奨します。amd64 と arm64 の一時的な Ubuntu 24.04.5 仮想マシンで APT インストール、CLI、リバースプロキシ、ブラウザー操作を確認しました。容量測定は amd64 で行いました。順にコマンドを実行してください。
+systemd と sudo が使える Ubuntu Server 24.04 LTS を推奨します。amd64 と arm64 向けのパッケージがあります。容量の測定環境は amd64 です。順に実行してください。
 
 ~~~bash
 dpkg --print-architecture
@@ -166,23 +166,42 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 `amd64` または `arm64`、続いて `systemd` と表示されることを確認します。3 つのポートがすべて空いている場合、最後のコマンドは見出しだけを表示します。変更前に 80、443、9180 を Nginx、Apache などが使用していないか確認してください。SitePilot は独立した Caddy サービスを使い、既存の設定は引き継ぎません。
 
+### APT リポジトリからインストール（推奨）
+
+Ubuntu で実行します。curl がない場合は、先に `sudo apt update && sudo apt install ca-certificates curl` を実行してください。以下のコマンドはソースファイルを照合し、鍵の利用をこのリポジトリのみに制限します。APT が対応するパッケージを選択して検証します。チェックサムや署名のエラーが出たら中止してください。
+
+~~~bash
+src=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&
+echo "3b82454dbc115965ce89d70ee677311a59cba4b4ead419cd3f99f3847251b918  $src" | sha256sum -c - &&
+sudo install -m 0644 "$src" /etc/apt/sources.list.d/sitepilot.sources &&
+rm -f "$src" &&
+sudo apt update &&
+sudo apt install sitepilot &&
+sitepilot doctor &&
+sudo sitepilot menu
+~~~
+
+確認後は手順 4 に進み、初回に表示されるトークンを保存します。リポジトリの追加は一度だけです。サーバーから GitHub に接続できない場合は手順 2、3 を使用してください。
+
 ### 2. パッケージをダウンロードしてコピー
 
-[packages/v1.4.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) を開き、ファイルを選んで **Download raw file** をクリックします。非公開リポジトリの場合はアクセス権のある GitHub アカウントでログインします。
+[packages/v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1) を開き、ファイルを選んで **Download raw file** をクリックします。
 
 | ファイル | 用途 |
 |---|---|
-| [sitepilot_1.4.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_amd64.deb) | Intel または AMD の x86-64 サーバー |
-| [sitepilot_1.4.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_arm64.deb) | 64 ビット ARM サーバー |
-| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SHA256SUMS) | ダウンロードファイルの SHA-256 チェックサム |
-| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Guide.html) | 目次、コマンド、画面例を含む中国語のオフラインガイド |
-| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) | サーバーのトークンなしで使えるブラウザー内のデモ |
-| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) | リソースと帯域幅を計算する単体ツール |
+| [sitepilot_1.4.1_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_amd64.deb) | Intel または AMD の x86-64 サーバー |
+| [sitepilot_1.4.1_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_arm64.deb) | 64 ビット ARM サーバー |
+| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SHA256SUMS) | ダウンロードファイルの SHA-256 チェックサム |
+| [SitePilot-README.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-README.html) | 10 言語のオフラインガイドと使用例 |
+| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Guide.html) | 目次、コマンド、画面例を含む中国語のオフラインガイド |
+| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) | サーバーのトークンなしで使えるブラウザー内のデモ |
+| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) | リソースと帯域幅を計算する単体ツール |
 
 **手元のコンピューターのダウンロードフォルダー** で PowerShell または端末を開きます。`USER`、`SERVER`、`22` を SSH のユーザー名、サーバーアドレス、ポートに置き換えます。ARM の場合は `amd64` を `arm64` に変更します。既にサーバー上にファイルがあればコピーは不要です。初回接続時に SSH ホスト鍵のフィンガープリントをプロバイダーの情報と照合してください。
 
 ~~~bash
-scp -P 22 sitepilot_1.4.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
+scp -P 22 sitepilot_1.4.1_amd64.deb SHA256SUMS USER@SERVER:/tmp/
 ssh -p 22 USER@SERVER
 ~~~
 
@@ -192,7 +211,7 @@ ssh -p 22 USER@SERVER
 
 ~~~bash
 cd /tmp
-pkg="sitepilot_1.4.0_$(dpkg --print-architecture).deb"
+pkg="sitepilot_1.4.1_$(dpkg --print-architecture).deb"
 grep -F "  $pkg" SHA256SUMS | sha256sum -c -
 ~~~
 
@@ -523,20 +542,21 @@ sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz
 sudo ls -lh /root/sitepilot-*.tar.gz
 ~~~
 
-- **アップグレード。** バックアップ後、前述の方法で新しい deb を検証し、アーキテクチャに合わせて `sudo apt install ./sitepilot_1.4.0_amd64.deb` を実行します。サービス再起動の時間を確保し、続いて `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify example.com` と外部アクセスで確認します。通常の `apt upgrade` では GitHub から SitePilot や同梱の Caddy は更新されません。
+- **アップグレード · APT**　リポジトリを追加済みの場合は、バックアップ後に `sudo apt update && sudo apt install --only-upgrade sitepilot` を実行します。ローカルの deb で導入した場合は、リポジトリを追加するか、引き続き手動で更新してください。
+- **アップグレード · .deb** バックアップ後、前述の方法で新しい deb を検証し、アーキテクチャに合わせて `sudo apt install ./sitepilot_1.4.1_amd64.deb` を実行します。サービス再起動の時間を確保し、続いて `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify example.com` と外部アクセスで確認します。
 - **1.3.0 から 1.4.0 へ。** インストーラーは旧版の自動生成設定と完全に一致するルートにだけログ設定を追加します。サイト、別名、版、トークン、コンテンツ、手動変更は保持されます。ブラウザーを更新し、 **運用管理** で整合性を確認して公開 URL にアクセスし、数秒後にログを見ます。
 - **復旧。** 互換バージョンを入れた空の隔離 Ubuntu 環境を推奨します。両サービスを停止してアーカイブを確認し、信頼できるバックアップから `etc/sitepilot` と `var/lib/sitepilot` を一緒に復元します。上書き前に現在のデータを保存します。トークンが root 所有で権限 0600、サイトディレクトリが sitepilot 所有であることを確認します。Caddy、管理画面の順で起動します。各サイトを検証し、旧トークンを更新します。
 - **アンインストール。** `sudo apt remove sitepilot` は公開サイトを停止し、データとトークンを残します。`sudo apt purge sitepilot` はさらにトークン、CLI 言語、ポート設定を削除します。サイトと証明書は `/var/lib/sitepilot` に残ります。再インストール時は残っているルートを読み込むため、復旧対象を確認してください。
 
 ## 開発とテスト
 
-メインブランチにソースとスクリーンショット、`packages/v1.4.0` に配布用ファイルがあります。Go サービスは標準ライブラリと、ローカルの HTML 参照処理に [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 を使います。Web リソースと言語データは埋め込みです。ビルドに Go 1.26 以上、Python 3、ネットワーク接続が必要です。スクリプトが各アーキテクチャの Caddy アーカイブの SHA-256 を検証します。この版は Go 1.27.5 でビルドしました。パッケージには第三者のライセンスを含みます。
+メインブランチにソースとスクリーンショット、`packages/v1.4.1` に配布用ファイルがあります。Go サービスは標準ライブラリと、ローカルの HTML 参照処理に [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 を使います。Web リソースと言語データは埋め込みです。ビルドに Go 1.26 以上、Python 3、ネットワーク接続が必要です。スクリプトが各アーキテクチャの Caddy アーカイブの SHA-256 を検証します。この版は Go 1.27.5 でビルドしました。パッケージには第三者のライセンスを含みます。
 
 ~~~bash
 go test -count=1 ./...
 go vet ./...
 python3 build.py
-python3 -m pip install Markdown
+python3 -m pip install Markdown markdown-it-py beautifulsoup4
 python3 guide.py
 ~~~
 

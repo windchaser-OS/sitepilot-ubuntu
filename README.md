@@ -4,7 +4,7 @@
 
 **一台 Ubuntu 服务器，一个公网 IPv4，分别托管多个网站。** 在浏览器中输入域名，上传 HTML / ZIP 或选择本机应用，SitePilot 会生成、校验并加载 Caddy 配置。管理面板只监听本机，远程用 SSH 隧道访问。也可以全程使用数字菜单。
 
-**1.4.0 试用版** · [直接体验离线面板](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [下载配置估算器](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [安装包和离线手册](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [逐步提交记录](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+**1.4.1 试用版** · [直接体验离线面板](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) · [下载配置估算器](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) · [安装包和离线手册](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1) · [逐步提交记录](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/) · [Release v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/releases/tag/v1.4.1)
 
 在 GitHub 文件页点 **Download raw file** 下载，HTML 文件下载后直接用浏览器打开。离线面板会读取你选的文件大小，服务器资源、站点和巡检结果使用示例数据。它不会上传网页或连接服务器，刷新后恢复示例。真实备份下载需要登录 Ubuntu 面板。正式程序没有 Windows 启动器。
 
@@ -154,11 +154,11 @@ api.example.com {
 
 ## 安装 · 仅在决定部署时执行
 
-只想了解操作，下载 [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) 后打开即可。下面的安装步骤会启用 systemd 服务，已有正式站点的机器请先做备份和端口规划。
+只想了解操作，下载 [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) 后打开即可。下面的安装步骤会启用 systemd 服务，已有正式站点的机器请先做备份和端口规划。
 
 ### 1. 在 Ubuntu 检查架构和端口
 
-推荐 Ubuntu Server 24.04 LTS，有 sudo 权限，使用 systemd。amd64 与 arm64 两个安装包均已在各自架构的 Ubuntu 24.04.5 临时虚拟机完成 APT 安装、CLI、反向代理和浏览器测试。容量数据取自 amd64。分别执行以下命令。
+推荐 Ubuntu Server 24.04 LTS，使用 systemd 并有 sudo 权限。amd64 和 arm64 均有安装包。容量实测数据来自 amd64。请依次执行。
 
 ~~~bash
 dpkg --print-architecture
@@ -168,23 +168,42 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 第一条显示 `amd64` 或 `arm64`，第二条应显示 `systemd`。第三条正常空闲时只有表头。已有 Nginx、Apache 或其他进程监听 80、443、9180 时，请先核实用途，避免停掉已有站点。程序使用独立 Caddy 服务，不会自动接管现有配置。
 
+### 通过 APT 在线安装（推荐）
+
+在 Ubuntu 终端执行。缺少 curl 时先运行 `sudo apt update && sudo apt install ca-certificates curl`。下面的命令校验软件源文件，加入仅供此源使用的公钥，再由 APT 选择架构并验证软件包。看到校验失败或签名错误时请停止。
+
+~~~bash
+src=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&
+echo "3b82454dbc115965ce89d70ee677311a59cba4b4ead419cd3f99f3847251b918  $src" | sha256sum -c - &&
+sudo install -m 0644 "$src" /etc/apt/sources.list.d/sitepilot.sources &&
+rm -f "$src" &&
+sudo apt update &&
+sudo apt install sitepilot &&
+sitepilot doctor &&
+sudo sitepilot menu
+~~~
+
+自检通过后直接跳到第 4 步，保存首次显示的令牌。软件源只需添加一次。无法从服务器访问 GitHub 时，可按第 2、3 步手动安装。
+
 ### 2. 下载并复制安装包
 
-打开 [packages/v1.4.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0)，选择文件后点 **Download raw file**。私有仓库需要先登录有权限的 GitHub 账号。
+打开 [packages/v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1)，选择文件后点 **Download raw file**。
 
 | 文件 | 用途 |
 |---|---|
-| [sitepilot_1.4.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_amd64.deb) | Intel 或 AMD x86-64 服务器 |
-| [sitepilot_1.4.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_arm64.deb) | 64 位 ARM 服务器 |
-| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SHA256SUMS) | 比对下载文件的 SHA-256 |
-| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Guide.html) | 带目录、命令和截图的离线手册 |
-| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) | 纯浏览器模拟，不读取服务器令牌 |
-| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) | 独立资源与带宽估算器 |
+| [sitepilot_1.4.1_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_amd64.deb) | Intel 或 AMD x86-64 服务器 |
+| [sitepilot_1.4.1_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_arm64.deb) | 64 位 ARM 服务器 |
+| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SHA256SUMS) | 比对下载文件的 SHA-256 |
+| [SitePilot-README.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-README.html) | 十种语言的离线说明与示例 |
+| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Guide.html) | 带目录、命令和截图的离线手册 |
+| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) | 纯浏览器模拟，不读取服务器令牌 |
+| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) | 独立资源与带宽估算器 |
 
 在**自己电脑的下载目录**打开 PowerShell 或终端，把示例里的 `USER`、`SERVER`、`22` 改为 SSH 用户、服务器地址和端口。ARM 机器将 `amd64` 换成 `arm64`。文件已在服务器时跳过复制。第一次连接请向服务器提供方核对 SSH 主机指纹。
 
 ~~~bash
-scp -P 22 sitepilot_1.4.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
+scp -P 22 sitepilot_1.4.1_amd64.deb SHA256SUMS USER@SERVER:/tmp/
 ssh -p 22 USER@SERVER
 ~~~
 
@@ -194,7 +213,7 @@ ssh -p 22 USER@SERVER
 
 ~~~bash
 cd /tmp
-pkg="sitepilot_1.4.0_$(dpkg --print-architecture).deb"
+pkg="sitepilot_1.4.1_$(dpkg --print-architecture).deb"
 grep -F "  $pkg" SHA256SUMS | sha256sum -c -
 ~~~
 
@@ -525,20 +544,21 @@ sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz
 sudo ls -lh /root/sitepilot-*.tar.gz
 ~~~
 
-- **升级**。备份后，按前文校验新版本 deb，执行 `sudo apt install ./sitepilot_1.4.0_amd64.deb`（依架构调整）。升级会重启相关服务，建议安排维护窗口。随后用 `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify 域名` 和外网访问核对结果。常规 `apt upgrade` 不会从 GitHub 拉取此包或其中 Caddy 的更新。
+- **升级 · APT**　已添加此源时，备份后执行 `sudo apt update && sudo apt install --only-upgrade sitepilot`。仅安装本地 deb 的机器需要先添加此源，或继续手动下载更新。
+- **升级 · .deb**　备份后，按前文校验新版本 deb，执行 `sudo apt install ./sitepilot_1.4.1_amd64.deb`（依架构调整）。升级会重启相关服务，建议安排维护窗口。随后用 `sitepilot doctor`、`sudo sitepilot list`、`sudo sitepilot verify 域名` 和外网访问核对结果。
 - **从 1.3.0 升级到 1.4.0**。安装时仅为与旧版自动生成结果完全匹配的路由文件添加日志配置，保留原网站、别名、版本、令牌和网页。手工改过的配置不会自动覆盖。升级后刷新浏览器，在「运维中心」确认配置一致，再用正常访客地址试访问，等待几秒查看日志。
 - **恢复**。优先在隔离的空白 Ubuntu 实例中安装兼容版本，停止面板与入口，列出备份目录确认内容，再将可信归档中的 `etc/sitepilot` 与 `var/lib/sitepilot` 一起恢复。核对令牌属主 root、权限 0600，站点目录由 sitepilot 账户拥有。按入口、面板顺序启动服务，逐站验证并重置旧令牌。恢复覆盖前应保留当前数据。
 - **卸载**。`sudo apt remove sitepilot` 会停掉托管站点并保留数据与令牌。`sudo apt purge sitepilot` 另移除令牌、CLI 语言与端口配置，仍保留 `/var/lib/sitepilot` 下的网站和证书。重装会读回保留的路由，请先核对哪些网站应该恢复。
 
 ## 开发与复测
 
-主分支保留源码和操作图，`packages/v1.4.0` 只放可分发文件。Go 管理服务使用标准库和 [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 解析本地 HTML 引用。网页、样式和语言资源嵌入可执行文件。构建需要 Go 1.26 及以上、Python 3 与网络，构建脚本按架构核对 Caddy 归档的 SHA-256。当前构建使用 Go 1.27.5。安装包内包含第三方组件的许可文件。
+主分支保留源码和操作图，`packages/v1.4.1` 只放可分发文件。Go 管理服务使用标准库和 [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 解析本地 HTML 引用。网页、样式和语言资源嵌入可执行文件。构建需要 Go 1.26 及以上、Python 3 与网络，构建脚本按架构核对 Caddy 归档的 SHA-256。当前构建使用 Go 1.27.5。安装包内包含第三方组件的许可文件。
 
 ~~~bash
 go test -count=1 ./...
 go vet ./...
 python3 build.py
-python3 -m pip install Markdown
+python3 -m pip install Markdown markdown-it-py beautifulsoup4
 python3 guide.py
 ~~~
 

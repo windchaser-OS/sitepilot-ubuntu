@@ -19,7 +19,7 @@ def verify(page, lang, part):
     assert page.locator("#language").input_value() == lang
     assert page.locator("article h1").count() == 1
     assert page.locator("article h2").count() == page.locator("#index a").count() == (12 if guide else 5)
-    assert page.locator("article pre code").count() == (16 if guide else 4)
+    assert page.locator("article pre code").count() == (17 if guide else 4)
     assert page.locator("article table").count() == (13 if guide else 1)
     assert page.locator("article figure img").count() == (21 if guide else 0)
     assert page.locator("article pre").evaluate_all(

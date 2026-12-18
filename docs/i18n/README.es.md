@@ -4,7 +4,7 @@
 
 **Aloja varios sitios en un servidor Ubuntu con una sola IPv4 pública.** Escribe un dominio en el navegador y sube un HTML o ZIP, o elige una aplicación local. SitePilot genera, valida y carga la configuración de Caddy. El panel solo escucha en la interfaz de bucle local. Para administrarlo a distancia usa un túnel SSH o el menú numérico de la terminal.
 
-**1.4.0 · Versión de prueba** · [Probar el panel sin conexión](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [Descargar la calculadora](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [Paquetes y manual sin conexión](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [Historial de cambios](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+**1.4.1 · Versión de prueba** · [Probar el panel sin conexión](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) · [Descargar la calculadora](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) · [Paquetes y manual sin conexión](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1) · [Historial de cambios](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/) · [Release v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/releases/tag/v1.4.1)
 
 En GitHub pulsa **Download raw file** y abre el HTML descargado en tu navegador. La demo mide los archivos seleccionados y simula los recursos, sitios y comprobaciones. No sube archivos ni se conecta al servidor. Recarga para restablecerla. Para descargar copias reales inicia sesión en el panel de Ubuntu. No necesitas un lanzador de Windows. El manual descargable y las capturas están en chino. El panel y la terminal permiten cambiar de idioma.
 
@@ -152,11 +152,11 @@ api.example.com {
 
 ## Instalación cuando decidas desplegar
 
-Para explorar basta con descargar y abrir [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html). Los pasos siguientes activan servicios systemd. Antes de empezar haz copias de los sitios existentes y planifica los puertos.
+Para explorar basta con descargar y abrir [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html). Los pasos siguientes activan servicios systemd. Antes de empezar haz copias de los sitios existentes y planifica los puertos.
 
 ### 1. Comprueba arquitectura y puertos en Ubuntu
 
-Recomendamos Ubuntu Server 24.04 LTS con systemd y acceso sudo. Los paquetes amd64 y arm64 se probaron en máquinas virtuales temporales Ubuntu 24.04.5 de cada arquitectura, incluida la instalación con APT, la terminal, el proxy y el navegador. Las cifras de capacidad proceden de amd64. Ejecuta estos comandos.
+Se recomienda Ubuntu Server 24.04 LTS con systemd y permisos de sudo. Hay paquetes para amd64 y arm64. La capacidad se midió en amd64. Ejecuta los comandos en orden.
 
 ~~~bash
 dpkg --print-architecture
@@ -166,23 +166,42 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 El primero debe indicar `amd64` o `arm64` y el segundo `systemd`. Con los puertos libres, el tercero solo imprime el encabezado. Si Nginx, Apache u otro proceso escucha en 80, 443 o 9180, averigua su función antes de tocarlo. SitePilot usa su propio servicio Caddy y conserva las configuraciones existentes.
 
+### Instalar desde el repositorio APT (recomendado)
+
+Ejecuta los comandos en Ubuntu. Si falta curl, ejecuta primero `sudo apt update && sudo apt install ca-certificates curl`. Los comandos verifican el archivo de origen y limitan la clave a este repositorio. APT selecciona y verifica el paquete de tu arquitectura. Si falla la suma de comprobación o la firma, detente.
+
+~~~bash
+src=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&
+echo "3b82454dbc115965ce89d70ee677311a59cba4b4ead419cd3f99f3847251b918  $src" | sha256sum -c - &&
+sudo install -m 0644 "$src" /etc/apt/sources.list.d/sitepilot.sources &&
+rm -f "$src" &&
+sudo apt update &&
+sudo apt install sitepilot &&
+sitepilot doctor &&
+sudo sitepilot menu
+~~~
+
+Tras la comprobación, pasa al paso 4 y guarda el primer token. Añade el repositorio solo una vez. Si tu servidor no puede acceder a GitHub, sigue los pasos 2 y 3.
+
 ### 2. Descarga y copia el paquete
 
-Abre [packages/v1.4.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0), elige el archivo y pulsa **Download raw file**. Para un repositorio privado inicia sesión con una cuenta de GitHub autorizada.
+Abre [packages/v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1), elige el archivo y pulsa **Download raw file**.
 
 | Archivo | Uso |
 |---|---|
-| [sitepilot_1.4.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_amd64.deb) | Servidores Intel o AMD x86-64 |
-| [sitepilot_1.4.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_arm64.deb) | Servidores ARM de 64 bits |
-| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SHA256SUMS) | Comprobar la integridad de las descargas con SHA-256 |
-| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Guide.html) | Manual en chino con índice, comandos y capturas |
-| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) | Simulación en el navegador sin leer el token del servidor |
-| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) | Calculadora independiente de recursos y ancho de banda |
+| [sitepilot_1.4.1_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_amd64.deb) | Servidores Intel o AMD x86-64 |
+| [sitepilot_1.4.1_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_arm64.deb) | Servidores ARM de 64 bits |
+| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SHA256SUMS) | Comprobar la integridad de las descargas con SHA-256 |
+| [SitePilot-README.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-README.html) | Guías y ejemplos sin conexión en diez idiomas |
+| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Guide.html) | Manual en chino con índice, comandos y capturas |
+| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) | Simulación en el navegador sin leer el token del servidor |
+| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) | Calculadora independiente de recursos y ancho de banda |
 
 Abre PowerShell o la terminal **en la carpeta de descargas de tu ordenador**. Sustituye `USER`, `SERVER` y `22` por el usuario SSH, la dirección del servidor y el puerto. En ARM cambia `amd64` por `arm64`. Si los archivos ya están en el servidor omite la copia. En la primera conexión contrasta la huella SSH con el proveedor.
 
 ~~~bash
-scp -P 22 sitepilot_1.4.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
+scp -P 22 sitepilot_1.4.1_amd64.deb SHA256SUMS USER@SERVER:/tmp/
 ssh -p 22 USER@SERVER
 ~~~
 
@@ -192,7 +211,7 @@ ssh -p 22 USER@SERVER
 
 ~~~bash
 cd /tmp
-pkg="sitepilot_1.4.0_$(dpkg --print-architecture).deb"
+pkg="sitepilot_1.4.1_$(dpkg --print-architecture).deb"
 grep -F "  $pkg" SHA256SUMS | sha256sum -c -
 ~~~
 
@@ -523,20 +542,21 @@ sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz
 sudo ls -lh /root/sitepilot-*.tar.gz
 ~~~
 
-- **Actualizar.** Haz una copia y comprueba el deb. Ejecuta `sudo apt install ./sitepilot_1.4.0_amd64.deb` adaptado a tu arquitectura. Programa los reinicios y después prueba `sitepilot doctor`, `sudo sitepilot list`, `sudo sitepilot verify example.com` y el acceso externo. `apt upgrade` no descarga de GitHub las nuevas versiones del paquete ni de su Caddy.
+- **Actualizar · APT** Con el repositorio activo, crea una copia de seguridad y ejecuta `sudo apt update && sudo apt install --only-upgrade sitepilot`. Para un deb local, añade primero el repositorio o sigue descargando las actualizaciones manualmente.
+- **Actualizar · .deb** Haz una copia y comprueba el deb. Ejecuta `sudo apt install ./sitepilot_1.4.1_amd64.deb` adaptado a tu arquitectura. Programa los reinicios y después prueba `sitepilot doctor`, `sudo sitepilot list`, `sudo sitepilot verify example.com` y el acceso externo.
 - **De 1.3.0 a 1.4.0.** El instalador añade registros solo si la configuración coincide exactamente con la generada anteriormente. Conserva sitios, alias, versiones, token y páginas. No sobrescribe cambios manuales. Recarga el panel, verifica la coherencia en **Mantenimiento**, visita una URL real y revisa los registros unos segundos después.
 - **Restaurar.** En un Ubuntu aislado y vacío instala una versión compatible. Detén panel y entrada, inspecciona el archivo y conserva los datos actuales antes de sobrescribir. Recupera `etc/sitepilot` y `var/lib/sitepilot` juntos desde una copia fiable. Comprueba que root posee el token con modo 0600 y que sitepilot posee los directorios. Inicia Caddy y luego el panel. Verifica los sitios y renueva el token.
 - **Desinstalar.** `sudo apt remove sitepilot` detiene los sitios y conserva datos y token. `sudo apt purge sitepilot` elimina además token, idioma y puertos, pero deja sitios y certificados en `/var/lib/sitepilot`. Al reinstalar se leen las rutas guardadas. Revisa qué sitios deben volver.
 
 ## Desarrollo y pruebas
 
-La rama principal incluye código y capturas. `packages/v1.4.0` contiene archivos distribuibles. El servicio Go usa la biblioteca estándar y [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 para referencias HTML locales. Interfaz, estilos e idiomas van integrados. La compilación requiere Go 1.26 o superior, Python 3 y red. El script verifica SHA-256 de Caddy por arquitectura. Esta versión usó Go 1.27.5. Se incluyen licencias de terceros.
+La rama principal incluye código y capturas. `packages/v1.4.1` contiene archivos distribuibles. El servicio Go usa la biblioteca estándar y [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 para referencias HTML locales. Interfaz, estilos e idiomas van integrados. La compilación requiere Go 1.26 o superior, Python 3 y red. El script verifica SHA-256 de Caddy por arquitectura. Esta versión usó Go 1.27.5. Se incluyen licencias de terceros.
 
 ~~~bash
 go test -count=1 ./...
 go vet ./...
 python3 build.py
-python3 -m pip install Markdown
+python3 -m pip install Markdown markdown-it-py beautifulsoup4
 python3 guide.py
 ~~~
 

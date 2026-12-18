@@ -4,7 +4,7 @@
 
 **Разместите несколько сайтов на одном сервере Ubuntu с общим публичным IPv4-адресом.** В браузере укажите домен, загрузите HTML или ZIP либо выберите локальное приложение. SitePilot создаст, проверит и применит конфигурацию Caddy. Панель слушает только петлевой интерфейс. Для удалённого доступа используйте SSH-туннель или пронумерованное меню в терминале.
 
-**1.4.0 · Предварительная версия** · [Попробовать панель офлайн](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) · [Скачать калькулятор ресурсов](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) · [Пакеты и автономное руководство](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0) · [История коммитов](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/)
+**1.4.1 · Предварительная версия** · [Попробовать панель офлайн](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) · [Скачать калькулятор ресурсов](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) · [Пакеты и автономное руководство](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1) · [История коммитов](https://github.com/windchaser-OS/sitepilot-ubuntu/commits/main/) · [Release v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/releases/tag/v1.4.1)
 
 На странице файла в GitHub нажмите **Download raw file**. Откройте скачанный HTML в браузере. Автономная панель считывает размеры выбранных файлов и имитирует ресурсы сервера, сайты и проверки. Файлы остаются на устройстве. Перезагрузите страницу, чтобы сбросить демо. Для скачивания настоящих резервных копий войдите в панель Ubuntu. Отдельная программа запуска для Windows не требуется. Снимки экрана и руководство в комплекте на китайском языке. Язык панели и командной строки можно сменить.
 
@@ -152,11 +152,11 @@ api.example.com {
 
 ## Установка, когда будете готовы к развёртыванию
 
-Чтобы попробовать без установки, скачайте и откройте [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html). Следующие шаги включают службы systemd. Заранее сохраните копии действующих сайтов и спланируйте использование портов.
+Чтобы попробовать без установки, скачайте и откройте [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html). Следующие шаги включают службы systemd. Заранее сохраните копии действующих сайтов и спланируйте использование портов.
 
 ### 1. Проверить архитектуру и порты в Ubuntu
 
-Рекомендуется Ubuntu Server 24.04 LTS с systemd и правами sudo. Установку через APT, терминал, обратный прокси и браузер проверили на временных ВМ Ubuntu 24.04.5 с amd64 и arm64. Ресурсы замеряли на amd64. Выполните команды по порядку.
+Рекомендуется Ubuntu Server 24.04 LTS с systemd и правами sudo. Доступны пакеты для amd64 и arm64. Замеры ёмкости выполнены на amd64. Выполняйте команды по порядку.
 
 ~~~bash
 dpkg --print-architecture
@@ -166,23 +166,42 @@ sudo ss -lntp '( sport = :80 or sport = :443 or sport = :9180 )'
 
 Ожидается `amd64` или `arm64`, затем `systemd`. Если все три порта свободны, последняя команда выведет лишь заголовок. До изменений выясните, заняты ли 80, 443 или 9180 процессами Nginx, Apache или других программ. SitePilot запускает отдельную службу Caddy и не подменяет существующую конфигурацию.
 
+### Установка из репозитория APT (рекомендуется)
+
+Выполните команды в Ubuntu. Если curl отсутствует, сначала выполните `sudo apt update && sudo apt install ca-certificates curl`. Команды проверят файл источника и ограничат действие ключа этим репозиторием. APT выберет и проверит пакет для вашей архитектуры. При ошибке контрольной суммы или подписи остановитесь.
+
+~~~bash
+src=$(mktemp) &&
+curl -fsSL https://raw.githubusercontent.com/windchaser-OS/sitepilot-ubuntu/apt/sitepilot.sources -o "$src" &&
+echo "3b82454dbc115965ce89d70ee677311a59cba4b4ead419cd3f99f3847251b918  $src" | sha256sum -c - &&
+sudo install -m 0644 "$src" /etc/apt/sources.list.d/sitepilot.sources &&
+rm -f "$src" &&
+sudo apt update &&
+sudo apt install sitepilot &&
+sitepilot doctor &&
+sudo sitepilot menu
+~~~
+
+После проверки перейдите к шагу 4 и сохраните первый токен. Репозиторий достаточно добавить один раз. Если серверу недоступен GitHub, выполните шаги 2 и 3.
+
 ### 2. Скачать и скопировать пакет
 
-Откройте [packages/v1.4.0](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.0), выберите файл и нажмите **Download raw file**. Для закрытого репозитория войдите в учётную запись GitHub с доступом к нему.
+Откройте [packages/v1.4.1](https://github.com/windchaser-OS/sitepilot-ubuntu/tree/packages/v1.4.1), выберите файл и нажмите **Download raw file**.
 
 | Файл | Назначение |
 |---|---|
-| [sitepilot_1.4.0_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_amd64.deb) | Серверы Intel или AMD x86-64 |
-| [sitepilot_1.4.0_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/sitepilot_1.4.0_arm64.deb) | 64-разрядные серверы ARM |
-| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SHA256SUMS) | Контрольные суммы SHA-256 для проверки загрузок |
-| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Guide.html) | Автономное руководство на китайском языке с оглавлением, командами и снимками экрана |
-| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Preview.html) | Имитация панели в локальном браузере без токена сервера |
-| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.0/SitePilot-Capacity.html) | Отдельный калькулятор ресурсов и пропускной способности |
+| [sitepilot_1.4.1_amd64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_amd64.deb) | Серверы Intel или AMD x86-64 |
+| [sitepilot_1.4.1_arm64.deb](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/sitepilot_1.4.1_arm64.deb) | 64-разрядные серверы ARM |
+| [SHA256SUMS](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SHA256SUMS) | Контрольные суммы SHA-256 для проверки загрузок |
+| [SitePilot-README.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-README.html) | Автономные инструкции и примеры на десяти языках |
+| [SitePilot-Guide.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Guide.html) | Автономное руководство на китайском языке с оглавлением, командами и снимками экрана |
+| [SitePilot-Preview.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Preview.html) | Имитация панели в локальном браузере без токена сервера |
+| [SitePilot-Capacity.html](https://github.com/windchaser-OS/sitepilot-ubuntu/blob/packages/v1.4.1/SitePilot-Capacity.html) | Отдельный калькулятор ресурсов и пропускной способности |
 
 Откройте PowerShell или терминал **в папке загрузок на своём компьютере**. Замените `USER`, `SERVER` и `22` именем пользователя SSH, адресом сервера и портом. Для ARM замените `amd64` на `arm64`. Если файлы уже на сервере, копирование пропустите. При первом подключении сверьте отпечаток ключа SSH сервера с данными провайдера.
 
 ~~~bash
-scp -P 22 sitepilot_1.4.0_amd64.deb SHA256SUMS USER@SERVER:/tmp/
+scp -P 22 sitepilot_1.4.1_amd64.deb SHA256SUMS USER@SERVER:/tmp/
 ssh -p 22 USER@SERVER
 ~~~
 
@@ -192,7 +211,7 @@ ssh -p 22 USER@SERVER
 
 ~~~bash
 cd /tmp
-pkg="sitepilot_1.4.0_$(dpkg --print-architecture).deb"
+pkg="sitepilot_1.4.1_$(dpkg --print-architecture).deb"
 grep -F "  $pkg" SHA256SUMS | sha256sum -c -
 ~~~
 
@@ -523,20 +542,21 @@ sudo sh -c 'umask 077 && tar -C / -czf /root/sitepilot-$(date +%F-%H%M%S).tar.gz
 sudo ls -lh /root/sitepilot-*.tar.gz
 ~~~
 
-- **Обновление.** Создайте копию и проверьте новый deb, как описано выше. Выполните `sudo apt install ./sitepilot_1.4.0_amd64.deb` для нужной архитектуры. Спланируйте перезапуск служб, затем выполните `sitepilot doctor`, `sudo sitepilot list`, `sudo sitepilot verify example.com` и внешнюю проверку. Обычный `apt upgrade` не скачивает SitePilot и встроенный Caddy с GitHub.
+- **Обновление · APT** Если репозиторий подключён, сделайте резервную копию и выполните `sudo apt update && sudo apt install --only-upgrade sitepilot`. При локальной установке deb сначала добавьте репозиторий или продолжайте загружать обновления вручную.
+- **Обновление · .deb** Создайте копию и проверьте новый deb, как описано выше. Выполните `sudo apt install ./sitepilot_1.4.1_amd64.deb` для нужной архитектуры. Спланируйте перезапуск служб, затем выполните `sitepilot doctor`, `sudo sitepilot list`, `sudo sitepilot verify example.com` и внешнюю проверку.
 - **С 1.3.0 на 1.4.0.** Установщик добавляет журналирование только к маршрутам, полностью совпадающим с ранее созданной конфигурацией. Сайты, псевдонимы, версии, токен, содержимое и ручные изменения сохраняются. Обновите браузер, проверьте согласованность в разделе **Обслуживание**, посетите публичный URL и через несколько секунд проверьте журналы.
 - **Восстановление.** Предпочтительна чистая изолированная Ubuntu с совместимой версией. Остановите обе службы, изучите архив и восстановите `etc/sitepilot` и `var/lib/sitepilot` вместе из доверенной копии. До перезаписи сохраните текущие данные. Убедитесь, что токен принадлежит root с правами 0600, а каталоги сайтов принадлежат sitepilot. Запустите Caddy, затем панель. Проверьте все сайты и смените старый токен.
 - **Удаление программы.** `sudo apt remove sitepilot` останавливает сайты, сохраняя данные и токен. `sudo apt purge sitepilot` дополнительно удаляет токен, язык терминала и настройки портов. Сайты и сертификаты остаются в `/var/lib/sitepilot`. При повторной установке читаются сохранённые маршруты. Уточните, какие сайты нужно вернуть в сеть.
 
 ## Разработка и испытания
 
-В основной ветке находятся исходный код и снимки экрана, в `packages/v1.4.0` — распространяемые файлы. Служба на Go использует стандартную библиотеку и [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 для локальных ссылок HTML. Веб-ресурсы и языки встроены. Для сборки нужны Go 1.26+, Python 3 и доступ к сети. Скрипт проверяет SHA-256 архива Caddy для каждой архитектуры. Эта сборка выполнена с Go 1.27.5. В пакеты входят сторонние лицензии.
+В основной ветке находятся исходный код и снимки экрана, в `packages/v1.4.1` — распространяемые файлы. Служба на Go использует стандартную библиотеку и [golang.org/x/net/html](https://pkg.go.dev/golang.org/x/net/html) v0.65.0 для локальных ссылок HTML. Веб-ресурсы и языки встроены. Для сборки нужны Go 1.26+, Python 3 и доступ к сети. Скрипт проверяет SHA-256 архива Caddy для каждой архитектуры. Эта сборка выполнена с Go 1.27.5. В пакеты входят сторонние лицензии.
 
 ~~~bash
 go test -count=1 ./...
 go vet ./...
 python3 build.py
-python3 -m pip install Markdown
+python3 -m pip install Markdown markdown-it-py beautifulsoup4
 python3 guide.py
 ~~~
 

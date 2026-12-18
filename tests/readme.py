@@ -98,6 +98,13 @@ def inspect(lang, group):
             for line in plain.splitlines() if line.startswith("|") and " vCPU " in line
         ]
         assert len(result["capacity rows"]) == 4 and source.count("![") >= 15, page
+        setup = [code for kind, code in blocks if "sitepilot.sources" in code]
+        assert len(setup) == 1, page
+        checksum = re.search(r'^SOURCE_SHA256 = "([a-f0-9]{64})"',
+                             (ROOT / "tests/apt_archive.py").read_text("utf-8"), re.M)[1]
+        assert checksum in setup[0] and setup[0].index("sha256sum -c -") < setup[0].index("sudo install "), page
+        assert "sudo apt install sitepilot &&" in setup[0] and "apt-key" not in setup[0], page
+        assert "sudo apt install --only-upgrade sitepilot" in source, page
         for token in ("32 MiB", "100 MiB", "SHA256SUMS", "127.0.0.1:19180", "RESET",
                       "8.388608", "83.89", "SITEPILOT_DISPOSABLE=yes"):
             assert token in source, (page, token)
